@@ -132,6 +132,10 @@ def word_rules(text, code):
             # Inside a longer name (photocraft_release, release_photocraft) use the snake form.
             return snake if code or before == "_" or after == "_" else new
         text = pat.sub(ident, text)
+        # A display spelling as a file name is the executable in another case (`PhotoCraft.exe`
+        # matches `photocraft.exe`): keep it one, in capitals.
+        for sp in spellings:
+            text = re.sub(START + re.escape(sp) + r"(?=\.exe\b)", new.upper(), text)
         for sp in spellings:
             text = re.sub(START + re.escape(sp) + r"(?![a-z0-9])", camel if code else disp, text)
     return text

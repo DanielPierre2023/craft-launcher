@@ -22,13 +22,13 @@
   "registry": [
     [
       "1",
-      "Software\\Learning Machines LLC\\ADD Launcher",
+      "Software\\ADD Individual Solutions Ltd\\ADD Launcher",
       "InstallDir",
       "[INSTALLFOLDER]"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ADD Launcher",
+      "Software\\ADD Individual Solutions Ltd\\ADD Launcher",
       "DesktopShortcutChoice",
       "[DESKTOPSHORTCUTCHOICE]"
     ],
@@ -40,13 +40,13 @@
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ADD Launcher",
+      "Software\\ADD Individual Solutions Ltd\\ADD Launcher",
       "StartMenuShortcut",
       "#1"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ADD Launcher",
+      "Software\\ADD Individual Solutions Ltd\\ADD Launcher",
       "DesktopShortcut",
       "#1"
     ]

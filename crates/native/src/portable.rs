@@ -814,17 +814,17 @@ pub(crate) mod tests {
                 "app.zip",
                 &[
                     (&format!("{prefix}add-photo-cli.exe"), b"cli"),
-                    (&format!("{prefix}ADD Photo.exe"), version.as_bytes()),
+                    (&format!("{prefix}ADD-PHOTO.exe"), version.as_bytes()),
                     (&format!("{prefix}lib/runtime.dll"), b"library"),
                     (&format!("{prefix}LICENSE-MIT"), b"license"),
                 ],
             );
             let record = install(app, &zip, version, previous.as_ref(), &paths, Some(&parent), false, &mut |_| Ok(())).unwrap();
             let root = std::fs::canonicalize(parent.join(app.id)).unwrap();
-            assert_eq!(record.path, root.join("ADD Photo.exe"));
+            assert_eq!(record.path, root.join("ADD-PHOTO.exe"));
             assert_eq!(std::fs::read(&record.path).unwrap(), version.as_bytes());
             assert_eq!(std::fs::read(root.join("lib/runtime.dll")).unwrap(), b"library");
-            assert_eq!(record.files, ["add-photo-cli.exe", "ADD Photo.exe", "lib/runtime.dll", "LICENSE-MIT"].map(|p| root.join(p)));
+            assert_eq!(record.files, ["add-photo-cli.exe", "ADD-PHOTO.exe", "lib/runtime.dll", "LICENSE-MIT"].map(|p| root.join(p)));
             let personal = root.join("settings.json");
             if previous.is_some() {
                 assert_eq!(std::fs::read(&personal).unwrap(), b"personal");
@@ -964,7 +964,7 @@ pub(crate) mod tests {
         let personal = parent.join("add-photo").join("settings.json");
         std::fs::write(&personal, b"personal").unwrap();
         for (version, exe) in [("0.6.0", b"new".as_slice()), ("0.4.0", b"older".as_slice())] {
-            let executable = if version == "0.4.0" { "ADD Photo.exe" } else { "add-photo.exe" };
+            let executable = if version == "0.4.0" { "ADD-PHOTO.exe" } else { "add-photo.exe" };
             let package = archive(dir.path(), "next.zip", &[(executable, exe), ("lib/runtime.dll", b"dll")]);
             record = install(app, &package, version, Some(&record), &paths, Some(&dir.path().join("Ignored")), false, &mut |_| Ok(())).unwrap();
             assert_eq!(std::fs::read(&record.path).unwrap(), exe);
@@ -1076,7 +1076,7 @@ pub(crate) mod tests {
         for (name, files) in [
             ("traversal.zip", vec![("../escape.exe", b"bad".as_slice())]),
             ("colon.zip", vec![("data:stream", b"bad".as_slice())]),
-            ("duplicate.zip", vec![("ADD Photo.exe", b"one".as_slice()), ("add-photo.exe", b"two".as_slice())]),
+            ("duplicate.zip", vec![("ADD-PHOTO.exe", b"one".as_slice()), ("add-photo.exe", b"two".as_slice())]),
         ] {
             let zip = archive(dir.path(), name, &files);
             let output = dir.path().join(name.replace('.', "-"));
