@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use artcraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES;
-use artcraft_launcher_core::notices::{MAX_NOTICES_BYTES, NOTICES_SIGNATURE_URL, NOTICES_URL, Notices};
+use add_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES;
+use add_launcher_core::notices::{MAX_NOTICES_BYTES, NOTICES_SIGNATURE_URL, NOTICES_URL, Notices};
 use serde::{Deserialize, Serialize};
 
 use crate::http::Http;
@@ -31,8 +31,10 @@ struct Saved {
 pub fn load(http: Option<&Http>, paths: &Paths, now: i64) -> Option<Notices> {
     // Unit tests never reach the website: a slow answer would push the backend tests past
     // their deadlines.
+    // ADD Launcher has no announcements service: nothing is fetched, and only a verified copy
+    // (which nothing can produce without a key) would show.
     let fetched = http
-        .filter(|_| !cfg!(test) && due(Instant::now()))
+        .filter(|_| add_launcher_core::hosted_catalog::ENABLED && !cfg!(test) && due(Instant::now()))
         .and_then(|http| fetch(http).map_err(|why| log::warn!("signed notices unavailable: {why}; using the verified copy")).ok());
     serve(&LATEST, fetched, &cache_path(paths), now, verify)
 }
@@ -99,7 +101,7 @@ fn read_cache(path: &Path) -> Option<Saved> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use artcraft_launcher_core::notices::Notice;
+    use add_launcher_core::notices::Notice;
 
     /// Stands in for the signature check, which needs the website's private key: a file
     /// "signed" `ok` verifies, and its text becomes one notice's id.

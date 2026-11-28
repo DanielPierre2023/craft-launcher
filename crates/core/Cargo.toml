@@ -1,6 +1,6 @@
 [package]
-name = "artcraft-launcher-core"
-description = "ArtCraft Launcher core: the Craft App Suite catalog, versions, release parsing and asset choice (pure, wasm-safe)"
+name = "add-launcher-core"
+description = "ADD Launcher core: the ADD apps catalog, versions, release parsing and asset choice (pure, wasm-safe)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -17,16 +17,26 @@ semver = { workspace = true }
 # Calendar conversion (jiff); see AGENTS.md. Only civil-date math is used, no time zone.
 jiff = { workspace = true }
 
-# Signed website catalog (all dependencies are on the licence allowlist).
+# The hosted-catalog code (switched off in ADD Launcher, kept compiling for the upstream sync).
 base64 = "0.22"
 ed25519-dalek = { version = "2.2", default-features = false, features = ["std", "fast", "pem"] }
 sha2 = "0.10"
 toml = { version = "=1.1.8", default-features = false, features = ["parse", "serde", "std"] }
 
+[features]
+# Tests only (other crates' dev-dependencies turn it on); never enabled in a build that ships:
+# - pins a published test key as the hosted catalog key and has build.rs sign the compiled catalog
+#   with it (`BUILD_CATALOG_SIG`), so the switched-off hosted-catalog, feed and announcement code
+#   keeps being tested end to end;
+# - lets `CraftApp::by_id` find `catalog::TEST_APPS`, made-up apps with the identities ADD's own
+#   catalog doesn't exercise (community apps, renamed repos, former names, signed macOS builds).
+test-support = []
+
 [build-dependencies]
+# Reads the checked-in catalog.toml and checks its icons' SHA-256; no network. ed25519-dalek and
+# base64 sign it with the test key under the test-support feature.
 base64 = "0.22"
-ed25519-dalek = { version = "2.2", default-features = false, features = ["std", "fast", "pem"] }
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std", "fast"] }
 serde = { workspace = true }
 sha2 = "0.10"
 toml = { version = "=1.1.8", default-features = false, features = ["parse", "serde", "std"] }
-ureq = { version = "3.5", default-features = false, features = ["rustls-no-provider", "_ring", "gzip", "platform-verifier"] }

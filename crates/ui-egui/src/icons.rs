@@ -2,15 +2,15 @@
 
 use egui::ImageSource;
 
-/// The 128 px icon of a Craft App ([`catalog::app_icon_png`](artcraft_launcher_core::catalog::app_icon_png)).
+/// The 128 px icon of a Craft App ([`catalog::app_icon_png`](add_launcher_core::catalog::app_icon_png)).
 pub fn app(id: &str) -> Option<ImageSource<'static>> {
-    let png = artcraft_launcher_core::catalog::app_icon_png(id)?;
+    let png = add_launcher_core::catalog::app_icon_png(id)?;
     let revision = icon_revision(id);
     Some(ImageSource::Bytes { uri: format!("bytes://app-icons/{id}/{revision}.png").into(), bytes: png.into() })
 }
 
 fn icon_revision(id: &str) -> &'static str {
-    artcraft_launcher_core::hosted_catalog::metadata(id).map_or("bundled", |m| m.icon_sha256.as_str())
+    add_launcher_core::hosted_catalog::metadata(id).map_or("bundled", |m| m.icon_sha256.as_str())
 }
 
 /// A Craft App's icon: in colour, or in greys for an app that is not installed. The grey copy is
@@ -49,18 +49,14 @@ fn desaturate(pixels: &mut [u8]) {
     }
 }
 
-/// The ArtCraft wordmark, as supplied: dark ink for light backgrounds, white for dark ones.
-/// An ArtCraft trademark, not covered by the MIT/Apache license (`docs/brand/LICENSE-brand.txt`).
-pub fn artcraft_logo(dark_background: bool) -> ImageSource<'static> {
-    if dark_background {
-        egui::include_image!("../../../docs/brand/artcraft-logo-white.svg")
-    } else {
-        egui::include_image!("../../../docs/brand/artcraft-logo.svg")
-    }
+/// The header logo: the ADD brand mark (`assets/brand/add-mark.svg`), the same navy tile on light
+/// and dark backgrounds. (Upstream showed the ArtCraft wordmark here.)
+pub fn artcraft_logo(_dark_background: bool) -> ImageSource<'static> {
+    egui::include_image!("../../../assets/brand/add-mark.svg")
 }
 
-/// The ArtCraft wordmark's width / height (its SVG view box: 1038.05 × 108).
-pub const ARTCRAFT_LOGO_ASPECT: f32 = 1038.05 / 108.0;
+/// The header logo's width / height: the ADD mark is square.
+pub const ARTCRAFT_LOGO_ASPECT: f32 = 1.0;
 
 /// A social service's logo (Simple Icons, white, for tinting), by its name in `catalog::SOCIAL`.
 pub fn social(service: &str) -> Option<ImageSource<'static>> {
@@ -87,33 +83,33 @@ pub fn bell() -> ImageSource<'static> {
     egui::include_image!("../../../assets/ui-icons/bell.svg")
 }
 
-/// The ArtCraft "A" mark in blue, as supplied: the launcher's app icon and getartcraft.com's favicon.
+/// The ADD brand mark: the launcher's app icon (`assets/brand/add-mark.svg`).
 pub fn artcraft_mark() -> ImageSource<'static> {
-    egui::include_image!("../../../docs/brand/artcraft-mark.svg")
+    egui::include_image!("../../../assets/brand/add-mark.svg")
 }
 
 /// Deep-background nightly artwork for every bundled official catalog app.
 /// Community or future unknown brands retain their supplied artwork, never a runtime tint.
 fn nightly_app(id: &str) -> Option<ImageSource<'static>> {
     Some(match id {
-        "photocraft" => egui::include_image!("../../../assets/nightly-icons/photocraft.png"),
-        "vectorcraft" => egui::include_image!("../../../assets/nightly-icons/vectorcraft.png"),
-        "filmcraft" => egui::include_image!("../../../assets/nightly-icons/filmcraft.png"),
-        "lightcraft" => egui::include_image!("../../../assets/nightly-icons/lightcraft.png"),
-        "pdfcraft" => egui::include_image!("../../../assets/nightly-icons/pdfcraft.png"),
-        "effectcraft" => egui::include_image!("../../../assets/nightly-icons/effectcraft.png"),
-        "anicraft" => egui::include_image!("../../../assets/nightly-icons/anicraft.png"),
-        "designcraft" => egui::include_image!("../../../assets/nightly-icons/designcraft.png"),
-        "figcraft" => egui::include_image!("../../../assets/nightly-icons/figcraft.png"),
-        "soundcraft" => egui::include_image!("../../../assets/nightly-icons/soundcraft.png"),
-        "wordcraft" => egui::include_image!("../../../assets/nightly-icons/wordcraft.png"),
-        "deckcraft" => egui::include_image!("../../../assets/nightly-icons/deckcraft.png"),
-        "cadcraft" => egui::include_image!("../../../assets/nightly-icons/cadcraft.png"),
-        "gridcraft" => egui::include_image!("../../../assets/nightly-icons/gridcraft.png"),
-        "texturecraft" => egui::include_image!("../../../assets/nightly-icons/texturecraft.png"),
-        "materialcraft" => egui::include_image!("../../../assets/nightly-icons/materialcraft.png"),
-        "craft-anything" => egui::include_image!("../../../assets/nightly-icons/craft-anything.png"),
-        artcraft_launcher_core::catalog::LAUNCHER_ID => egui::include_image!("../../../assets/nightly-icons/artcraft-launcher.png"),
+        "add-photo" => egui::include_image!("../../../assets/nightly-icons/add-photo.png"),
+        "add-vector" => egui::include_image!("../../../assets/nightly-icons/add-vector.png"),
+        "add-film" => egui::include_image!("../../../assets/nightly-icons/add-film.png"),
+        "add-light" => egui::include_image!("../../../assets/nightly-icons/add-light.png"),
+        "add-pdf" => egui::include_image!("../../../assets/nightly-icons/add-pdf.png"),
+        "add-effect" => egui::include_image!("../../../assets/nightly-icons/add-effect.png"),
+        "add-ani" => egui::include_image!("../../../assets/nightly-icons/add-ani.png"),
+        "add-design" => egui::include_image!("../../../assets/nightly-icons/add-design.png"),
+        "add-fig" => egui::include_image!("../../../assets/nightly-icons/add-fig.png"),
+        "add-sound" => egui::include_image!("../../../assets/nightly-icons/add-sound.png"),
+        "add-word" => egui::include_image!("../../../assets/nightly-icons/add-word.png"),
+        "add-deck" => egui::include_image!("../../../assets/nightly-icons/add-deck.png"),
+        "add-cad" => egui::include_image!("../../../assets/nightly-icons/add-cad.png"),
+        "add-grid" => egui::include_image!("../../../assets/nightly-icons/add-grid.png"),
+        "add-texture" => egui::include_image!("../../../assets/nightly-icons/add-texture.png"),
+        "add-material" => egui::include_image!("../../../assets/nightly-icons/add-material.png"),
+        "add-craft" => egui::include_image!("../../../assets/nightly-icons/add-craft.png"),
+        add_launcher_core::catalog::LAUNCHER_ID => egui::include_image!("../../../assets/nightly-icons/add-launcher.png"),
         _ => return app(id),
     })
 }

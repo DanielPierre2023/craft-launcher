@@ -77,7 +77,7 @@ pub enum Command {
     Cancel {
         app: String,
     },
-    /// Download the newer ArtCraft Launcher, put it in place and restart into it.
+    /// Download the newer ADD Launcher, put it in place and restart into it.
     UpdateLauncher,
     /// Fetch the pictures of an app's details page (`core::details`), one [`Event::Screenshot`]
     /// each, the lead picture first. Pictures already saved on this machine arrive without
@@ -281,7 +281,7 @@ pub enum Event {
         app: String,
         result: Result<Vec<Release>, String>,
     },
-    /// The latest ArtCraft Launcher release, when it's newer than this one.
+    /// The latest ADD Launcher release, when it's newer than this one.
     LauncherUpdate(Release),
     /// The new launcher is in place (or will be, once this one exits): quit now so it can start.
     LauncherRestarting,
@@ -483,13 +483,13 @@ mod tests {
     #[test]
     fn install_folders_inherit_the_default_unless_the_app_has_an_override() {
         let mut locations = InstallLocations::default();
-        assert_eq!(locations.folder("photocraft"), None);
+        assert_eq!(locations.folder("add-photo"), None);
         locations.root = Some("/Volumes/Craft".into());
-        locations.per_app.insert("photocraft".into(), "/Volumes/Photo".into());
-        assert_eq!(locations.folder("photocraft"), Some("/Volumes/Photo"));
-        assert_eq!(locations.folder("filmcraft"), Some("/Volumes/Craft"));
-        locations.per_app.remove("photocraft");
-        assert_eq!(locations.folder("photocraft"), Some("/Volumes/Craft"));
+        locations.per_app.insert("add-photo".into(), "/Volumes/Photo".into());
+        assert_eq!(locations.folder("add-photo"), Some("/Volumes/Photo"));
+        assert_eq!(locations.folder("add-film"), Some("/Volumes/Craft"));
+        locations.per_app.remove("add-photo");
+        assert_eq!(locations.folder("add-photo"), Some("/Volumes/Craft"));
     }
 
     #[test]

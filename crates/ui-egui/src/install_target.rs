@@ -8,9 +8,9 @@
 //! The UI cannot see a Linux machine's package managers, so there a fresh install answers nothing
 //! and the field keeps saying "System default".
 
-use artcraft_launcher_core::platform::{parse_asset_name, pick_asset};
-use artcraft_launcher_core::protocol::LatestRelease;
-use artcraft_launcher_core::{Arch, Asset, CraftApp, InstallSource, Installed, Os, PackageKind, Release};
+use add_launcher_core::platform::{parse_asset_name, pick_asset};
+use add_launcher_core::protocol::LatestRelease;
+use add_launcher_core::{Arch, Asset, CraftApp, InstallSource, Installed, Os, PackageKind, Release};
 
 use crate::app::{Host, LauncherUi};
 use crate::model::AppEntry;
@@ -127,7 +127,7 @@ mod tests {
 
     #[test]
     fn a_fresh_install_tries_the_preferred_format_then_the_rest() {
-        let app = &artcraft_launcher_core::SUITE[0];
+        let app = &add_launcher_core::SUITE[0];
         assert_eq!(fresh_kinds(app, Os::Windows, &[]), [PackageKind::Msi, PackageKind::PortableZip]);
         assert_eq!(fresh_kinds(app, Os::Windows, &[PackageKind::PortableZip]), [PackageKind::PortableZip, PackageKind::Msi]);
         // A preference this platform cannot install is skipped, as the backend does.
@@ -142,7 +142,7 @@ mod tests {
     #[test]
     fn an_update_keeps_the_installed_copys_format_as_the_backend_does() {
         use PackageKind::{Dmg, Msi, PortableZip};
-        let app = &artcraft_launcher_core::SUITE[0];
+        let app = &add_launcher_core::SUITE[0];
         let kinds = |os, source: Option<InstallSource>, preferred: &[PackageKind]| install_kinds(app, os, source.map(installed).as_ref(), preferred);
         // The launcher's own copy on Windows is its portable ZIP, even with MSI preferred.
         assert_eq!(kinds(Os::Windows, Some(InstallSource::Launcher), &[Msi]), [PortableZip]);
@@ -150,7 +150,11 @@ mod tests {
         assert_eq!(kinds(Os::Windows, Some(InstallSource::Msi), &[PortableZip]), [Msi]);
         // Nothing installed: the preference, then the rest.
         assert_eq!(kinds(Os::Windows, None, &[PortableZip]), [PortableZip, Msi]);
-        assert_eq!(kinds(Os::MacOs, Some(InstallSource::MacApp), &[]), [Dmg]);
+        // A macOS copy updates from the disk image, for an app with a signed macOS build (ADD's
+        // own have none yet, so theirs aren't installed on macOS at all).
+        let signed = add_launcher_core::CraftApp::by_id("signedcraft").unwrap();
+        assert_eq!(install_kinds(signed, Os::MacOs, Some(installed(InstallSource::MacApp)).as_ref(), &[]), [Dmg]);
+        assert!(kinds(Os::MacOs, Some(InstallSource::MacApp), &[]).is_empty());
         // FreeBSD installs only the tarball.
         assert_eq!(kinds(Os::FreeBsd, None, &[]), [PackageKind::TarGz]);
         assert_eq!(kinds(Os::FreeBsd, Some(InstallSource::Binary), &[]), [PackageKind::TarGz]);

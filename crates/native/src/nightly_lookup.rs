@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::time::Duration;
 
-use artcraft_launcher_core::protocol::{NightlyStatus, Origin};
-use artcraft_launcher_core::{CraftApp, Platform, Release, version};
+use add_launcher_core::protocol::{NightlyStatus, Origin};
+use add_launcher_core::{CraftApp, Platform, Release, version};
 use serde::{Deserialize, Serialize};
 
 use crate::http::NightlyHttpError;
@@ -127,28 +127,28 @@ impl Budget<'_> {
         fetch_sums: bool,
     ) -> Result<Option<VerifiedRelease>, NightlyHttpError> {
         if fetch_sums && let Some(sums) = release.sums_asset() {
-            if !artcraft_launcher_core::release::valid_file_name(&sums.name)
+            if !add_launcher_core::release::valid_file_name(&sums.name)
                 || sums.url != format!("https://github.com/{}/releases/download/{}/{}", app.repo, release.tag, sums.name)
             {
                 return Err(failure("The Nightly checksums are outside the exact app release."));
             }
             let body = self.get(&sums.url, 1024 * 1024)?;
             let text = std::str::from_utf8(&body).map_err(|_| failure("The Nightly checksum file is not UTF-8."))?;
-            release.apply_sums(&artcraft_launcher_core::release::parse_sha256sums(text));
+            release.apply_sums(&add_launcher_core::release::parse_sha256sums(text));
         }
         let descriptor = release
             .assets
             .iter()
-            .find(|asset| asset.name == artcraft_launcher_core::nightly::MANIFEST_NAME)
+            .find(|asset| asset.name == add_launcher_core::nightly::MANIFEST_NAME)
             .ok_or_else(|| failure("A Nightly candidate is missing its isolation descriptor."))?;
         if descriptor.size == 0
-            || descriptor.size > artcraft_launcher_core::nightly::MAX_MANIFEST_BYTES as u64
+            || descriptor.size > add_launcher_core::nightly::MAX_MANIFEST_BYTES as u64
             || descriptor.sha256.is_none()
             || descriptor.url != format!("https://github.com/{}/releases/download/{}/NIGHTLY.json", app.repo, release.tag)
         {
             return Err(failure("A Nightly candidate has no bounded, exact-release checksum-verifiable descriptor."));
         }
-        let body = self.get(&descriptor.url, artcraft_launcher_core::nightly::MAX_MANIFEST_BYTES)?;
+        let body = self.get(&descriptor.url, add_launcher_core::nightly::MAX_MANIFEST_BYTES)?;
         crate::nightly::verified_descriptor(app, release, &body, platform).map_err(failure)
     }
 }
@@ -180,8 +180,8 @@ fn outcome(result: Result<Option<VerifiedRelease>, NightlyHttpError>) -> Outcome
 /// The catalog is one signed publication snapshot, not a proof that every older target is absent.
 /// Only a fresh compatible entry can avoid the GitHub enumeration. Missing/incomplete entries,
 /// older selections and unsupported targets fall back to complete bounded GitHub discovery.
-pub(crate) fn catalog_candidate(feed: &artcraft_launcher_core::feed::Feed, app: &CraftApp, now: i64, previous_tag: Option<&str>) -> Option<Release> {
-    use artcraft_launcher_core::feed::FeedAnswer;
+pub(crate) fn catalog_candidate(feed: &add_launcher_core::feed::Feed, app: &CraftApp, now: i64, previous_tag: Option<&str>) -> Option<Release> {
+    use add_launcher_core::feed::FeedAnswer;
     // Re-signing an unchanged website must not refresh the release reconciliation timestamp.
     let generated = feed.last_fetched?;
     let reconciled = feed.apps.get(app.id)?.nightly.as_ref()?.reconciled_at?;
@@ -189,10 +189,10 @@ pub(crate) fn catalog_candidate(feed: &artcraft_launcher_core::feed::Feed, app: 
         return None;
     }
     let FeedAnswer::Fresh(Some(release)) = feed.answer_nightly(app, now) else { return None };
-    let version = artcraft_launcher_core::release::canonical_nightly_version(&release)?;
-    if previous_tag.and_then(artcraft_launcher_core::version::parse).is_some_and(|old| artcraft_launcher_core::version::is_newer(&old, &version))
+    let version = add_launcher_core::release::canonical_nightly_version(&release)?;
+    if previous_tag.and_then(add_launcher_core::version::parse).is_some_and(|old| add_launcher_core::version::is_newer(&old, &version))
         || release.published_at.is_none_or(|at| at <= 0 || at > reconciled)
-        || !release.assets.iter().any(|a| a.name == artcraft_launcher_core::nightly::MANIFEST_NAME && a.size > 0 && a.sha256.is_some())
+        || !release.assets.iter().any(|a| a.name == add_launcher_core::nightly::MANIFEST_NAME && a.size > 0 && a.sha256.is_some())
     {
         return None;
     }
@@ -319,12 +319,12 @@ fn scan(app: &CraftApp, platform: Platform, budget: &mut Budget<'_>) -> Result<O
             if item["prerelease"].as_bool().is_none() {
                 return Err(failure("The Nightly page has indeterminate channel state."));
             }
-            let release = artcraft_launcher_core::release::parse_github_release(&item.to_string(), app.repo).map_err(failure)?;
+            let release = add_launcher_core::release::parse_github_release(&item.to_string(), app.repo).map_err(failure)?;
             let declared_nightly = release.prerelease && release.tag.split(['.', '-']).any(|part| part.eq_ignore_ascii_case("nightly"));
-            if !declared_nightly && !artcraft_launcher_core::release::is_nightly(&release) {
+            if !declared_nightly && !add_launcher_core::release::is_nightly(&release) {
                 continue;
             }
-            artcraft_launcher_core::release::canonical_nightly_version(&release)
+            add_launcher_core::release::canonical_nightly_version(&release)
                 .ok_or_else(|| failure("A Nightly candidate has a noncanonical or mismatched SemVer identity."))?;
             if !seen.insert(release.tag.clone()) {
                 return Err(failure("The Nightly pages repeated a release; coverage is indeterminate."));
@@ -342,9 +342,7 @@ fn scan(app: &CraftApp, platform: Platform, budget: &mut Budget<'_>) -> Result<O
     }
     // Candidate identity errors above stay indeterminate; unlike ordinary selection, missing
     // checksum/descriptor evidence must reach verification instead of silently disappearing.
-    for release in
-        artcraft_launcher_core::release::ranked_nightly_candidates(&candidates, artcraft_launcher_core::release::NightlySelection::Canonical)
-    {
+    for release in add_launcher_core::release::ranked_nightly_candidates(&candidates, add_launcher_core::release::NightlySelection::Canonical) {
         if let Some(verified) = budget.verify(app, release.clone(), platform, true)? {
             budget.coverage_complete()?;
             return Ok(Some(verified));
@@ -440,7 +438,7 @@ impl State {
                     || record.message.as_ref().is_some_and(|text| text.len() > 512)
                     || record.tag.as_ref().is_some_and(|tag| {
                         tag.len() > 64
-                            || artcraft_launcher_core::release::canonical_nightly_version(&Release {
+                            || add_launcher_core::release::canonical_nightly_version(&Release {
                                 tag: tag.clone(),
                                 version: version::parse(tag),
                                 prerelease: true,

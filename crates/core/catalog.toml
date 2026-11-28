@@ -1,0 +1,426 @@
+# The apps ADD Launcher installs, updates and starts: ADD Craft and the ADD apps, each a fork of a
+# storytold Craft app under DanielPierre2023, published by ADD Individual Solutions Ltd.
+#
+# This file is the whole list. crates/core/build.rs reads it at build time (no network) and
+# generates the compiled suite from it. Order is the order the launcher shows them in.
+# Each app installs only from its own repo's GitHub Releases, and every download is checked
+# against that release's SHA256SUMS.txt; an app with no release yet shows as not available.
+# ADD Auto (DanielPierre2023/add-auto) is not listed: it is a server tool for maintaining
+# repositories, with no desktop app for the launcher to install or start.
+#
+# Fields (see CraftApp in src/catalog.rs):
+#   id            machine name: binary, package and release asset stem (add-photo)
+#   name          display name; tagline: what it is for, in English (the UI translates it by id)
+#   color, ink_light, ink_dark   sRGB tile colour and its text colours on light and dark pages
+#   repo          GitHub owner/repo its releases come from
+#   kind          "official" (ADD) or "community"; publisher: the card's byline
+#   msi_publisher the Manufacturer its Windows installer registers, when not the default
+#   mac_team      Apple team its macOS build must be signed by; unset: macOS builds aren't installed
+#   icon          128 px PNG, relative to this file, checked against icon_sha256 at build time
+#   desktop_categories, startup_wm_class   freedesktop menu entry for Linux installs
+#   [apps.details] the app's page in the launcher: headline, about (paragraphs split by a blank
+#                 line), platforms, optional [[apps.details.features]] title/text. No screenshots.
+
+[[apps]]
+id = "add-photo"
+name = "ADD Photo"
+tagline = "Image editing"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-photo"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "2DGraphics", "RasterGraphics", "Photography"]
+startup_wm_class = "add-photo"
+
+[apps.details]
+headline = "Open-source image editing"
+about = "ADD Photo is ADD's own build of PhotoCraft, the open-source app by storytold, for image editing."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's PhotoCraft, with ADD's changes."
+[[apps]]
+id = "add-vector"
+name = "ADD Vector"
+tagline = "Vector illustration"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-vector"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics"]
+startup_wm_class = "add-vector"
+
+[apps.details]
+headline = "Open-source vector illustration"
+about = "ADD Vector is ADD's own build of VectorCraft, the open-source app by storytold, for vector illustration."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's VectorCraft, with ADD's changes."
+[[apps]]
+id = "add-film"
+name = "ADD Film"
+tagline = "Video editing, color and sound"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-film"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["AudioVideo", "Video", "AudioVideoEditing"]
+startup_wm_class = "add-film"
+
+[apps.details]
+headline = "Open-source video editing, color and sound"
+about = "ADD Film is ADD's own build of FilmCraft, the open-source app by storytold, for video editing, color and sound."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's FilmCraft, with ADD's changes."
+[[apps]]
+id = "add-light"
+name = "ADD Light"
+tagline = "Photo library and raw development"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-light"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "2DGraphics", "RasterGraphics", "Photography"]
+startup_wm_class = "add-light"
+
+[apps.details]
+headline = "Open-source photo library and raw development"
+about = "ADD Light is ADD's own build of LightCraft, the open-source app by storytold, for photo library and raw development."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's LightCraft, with ADD's changes."
+[[apps]]
+id = "add-pdf"
+name = "ADD PDF"
+tagline = "Reading, organizing and protecting PDFs"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-pdf"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Office", "Viewer"]
+startup_wm_class = "add-pdf"
+
+[apps.details]
+headline = "Open-source reading, organizing and protecting PDFs"
+about = "ADD PDF is ADD's own build of PdfCraft, the open-source app by storytold, for reading, organizing and protecting PDFs."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's PdfCraft, with ADD's changes."
+[[apps]]
+id = "add-effect"
+name = "ADD Effect"
+tagline = "Motion graphics and visual effects"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-effect"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["AudioVideo", "Video", "Graphics", "2DGraphics"]
+startup_wm_class = "add-effect"
+
+[apps.details]
+headline = "Open-source motion graphics and visual effects"
+about = "ADD Effect is ADD's own build of EffectCraft, the open-source app by storytold, for motion graphics and visual effects."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's EffectCraft, with ADD's changes."
+[[apps]]
+id = "add-design"
+name = "ADD Design"
+tagline = "Page layout and publishing"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-design"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "Publishing"]
+startup_wm_class = "add-design"
+
+[apps.details]
+headline = "Open-source page layout and publishing"
+about = "ADD Design is ADD's own build of DesignCraft, the open-source app by storytold, for page layout and publishing."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's DesignCraft, with ADD's changes."
+[[apps]]
+id = "add-word"
+name = "ADD Word"
+tagline = "Writing and document design"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-word"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Office", "WordProcessor"]
+startup_wm_class = "add-word"
+
+[apps.details]
+headline = "Open-source writing and document design"
+about = "ADD Word is ADD's own build of WordCraft, the open-source app by storytold, for writing and document design."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's WordCraft, with ADD's changes."
+[[apps]]
+id = "add-deck"
+name = "ADD Deck"
+tagline = "Presentations and slide shows"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-deck"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Office", "Presentation"]
+startup_wm_class = "add-deck"
+
+[apps.details]
+headline = "Open-source presentations and slide shows"
+about = "ADD Deck is ADD's own build of DeckCraft, the open-source app by storytold, for presentations and slide shows."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's DeckCraft, with ADD's changes."
+[[apps]]
+id = "add-grid"
+name = "ADD Grid"
+tagline = "Spreadsheets and data"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-grid"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Office", "Spreadsheet"]
+startup_wm_class = "add-grid"
+
+[apps.details]
+headline = "Open-source spreadsheets and data"
+about = "ADD Grid is ADD's own build of GridCraft, the open-source app by storytold, for spreadsheets and data."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's GridCraft, with ADD's changes."
+[[apps]]
+id = "add-craft"
+name = "ADD Craft"
+tagline = "Find out how any software works, then craft your own"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/craft-anything"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Development", "Debugger"]
+startup_wm_class = "add-craft"
+
+[apps.details]
+headline = "See how software works, then build your own"
+about = "ADD Craft inspects programs, apps, files and websites and answers questions about how they work with evidence, then helps you rebuild them. It comes with a desktop app, a command line and an MCP server for AI agents."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Evidence-backed answers"
+text = "Asks how a program, app, file or website works and answers from what it finds in it."
+
+[[apps.details.features]]
+title = "Rebuild it"
+text = "Helps you build your own version of what you investigated."
+
+[[apps.details.features]]
+title = "Desktop, command line and agents"
+text = "A desktop app, a command line and an MCP server, all driven by one engine."
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's Craft Anything, with ADD's changes."
+[[apps]]
+id = "add-cad"
+name = "ADD CAD"
+tagline = "Computer-aided design and drafting"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-cad"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "Engineering", "VectorGraphics"]
+startup_wm_class = "add-cad"
+
+[apps.details]
+headline = "Open-source computer-aided design and drafting"
+about = "ADD CAD is ADD's own build of CADCraft, the open-source app by storytold, for computer-aided design and drafting."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's CADCraft, with ADD's changes."
+[[apps]]
+id = "add-sound"
+name = "ADD Sound"
+tagline = "Recording, editing and mixing audio"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-sound"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["AudioVideo", "Audio", "Midi", "Mixer", "Sequencer", "Recorder"]
+startup_wm_class = "add-sound"
+
+[apps.details]
+headline = "Open-source recording, editing and mixing audio"
+about = "ADD Sound is ADD's own build of SoundCraft, the open-source app by storytold, for recording, editing and mixing audio."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's SoundCraft, with ADD's changes."
+[[apps]]
+id = "add-fig"
+name = "ADD Fig"
+tagline = "Interface design and prototyping"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-fig"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics", "X-Design"]
+startup_wm_class = "add-fig"
+
+[apps.details]
+headline = "Open-source interface design and prototyping"
+about = "ADD Fig is ADD's own build of FigCraft, the open-source app by storytold, for interface design and prototyping."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's FigCraft, with ADD's changes."
+[[apps]]
+id = "add-texture"
+name = "ADD Texture"
+tagline = "3D texture painting"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-texture"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "3DGraphics"]
+startup_wm_class = "add-texture"
+
+[apps.details]
+headline = "Open-source 3D texture painting"
+about = "ADD Texture is ADD's own build of TextureCraft, the open-source app by storytold, for 3D texture painting."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's TextureCraft, with ADD's changes."
+[[apps]]
+id = "add-material"
+name = "ADD Material"
+tagline = "Procedural material design"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-material"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "3DGraphics"]
+startup_wm_class = "add-material"
+
+[apps.details]
+headline = "Open-source procedural material design"
+about = "ADD Material is ADD's own build of MaterialCraft, the open-source app by storytold, for procedural material design."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's MaterialCraft, with ADD's changes."
+[[apps]]
+id = "add-ani"
+name = "ADD Ani"
+tagline = "2D vector animation"
+color = [5, 4, 170]
+ink_light = [5, 4, 170]
+ink_dark = [158, 157, 255]
+repo = "DanielPierre2023/add-ani"
+kind = "official"
+publisher = "ADD Individual Solutions Ltd"
+icon = "assets/app-icons/add.png"
+icon_sha256 = "8a2f33d53605c566ca6b21b62eab1424d7c0520d2412b60ff9c417be4345c978"
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics", "AudioVideo"]
+startup_wm_class = "add-ani"
+
+[apps.details]
+headline = "Open-source 2D vector animation"
+about = "ADD Ani is ADD's own build of AniCraft, the open-source app by storytold, for 2D vector animation."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Open source"
+text = "Built from the open-source code of storytold's AniCraft, with ADD's changes."

@@ -1,14 +1,14 @@
 {
-  "id": "artcraft-launcher",
-  "name": "ArtCraft Launcher",
+  "id": "add-launcher",
+  "name": "ADD Launcher",
   "mode": "perUser",
-  "upgradeCode": "1AC08DBF-D4CF-4BA4-A81E-CAA5C1004974",
+  "upgradeCode": "F34FE06A-622D-43C5-969D-678A6423B8E6",
   "sources": [
-    "artcraft-launcher.wxs"
+    "add-launcher.wxs"
   ],
-  "icon": "assets/app-icon/artcraft-launcher.ico",
+  "icon": "assets/app-icon/add-launcher.ico",
   "localization": [
-    "artcraft-launcher.en-us.wxl"
+    "add-launcher.en-us.wxl"
   ],
   "extensions": [
     "UI",
@@ -16,37 +16,37 @@
   ],
   "payloads": [
     "NOTICE",
-    "artcraft-launcher.exe",
+    "add-launcher.exe",
     "craft-ai-mcp.exe"
   ],
   "registry": [
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\ADD Launcher",
       "InstallDir",
       "[INSTALLFOLDER]"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\ADD Launcher",
       "DesktopShortcutChoice",
       "[DESKTOPSHORTCUTCHOICE]"
     ],
     [
       "1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\artcraft-launcher.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\add-launcher.exe",
       "",
-      "[#ArtCraftLauncherExe]"
+      "[#AddLauncherExe]"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\ADD Launcher",
       "StartMenuShortcut",
       "#1"
     ],
     [
       "1",
-      "Software\\Learning Machines LLC\\ArtCraft Launcher",
+      "Software\\Learning Machines LLC\\ADD Launcher",
       "DesktopShortcut",
       "#1"
     ]

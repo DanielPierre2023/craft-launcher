@@ -1,7 +1,7 @@
 # ADD Launcher: plan
 
 Approved by Daniel Dobos (ADD Individual Solutions Ltd) on 2026-11-28. Turns this fork of
-`storytold/craft-launcher` (Apache-2.0) into **ADD Launcher**: one window that installs, updates
+`DanielPierre2023/craft-launcher` (Apache-2.0) into **ADD Launcher**: one window that installs, updates
 and starts ADD Craft and the ADD apps (rebranded forks of storytold's Craft apps under
 `DanielPierre2023`). Decision: **no code signature for now** (option B); every download is checked
 against its release's `SHA256SUMS.txt`, as the upstream launcher already does for community apps.
@@ -30,21 +30,21 @@ not made or endorsed by the ArtCraft Team; remove the ArtCraft name, logo and "A
 - Details-drawer pictures come from `storytold/craft-launcher-assets` (unlicensed): remove.
 - Version choices ("pins") are shared with the apps through `craft-update` in `craft-libs`
   (`crates/update/src/pins.rs`, `Pins::default_path`). ADD apps and ADD Launcher must use their own
-  pins file, not ArtCraft Launcher's: change the path in `DanielPierre2023/craft-libs` and point the
+  pins file, not ADD Launcher's: change the path in `DanielPierre2023/craft-libs` and point the
   apps at that rev.
-- User-Agent is `ArtCraft-Launcher/<version>`.
+- User-Agent is `ADD-Launcher/<version>`.
 
 ## Work, in order
 
-1. **Rebrand** (rename script as in ADD Craft): ArtCraft Launcher → ADD Launcher,
-   `artcraft-launcher` → `add-launcher`, `artcraft_launcher` → `add_launcher`, bundle id →
+1. **Rebrand** (rename script as in ADD Craft): ADD Launcher → ADD Launcher,
+   `add-launcher` → `add-launcher`, `add_launcher` → `add_launcher`, bundle id →
    `com.addindividualsolutions.add-launcher`, User-Agent `ADD-Launcher/<version>`, own config and
    data folders, new MSI UpgradeCode and Manufacturer "ADD Individual Solutions Ltd". Icon: the ADD
    brand mark (navy #0504AA, gold #E8A731, Fraunces glyphs as paths; see
    `DanielPierre2023/craft-anything` `assets/app-icon/README.md`), regenerated for the launcher's
    icon and tray sizes.
 2. **Own app list, no network at build**: replace the build-time download with a checked-in
-   `crates/core/catalog.toml` in the same schema, listing ADD Craft (`craft-anything` repo, id
+   `crates/core/catalog.toml` in the same schema, listing ADD Craft (`add-craft` repo, id
    `add-craft`) and, as they get rebranded, `add-photo`, `add-vector`, `add-film`, `add-light`,
    `add-pdf`, `add-design`, `add-effect`, `add-fig`, `add-word`, `add-sound`, `add-deck`, `add-cad`,
    `add-grid`, `add-texture`, `add-material`, `add-ani`, `add-auto`, each with repo

@@ -4,7 +4,7 @@ use std::io::Read;
 use std::path::Path;
 use std::sync::Once;
 
-use artcraft_launcher_core::hosted_catalog::{
+use add_launcher_core::hosted_catalog::{
     CATALOG_URL, MAX_CATALOG_BYTES, MAX_ICON_BYTES, MAX_SIGNATURE_BYTES, SIGNATURE_URL, VerifiedCatalog, valid_icon,
 };
 use serde::{Deserialize, Serialize};
@@ -21,6 +21,10 @@ struct Saved {
 }
 
 pub fn load_once(http: Option<&Http>, paths: &Paths) {
+    // Switched off in ADD Launcher: the compiled suite is the catalog, and nothing is fetched.
+    if !add_launcher_core::hosted_catalog::ENABLED {
+        return;
+    }
     LOADED.call_once(|| {
         let cache = paths.feed_cache().with_file_name("launcher-catalog.json");
         let remote = http.ok_or_else(|| "HTTPS unavailable".to_string()).and_then(|h| {
@@ -54,7 +58,7 @@ pub fn load_once(http: Option<&Http>, paths: &Paths) {
             let mut icons = HashMap::new();
             let mut network_available = true;
             for (id, url, digest) in catalog.icons() {
-                if artcraft_launcher_core::catalog::app_icon_png(id).is_some_and(|b| valid_icon(b, digest)) {
+                if add_launcher_core::catalog::app_icon_png(id).is_some_and(|b| valid_icon(b, digest)) {
                     continue;
                 }
                 let saved = cache.with_file_name(format!("catalog-icon-{digest}.png"));
@@ -119,13 +123,13 @@ mod tests {
         assert_eq!(verified.rejected_entries, 0);
         // Exercise the actual release-feed parser against the same signed bytes the native
         // startup path just fetched, not only the app and icon metadata.
-        use artcraft_launcher_core::catalog::LAUNCHER;
-        use artcraft_launcher_core::feed::{Feed, FeedAnswer};
+        use add_launcher_core::catalog::LAUNCHER;
+        use add_launcher_core::feed::{Feed, FeedAnswer};
         let saved: Saved = serde_json::from_slice(&std::fs::read(&cache).unwrap()).unwrap();
         let feed = Feed::parse_signed_catalog(saved.catalog.as_bytes(), saved.signature.as_bytes()).unwrap();
         let now = crate::now();
         assert!(matches!(feed.answer(&LAUNCHER, now), FeedAnswer::Fresh(Some(release)) if !release.assets.is_empty()));
-        for app in artcraft_launcher_core::hosted_catalog::apps() {
+        for app in add_launcher_core::hosted_catalog::apps() {
             if feed.apps.get(app.id).is_some_and(|entry| entry.release.is_some()) {
                 assert!(
                     matches!(feed.answer(app, now), FeedAnswer::Fresh(Some(release)) if !release.assets.is_empty()),
@@ -134,12 +138,12 @@ mod tests {
                 );
             }
         }
-        assert!(feed.apps.get("photocraft").is_some_and(|entry| entry.release.is_some()));
+        assert!(feed.apps.get("add-photo").is_some_and(|entry| entry.release.is_some()));
         let icons: Vec<_> = verified.icons().collect();
         assert!(!icons.is_empty());
         for (id, _, digest) in icons {
-            assert!(artcraft_launcher_core::hosted_catalog::apps().iter().any(|app| app.id == id));
-            let icon = artcraft_launcher_core::catalog::app_icon_png(id).unwrap();
+            assert!(add_launcher_core::hosted_catalog::apps().iter().any(|app| app.id == id));
+            let icon = add_launcher_core::catalog::app_icon_png(id).unwrap();
             assert!(valid_icon(icon, digest), "invalid live icon for {id}");
         }
     }
@@ -149,8 +153,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("catalog.json");
         let mut saved = Saved {
-            catalog: std::str::from_utf8(artcraft_launcher_core::hosted_catalog::BUILD_CATALOG_TOML).unwrap().into(),
-            signature: std::str::from_utf8(artcraft_launcher_core::hosted_catalog::BUILD_CATALOG_SIG).unwrap().into(),
+            catalog: std::str::from_utf8(add_launcher_core::hosted_catalog::BUILD_CATALOG_TOML).unwrap().into(),
+            signature: std::str::from_utf8(add_launcher_core::hosted_catalog::BUILD_CATALOG_SIG).unwrap().into(),
         };
         write_atomic(&path, &serde_json::to_vec(&saved).unwrap()).unwrap();
         assert!(saved_catalog(&path).is_some());

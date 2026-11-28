@@ -20,10 +20,6 @@ pub struct Shot {
     pub caption: &'static str,
 }
 
-const fn shot(key: &'static str, caption: &'static str) -> Shot {
-    Shot { key, caption }
-}
-
 /// The editorial half of an app's page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AppDetails {
@@ -45,6 +41,9 @@ const fn feature(title: &'static str, text: &'static str) -> Feature {
 }
 
 /// Where the pictures live: one 1200 px wide, 8:5 JPEG per [`Shot`], at `<app>/<key>.jpg`.
+///
+/// ADD's pages have no pictures yet (`catalog.toml` lists none; upstream's came from an
+/// unlicensed repository), so nothing is fetched from these hosts.
 ///
 /// Primary host is `getartcraft.com`; GitHub (`SCREENSHOTS_FALLBACK_BASE`) is the fallback.
 /// Pinned to a tag (`SCREENSHOTS_REV`) so that what a launcher fetches never changes under it, and
@@ -185,13 +184,10 @@ mod tests {
 
     #[test]
     fn picture_addresses_come_only_from_the_pages_own_pictures() {
-        let page = AppDetails::by_id("photocraft").unwrap();
-        assert_eq!(page.screenshot_url("demo").as_deref(), Some("https://getartcraft.com/launcher-screenshots/v1/photocraft/demo.jpg"));
-        assert_eq!(
-            page.screenshot_fallback_url("demo").as_deref(),
-            Some("https://raw.githubusercontent.com/storytold/craft-launcher-assets/v1/photocraft/demo.jpg")
-        );
-        for key in ["", "nope", "../vectorcraft/neon", "demo/../masks", "demo.jpg", "/etc/passwd", "demo?x=1", "demo#"] {
+        let page = AppDetails { shots: &[Shot { key: "demo", caption: "A demo" }], ..*AppDetails::by_id("add-photo").unwrap() };
+        assert_eq!(page.screenshot_url("demo"), Some(format!("{SCREENSHOTS_BASE}/{SCREENSHOTS_REV}/add-photo/demo.jpg")));
+        assert_eq!(page.screenshot_fallback_url("demo"), Some(format!("{SCREENSHOTS_FALLBACK_BASE}/{SCREENSHOTS_REV}/add-photo/demo.jpg")));
+        for key in ["", "nope", "../add-vector/neon", "demo/../masks", "demo.jpg", "/etc/passwd", "demo?x=1", "demo#"] {
             assert_eq!(page.screenshot_url(key), None, "{key:?}");
         }
         // Every picture of every page has an address of the one shape, with nothing to escape.

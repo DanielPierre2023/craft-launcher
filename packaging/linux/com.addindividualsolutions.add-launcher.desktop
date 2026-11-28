@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ADD Launcher
+GenericName=App Launcher
+Comment=Install, update and launch the ADD apps
+Exec=add-launcher
+TryExec=add-launcher
+Icon=com.addindividualsolutions.add-launcher
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.addindividualsolutions.add-launcher
+Categories=Utility;PackageManager;
+Keywords=artcraft;craft;launcher;installer;updater;add-photo;add-film;apps;

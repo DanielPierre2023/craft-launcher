@@ -1,4 +1,4 @@
-# Bosnian (bs) catalog for ArtCraft Launcher.
+# Bosnian (bs) catalog for ADD Launcher.
 # Format: context<TAB>source<TAB>translation
 # Empty context = plain UI string (tl!, t). @id = command-id keyed. @plural = one|few|other.
 # @msg = status/error message template. Other context = disambiguation for tr_ctx.
@@ -6,7 +6,7 @@
 # Product and app names, shortcuts, units, file formats, placeholders and trailing ellipses are kept.
 
 	Launcher	Launcher
-	Craft App Suite	Craft App Suite
+	ADD Apps	ADD Apps
 	by {name}	od {name}
 	Open Source Tools for Creatives, Makers, and Builders	Alati otvorenog koda za kreativce, majstore i graditelje
 	Settings	Postavke
@@ -61,7 +61,7 @@
 	Reinstall	Ponovo instaliraj
 	Uninstall…	Deinstaliraj…
 	All releases	Sva izdanja
-	ArtCraft Launcher {version} is available.	Dostupan je ArtCraft Launcher {version}.
+	ADD Launcher {version} is available.	Dostupan je ADD Launcher {version}.
 	Dismiss	Odbaci
 	Update and restart	Ažuriraj i ponovo pokreni
 	A new version is available. Would you like to relaunch with the updated version?	Dostupna je nova verzija. Želite li ponovo pokrenuti ažuriranu verziju?
@@ -72,7 +72,7 @@
 	Released {date}	Objavljeno {date}
 	Open on GitHub	Otvori na GitHubu
 	Close	Zatvori
-	ArtCraft Launcher {version}	ArtCraft Launcher {version}
+	ADD Launcher {version}	ADD Launcher {version}
 	Only when I ask	Samo kad zatražim
 	Automatically download and install updates	Automatski preuzmi i instaliraj ažuriranja
 	Notify me when an installed app has an update	Obavijesti me kad instalirana aplikacija ima ažuriranje
@@ -84,14 +84,14 @@
 	Updates always use the format an app was installed with.	Ažuriranja uvijek koriste format s kojim je aplikacija instalirana.
 	Running in the background	Radi u pozadini
 	Keep running in the tray when the window is closed	Nastavi raditi u sistemskoj traci kad se prozor zatvori
-	ArtCraft Launcher is still running	ArtCraft Launcher i dalje radi
+	ADD Launcher is still running	ADD Launcher i dalje radi
 	It's in the tray: open it or quit it from the tray icon, or turn this off in the settings.	Nalazi se u sistemskoj traci: otvorite ga ili zatvorite preko ikone u traci ili ovo isključite u postavkama.
 	Show the window on the current desktop	Prikaži prozor na trenutnoj radnoj površini
-	Start ArtCraft Launcher when I log in	Pokreni ArtCraft Launcher pri prijavi
+	Start ADD Launcher when I log in	Pokreni ADD Launcher pri prijavi
 	Community	Zajednica
-	Questions, ideas and news from the ArtCraft team	Pitanja, ideje i novosti od ArtCraft tima
+	Questions, ideas and news from the ADD team	Pitanja, ideje i novosti od ADD tima
 	Appearance	Izgled
-	Quit ArtCraft Launcher	Zatvori ArtCraft Launcher
+	Quit ADD Launcher	Zatvori ADD Launcher
 	Done	Gotovo
 	Uninstall {name}?	Deinstalirati {name}?
 	The app will be moved to the Trash. Your documents and settings stay.	Aplikacija će biti premještena u Smeće. Vaši dokumenti i postavke ostaju.
@@ -131,7 +131,7 @@
 	Open link	Otvori vezu
 	Update	Ažuriraj
 	{name} icon	Ikona: {name}
-	Loading ArtCraft Launcher…	Učitavanje ArtCraft Launchera…
+	Loading ADD Launcher…	Učitavanje ADD Launchera…
 	Cancel update	Otkaži ažuriranje
 	Stop waiting; the update can be started again later	Prestani čekati; ažuriranje se može ponovo pokrenuti kasnije
 	Download again	Preuzmi ponovo
@@ -153,21 +153,21 @@
 	Arch package (.pkg.tar.zst)	Arch paket (.pkg.tar.zst)
 	Flatpak bundle	Flatpak paket
 	Tarball (.tar.gz)	Tarball (.tar.gz)
-photocraft	Image editing	Uređivanje slika
-vectorcraft	Vector illustration	Vektorska ilustracija
-filmcraft	Video editing, color and sound	Uređivanje videa, boja i zvuka
-lightcraft	Photo library and raw development	Biblioteka fotografija i razvijanje RAW snimaka
-pdfcraft	Reading, organizing and protecting PDFs	Čitanje, organizovanje i zaštita PDF-ova
-effectcraft	Motion graphics and visual effects	Animirana grafika i vizuelni efekti
-designcraft	Page layout and publishing	Prijelom stranica i izdavaštvo
-wordcraft	Writing and document design	Pisanje i dizajn dokumenata
-deckcraft	Presentations and slide shows	Prezentacije i projekcije slajdova
-gridcraft	Spreadsheets and data	Tabele i podaci
-craft-anything	Find out how any software works, then craft your own	Saznajte kako radi bilo koji softver, a zatim napravite svoj
+add-photo	Image editing	Uređivanje slika
+add-vector	Vector illustration	Vektorska ilustracija
+add-film	Video editing, color and sound	Uređivanje videa, boja i zvuka
+add-light	Photo library and raw development	Biblioteka fotografija i razvijanje RAW snimaka
+add-pdf	Reading, organizing and protecting PDFs	Čitanje, organizovanje i zaštita PDF-ova
+add-effect	Motion graphics and visual effects	Animirana grafika i vizuelni efekti
+add-design	Page layout and publishing	Prijelom stranica i izdavaštvo
+add-word	Writing and document design	Pisanje i dizajn dokumenata
+add-deck	Presentations and slide shows	Prezentacije i projekcije slajdova
+add-grid	Spreadsheets and data	Tabele i podaci
+add-craft	Find out how any software works, then craft your own	Saznajte kako radi bilo koji softver, a zatim napravite svoj
 solidcraft	Parametric 3D CAD	Parametarsko 3D projektovanje
-cadcraft	Computer-aided design and drafting	Računarski potpomognuto projektovanje i crtanje
-soundcraft	Recording, editing and mixing audio	Snimanje, uređivanje i miješanje zvuka
-figcraft	Interface design and prototyping	Dizajn interfejsa i prototipiranje
+add-cad	Computer-aided design and drafting	Računarski potpomognuto projektovanje i crtanje
+add-sound	Recording, editing and mixing audio	Snimanje, uređivanje i miješanje zvuka
+add-fig	Interface design and prototyping	Dizajn interfejsa i prototipiranje
 month	Jan	jan
 month	Feb	feb
 month	Mar	mar
@@ -186,8 +186,8 @@ month	Dec	dec
 	Installing for {platform}	Instalacija za {platform}
 	Downloads for {platform}	Preuzimanja za {platform}
 	No downloads for this system	Nema preuzimanja za ovaj sistem
-	Join the ArtCraft community on Discord	Pridružite se ArtCraft zajednici na Discordu
-	ArtCraft on {name}	ArtCraft na {name}
+	Join the ADD community on Discord	Pridružite se ADD zajednici na Discordu
+	ADD on {name}	ADD na {name}
 	Couldn't open {name}: {e}	Nije moguće otvoriti {name}: {e}
 	Download cancelled	Preuzimanje otkazano
 	Available to install	Dostupno za instalaciju
@@ -207,7 +207,7 @@ month	Dec	dec
 	Version {version} installed	Instalirana verzija {version}
 	Version {latest}	Verzija {latest}
 	No release published yet	Još nije objavljeno nijedno izdanje
-	ArtCraft Launcher	ArtCraft Launcher
+	ADD Launcher	ADD Launcher
 	App	Aplikacija
 	Latest	Najnovije
 	Released	Objavljeno
@@ -229,7 +229,7 @@ month	Dec	dec
 	Couldn't check for updates: {f}	Nije moguće provjeriti ažuriranja: {f}
 	Website (coming soon)	Web stranica (uskoro)
 	GitHub repository	GitHub repozitorij
-	ArtCraft	ArtCraft
+	ADD	ADD
 	Update 1 app	Ažuriraj 1 aplikaciju
 	Update all ({count})	Ažuriraj sve ({count})
 	⊞  Grid	⊞  Mreža
@@ -242,7 +242,7 @@ month	Dec	dec
 	Full changelog	Potpuni popis izmjena
 	link	veza
 	No apps match	Nijedna aplikacija ne odgovara
-	Open ArtCraft Launcher to update.	Otvorite ArtCraft Launcher za ažuriranje.
+	Open ADD Launcher to update.	Otvorite ADD Launcher za ažuriranje.
 	{name} {v} is available	Dostupno je {name} {v}
 	{count} updates are available	Dostupno je ažuriranja: {count}
 	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	Ove bilješke nisu preuzete (dostignuto je ograničenje zahtjeva GitHuba). Nalaze se na stranici izdanja.
@@ -300,7 +300,7 @@ filter	Installed	Instalirano
 @id	launcher.notes	Šta je novo
 @id	launcher.dismiss	Odbaci
 @id	settings.open	Postavke
-@id	settings.quit	Zatvori ArtCraft Launcher
+@id	settings.quit	Zatvori ADD Launcher
 @id	view.grid	Mreža
 @id	view.table	Tabela
 @id	filter.all	Sve
@@ -324,14 +324,14 @@ filter	Installed	Instalirano
 @id	linux.preferred_kind	Instaliraj nove aplikacije kao
 @id	tray.close_to_tray	Nastavi raditi u sistemskoj traci kad se prozor zatvori
 @id	tray.show_on_current_desktop	Prikaži prozor na trenutnoj radnoj površini
-@id	tray.login_item	Pokreni ArtCraft Launcher pri prijavi
+@id	tray.login_item	Pokreni ADD Launcher pri prijavi
 @id	appearance.theme	Izgled
-	Show ArtCraft Launcher	Prikaži ArtCraft Launcher
+	Show ADD Launcher	Prikaži ADD Launcher
 	Check for Updates	Provjeri ažuriranja
 	Visit getartcraft.com	Posjetite getartcraft.com
-	ArtCraft on GitHub	ArtCraft na GitHubu
-	Join the ArtCraft Discord	Pridružite se ArtCraft Discordu
-@plural	ArtCraft Launcher · {n} update available|ArtCraft Launcher · {n} updates available	ArtCraft Launcher · dostupno {n} ažuriranje|ArtCraft Launcher · dostupna {n} ažuriranja|ArtCraft Launcher · dostupno {n} ažuriranja
+	ADD on GitHub	ADD na GitHubu
+	Join the ADD Discord	Pridružite se ADD Discordu
+@plural	ADD Launcher · {n} update available|ADD Launcher · {n} updates available	ADD Launcher · dostupno {n} ažuriranje|ADD Launcher · dostupna {n} ažuriranja|ADD Launcher · dostupno {n} ažuriranja
 	Install folder	Folder za instalaciju
 	Default install folder	Zadani folder za instalaciju
 	System default	Zadano sistemom
@@ -344,7 +344,7 @@ filter	Installed	Instalirano
 @msg	couldn't use install folder {path}: {reason}	nije moguće koristiti folder za instalaciju {path}: {reason}
 @msg	this release has no AppImage for a custom install folder	ovo izdanje nema AppImage za prilagođeni folder za instalaciju
 @msg	custom install folders aren't supported on this system	prilagođeni folderi za instalaciju nisu podržani na ovom sistemu
-@msg	{path} already exists and wasn't installed by ArtCraft Launcher	{path} već postoji i nije ga instalirao ArtCraft Launcher
+@msg	{path} already exists and wasn't installed by ADD Launcher	{path} već postoji i nije ga instalirao ADD Launcher
 @msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	nije moguće premjestiti {path} u Smeće ({reason}). Uklonite ga u Finderu.
 	Apps are placed inside this folder.	Aplikacije se smještaju u ovaj folder.
 	Replace what's there?	Zamijeniti postojeće?
@@ -371,20 +371,20 @@ column	Author	Autor
 	Older launcher versions require a manual reinstall.	Starije verzije Launchera zahtijevaju ručnu ponovnu instalaciju.
 	Your files may not open in older versions.	Vaše datoteke se možda neće otvoriti u starijim verzijama.
 	Enable automatic installs in Settings to follow new nightly builds.	Omogućite automatske instalacije u Postavkama da pratite nove noćne verzije.
-texturecraft	3D texture painting	3D slikanje tekstura
-texturecraft	Paint materials on 3D models and export textures.	Slikajte materijale na 3D modelima i izvezite teksture.
-texturecraft	Materials	Materijali
-texturecraft	Mesh maps	Mape mreže
-texturecraft	Bake mesh maps and use smart materials.	Pecite mape mreže i koristite pametne materijale.
-texturecraft	Paint textures on 3D models.	Slikajte teksture na 3D modelima.
+add-texture	3D texture painting	3D slikanje tekstura
+add-texture	Paint materials on 3D models and export textures.	Slikajte materijale na 3D modelima i izvezite teksture.
+add-texture	Materials	Materijali
+add-texture	Mesh maps	Mape mreže
+add-texture	Bake mesh maps and use smart materials.	Pecite mape mreže i koristite pametne materijale.
+add-texture	Paint textures on 3D models.	Slikajte teksture na 3D modelima.
 	Hide community apps	Sakrij aplikacije zajednice
-materialcraft	Procedural material design	Proceduralni dizajn materijala
-materialcraft	Build materials with node graphs.	Pravite materijale pomoću grafova čvorova.
-materialcraft	Create tileable PBR materials and export texture maps.	Kreirajte PBR materijale koji se mogu popločavati i izvezite mape tekstura.
-materialcraft	Node graphs	Grafovi čvorova
-materialcraft	Combine noises, patterns and filters.	Kombinujte šumove, uzorke i filtere.
-materialcraft	Live previews	Pregledi uživo
-materialcraft	Preview materials in 2D and on 3D models.	Pregledajte materijale u 2D i na 3D modelima.
+add-material	Procedural material design	Proceduralni dizajn materijala
+add-material	Build materials with node graphs.	Pravite materijale pomoću grafova čvorova.
+add-material	Create tileable PBR materials and export texture maps.	Kreirajte PBR materijale koji se mogu popločavati i izvezite mape tekstura.
+add-material	Node graphs	Grafovi čvorova
+add-material	Combine noises, patterns and filters.	Kombinujte šumove, uzorke i filtere.
+add-material	Live previews	Pregledi uživo
+add-material	Preview materials in 2D and on 3D models.	Pregledajte materijale u 2D i na 3D modelima.
 	Advanced	Napredno
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Premjesti Flatpak pakete u ArtCraft OCI (eksperimentalno)
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	Pri ažuriranju prebaci vlastite aplikacije kada je odgovarajući paket dostupan. U suprotnom nastavi koristiti pakete.
@@ -421,22 +421,22 @@ materialcraft	Preview materials in 2D and on 3D models.	Pregledajte materijale u
 	Simultaneous downloads	Istovremena preuzimanja
 	The Craft gateway (craft-ai-mcp) is not installed beside the launcher.	Craft gateway (craft-ai-mcp) nije instaliran pored pokretača.
 	Waiting for another download…	Čeka se drugo preuzimanje…
-	{latest} is out, but ArtCraft Launcher can't install it over this copy.	Izašla je verzija {latest}, ali ArtCraft Launcher je ne može instalirati preko ove kopije.
+	{latest} is out, but ADD Launcher can't install it over this copy.	Izašla je verzija {latest}, ali ADD Launcher je ne može instalirati preko ove kopije.
 	{name} launch options	{name}: opcije pokretanja
 	{name} wasn't opened: a quote in its launch options isn't closed.	{name} nije otvoren: navodnik u opcijama pokretanja nije zatvoren.
 
 # Taglines for apps added on main.
-anicraft	2D vector animation	2D vektorska animacija
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Klasični tweenovi s osam unaprijed zadanih ublažavanja i vlastitim krivuljama, te tweenovi oblika koji jednu vektorsku konturu pretvaraju u drugu.
-anicraft	Familiar by design	Poznato po dizajnu
-anicraft	Open-source 2D vector animation, built in pure Rust.	2D vektorska animacija otvorenog koda, napisana u čistom Rustu.
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scena, alati, vremenska linija, slojevi, ključni kadrovi, Svojstva i Biblioteka su tamo gdje ih animatori očekuju, uz onion skinning za međufaze.
-anicraft	Tweens that ease	Tweenovi s ublažavanjem
-anicraft	Vector animation on a timeline you know.	Vektorska animacija na vremenskoj liniji koju poznajete.
+add-ani	2D vector animation	2D vektorska animacija
+add-ani	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Klasični tweenovi s osam unaprijed zadanih ublažavanja i vlastitim krivuljama, te tweenovi oblika koji jednu vektorsku konturu pretvaraju u drugu.
+add-ani	Familiar by design	Poznato po dizajnu
+add-ani	Open-source 2D vector animation, built in pure Rust.	2D vektorska animacija otvorenog koda, napisana u čistom Rustu.
+add-ani	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scena, alati, vremenska linija, slojevi, ključni kadrovi, Svojstva i Biblioteka su tamo gdje ih animatori očekuju, uz onion skinning za međufaze.
+add-ani	Tweens that ease	Tweenovi s ublažavanjem
+add-ani	Vector animation on a timeline you know.	Vektorska animacija na vremenskoj liniji koju poznajete.
 mailcraft	Mail, calendar and contacts	Pošta, kalendar i kontakti
 
 # Version pinning, desktop shortcuts and the MCP setting.
-	ArtCraft Launcher can't install version {version} over this copy.	ArtCraft Launcher ne može instalirati verziju {version} preko ove kopije.
+	ADD Launcher can't install version {version} over this copy.	ADD Launcher ne može instalirati verziju {version} preko ove kopije.
 	Add desktop shortcut	Dodaj prečicu na radnu površinu
 	Version pinned to {version}. Click to unlock.	Verzija je zaključana na {version}. Kliknite da je otključate.
 	Unlock version?	Otključati verziju?
@@ -445,7 +445,7 @@ mailcraft	Mail, calendar and contacts	Pošta, kalendar i kontakti
 	While this is on, AI apps that use MCP, such as Claude, Cursor or LM Studio, can work with every installed Craft app through one entry. While it is off, no agent can reach them, and the entries added here are removed.	Dok je ovo uključeno, AI aplikacije koje koriste MCP, poput Claudea, Cursora ili LM Studija, mogu raditi sa svakom instaliranom Craft aplikacijom preko jednog unosa. Dok je isključeno, nijedan agent ih ne može dosegnuti, a unosi dodani ovdje se uklanjaju.
 	{client} loads its MCP servers only when it starts, so the Craft apps appear after a restart. Restarting closes {client}, including a reply it is still writing.	{client} učitava svoje MCP servere samo pri pokretanju, pa se Craft aplikacije pojavljuju nakon ponovnog pokretanja. Ponovno pokretanje zatvara {client}, uključujući odgovor koji još piše.
 artcraft	AI image and video creation	Kreiranje slika i videa pomoću AI
-@msg	ArtCraft Launcher couldn't start its window on {backend}: {e}	ArtCraft Launcher nije mogao otvoriti svoj prozor na {backend}: {e}
+@msg	ADD Launcher couldn't start its window on {backend}: {e}	ADD Launcher nije mogao otvoriti svoj prozor na {backend}: {e}
 @msg	Desktop shortcut created for {name}	Prečica na radnoj površini je kreirana za {name}
 @msg	Couldn't create the desktop shortcut: {e}	Nije moguće kreirati prečicu na radnoj površini: {e}
 @msg	A desktop shortcut named {name} already exists	Prečica na radnoj površini s nazivom {name} već postoji
@@ -453,7 +453,7 @@ artcraft	AI image and video creation	Kreiranje slika i videa pomoću AI
 # Pinning apps to the top and the macOS Dock setting.
 	Pin {name} to top	Prikači {name} na vrh
 	Unpin {name}	Otkači {name}
-	Hide ArtCraft Launcher from the Dock while in the background	Sakrij ArtCraft Launcher iz Docka dok radi u pozadini
+	Hide ADD Launcher from the Dock while in the background	Sakrij ADD Launcher iz Docka dok radi u pozadini
 # The page toggle (Apps, Fonts), the Fonts page and its download switch in Settings.
 	Fonts	Fontovi
 	Allow font downloads	Dozvoli preuzimanje fontova

@@ -1,16 +1,16 @@
 //! The German UI, in its own test binary: the UI language is process-wide, so it can't share one
-//! with the English UI tests. `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with
+//! with the English UI tests. `ADD_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with
 //! `-- --test-threads=1`).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
-use artcraft_launcher_core::release::{Asset, Release};
-use artcraft_launcher_core::status::InstallSource;
-use artcraft_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
-use artcraft_launcher_ui_egui::settings::ViewMode;
-use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings};
+use add_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
+use add_launcher_core::release::{Asset, Release};
+use add_launcher_core::status::InstallSource;
+use add_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
+use add_launcher_ui_egui::settings::ViewMode;
+use add_launcher_ui_egui::{Host, LauncherUi, Settings};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
@@ -34,7 +34,7 @@ impl Backend for Fake {
         Capabilities { manage_apps: self.manage, reveal_label: "Show in Finder", self_update: self.manage, desktop_shortcuts: false }
     }
     fn platform(&self) -> Option<Platform> {
-        Some(Platform { os: Os::MacOs, arch: Arch::Arm64 })
+        Some(Platform { os: Os::Windows, arch: Arch::X64 })
     }
     fn now(&self) -> i64 {
         self.clock.get()
@@ -45,19 +45,19 @@ struct NoHost;
 impl Host for NoHost {}
 
 fn release(id: &str, v: &str, at: i64) -> Release {
-    let name = format!("{id}-{v}-macos-universal.dmg");
+    let name = format!("{id}-{v}-windows-x64.msi");
     Release {
         tag: format!("v{v}"),
         version: version::parse(v),
         name: format!("v{v}"),
         published_at: Some(at),
-        html_url: format!("https://github.com/storytold/{id}/releases/tag/v{v}"),
+        html_url: format!("https://github.com/DanielPierre2023/{id}/releases/tag/v{v}"),
         notes: "## What's Changed\n* Faster things by @a in https://github.com/storytold/x/pull/1".into(),
         prerelease: false,
         assets: vec![Asset {
             name: name.clone(),
             size: 150 << 20,
-            url: format!("https://github.com/storytold/{id}/releases/download/v{v}/{name}"),
+            url: format!("https://github.com/DanielPierre2023/{id}/releases/download/v{v}/{name}"),
             sha256: None,
         }],
     }
@@ -67,17 +67,17 @@ fn release(id: &str, v: &str, at: i64) -> Release {
 fn events() -> Vec<Event> {
     let mut ev = Vec::new();
     let versions = [
-        ("photocraft", "0.5.0"),
-        ("vectorcraft", "0.7.0"),
-        ("filmcraft", "0.4.0"),
-        ("lightcraft", "0.4.0"),
-        ("pdfcraft", "0.4.0"),
-        ("effectcraft", "0.6.0"),
-        ("designcraft", "0.4.0"),
-        ("wordcraft", "0.3.0"),
-        ("deckcraft", "0.3.0"),
-        ("gridcraft", "0.3.0"),
-        ("cadcraft", "0.3.0"),
+        ("add-photo", "0.5.0"),
+        ("add-vector", "0.7.0"),
+        ("add-film", "0.4.0"),
+        ("add-light", "0.4.0"),
+        ("add-pdf", "0.4.0"),
+        ("add-effect", "0.6.0"),
+        ("add-design", "0.4.0"),
+        ("add-word", "0.3.0"),
+        ("add-deck", "0.3.0"),
+        ("add-grid", "0.3.0"),
+        ("add-cad", "0.3.0"),
     ];
     for (i, (id, v)) in versions.iter().enumerate() {
         ev.push(Event::Latest {
@@ -86,8 +86,8 @@ fn events() -> Vec<Event> {
             from: Origin::ArtCraftApi,
         });
     }
-    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("photocraft", "0.4.1"), ("lightcraft", "0.4.0"), ("wordcraft", "0.3.0"), ("effectcraft", "0.5.0")];
+    ev.push(Event::Latest { app: "add-sound".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    let installed = [("add-photo", "0.4.1"), ("add-light", "0.4.0"), ("add-word", "0.3.0"), ("add-effect", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
             version: version::parse(v),
@@ -100,9 +100,9 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed: inst });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
-    ev.push(Event::Paused { app: "deckcraft".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
-    ev.push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
+    ev.push(Event::Progress { app: "add-film".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
+    ev.push(Event::Paused { app: "add-deck".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
+    ev.push(Event::Progress { app: "add-grid".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::GitHubApi, rate_limited_until: None });
     ev
 }
@@ -114,7 +114,7 @@ fn harness_language(
     language: &str,
     extra: Vec<Event>,
 ) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>) {
-    artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::EN);
+    add_launcher_ui_egui::i18n::set_test_lang(add_launcher_ui_egui::i18n::Lang::EN);
     let sent = Rc::new(RefCell::new(Vec::new()));
     let sent2 = sent.clone();
     let mut events = events();
@@ -122,7 +122,7 @@ fn harness_language(
     let mut backend = Some(Fake { events, sent: sent2, manage, clock: Rc::new(Cell::new(NOW)) });
     let settings = Settings { view, notify: false, language: language.into(), ..Settings::default() };
     let harness = Harness::builder()
-        .with_context_setup(artcraft_launcher_ui_egui::framework::install_headless)
+        .with_context_setup(add_launcher_ui_egui::framework::install_headless)
         .with_size(egui::vec2(1180.0, 900.0))
         .with_theme(theme)
         .build_ui_state(
@@ -132,9 +132,9 @@ fn harness_language(
                 {
                     let mut s = settings.clone();
                     s.theme = if theme == egui::Theme::Dark {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Dark
+                        add_launcher_ui_egui::theme::ThemeChoice::Dark
                     } else {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Light
+                        add_launcher_ui_egui::theme::ThemeChoice::Light
                     };
                     *state = Some(LauncherUi::new(ui.ctx(), Box::new(b), s));
                 }
@@ -149,7 +149,7 @@ fn harness_language(
 }
 
 fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
-    let Some(dir) = std::env::var_os("ARTCRAFT_LAUNCHER_SNAPSHOTS") else { return };
+    let Some(dir) = std::env::var_os("ADD_LAUNCHER_SNAPSHOTS") else { return };
     let img = h.render().unwrap();
     img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
 }
@@ -193,7 +193,7 @@ fn german_switches_persists_and_keeps_install_actions() {
             _ => vec![],
         })
         .collect();
-    assert_eq!(installs, ["photocraft", "effectcraft"]);
+    assert_eq!(installs, ["add-photo", "add-effect"]);
 
     let (mut table, _) = harness_language(ViewMode::Table, egui::Theme::Light, true, &restored.language, Vec::new());
     table.run_steps(6);
@@ -201,11 +201,11 @@ fn german_switches_persists_and_keeps_install_actions() {
     assert!(table.query_all_by_label_contains(". Okt. 2026").count() >= 1);
     snapshot(&mut table, "table-de-light");
     // Kept downloads: German retry labels are long, but a button never outgrows its slot (#956).
-    let kept = ["photocraft", "vectorcraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
+    let kept = ["add-photo", "add-vector"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
     let (mut retry, _) = harness_language(ViewMode::Table, egui::Theme::Light, true, &restored.language, kept.into());
     retry.run_steps(6);
     let slot = retry.query_all_by_label("Installieren").next().unwrap().rect().width();
-    for app in ["PhotoCraft", "VectorCraft"] {
+    for app in ["ADD Photo", "ADD Vector"] {
         let menu = retry.get_by_label(&format!("Weitere Aktionen für {app}")).rect();
         let main = main_button_in_line(&retry, menu, app);
         assert!(main.right() > menu.left() - 20.0, "{app}: {main:?} isn't beside the menu {menu:?}");
@@ -213,26 +213,26 @@ fn german_switches_persists_and_keeps_install_actions() {
     }
     let (mut web, _) = harness_language(ViewMode::Grid, egui::Theme::Dark, false, &restored.language, Vec::new());
     web.run_steps(6);
-    assert!(web.query_all_by_label("Für macOS herunterladen").count() >= 3);
+    assert!(web.query_all_by_label("Für Windows herunterladen").count() >= 3);
     for width in [720.0, 800.0, 1180.0] {
         web.set_size(egui::vec2(width, 900.0));
         web.run_steps(6);
         for label in ["Show apps as cards", "Show apps as a table", "Settings", "Check for updates"] {
-            let rect = web.get_by_label(artcraft_launcher_ui_egui::i18n::t(label)).rect();
+            let rect = web.get_by_label(add_launcher_ui_egui::i18n::t(label)).rect();
             assert!(rect.left() >= 0.0 && rect.right() <= width, "{width}: {label} {rect:?}");
-            if let Some(text) = web.query_by_label("Craft App Suite") {
-                assert!(!rect.intersects(text.rect()), "{width}: Craft App Suite overlaps {label} {rect:?}");
+            if let Some(text) = web.query_by_label("ADD Apps") {
+                assert!(!rect.intersects(text.rect()), "{width}: ADD Apps overlaps {label} {rect:?}");
             }
         }
     }
-    for language in &artcraft_launcher_ui_egui::i18n::LANGUAGES {
+    for language in &add_launcher_ui_egui::i18n::LANGUAGES {
         main_buttons_fit_the_narrowest_window(language.code);
     }
     a_table_update_too_narrow_to_sit_side_by_side_stacks();
 }
 
 /// German's "ÖFFNEN | AKTUALISIEREN" doesn't fit side by side in the table's action slot, so
-/// PhotoCraft's row stacks them: Open, naming its version, above Update, both clear of the `⋯`
+/// ADD Photo's row stacks them: Open, naming its version, above Update, both clear of the `⋯`
 /// menu, in a row tall enough for both. Open only opens. Called from the one test above: the UI
 /// language is process-wide, so the German checks share a test.
 fn a_table_update_too_narrow_to_sit_side_by_side_stacks() {
@@ -241,27 +241,27 @@ fn a_table_update_too_narrow_to_sit_side_by_side_stacks() {
     let keep = "0.4.1 ohne Aktualisierung öffnen. 0.5.0 bleibt verfügbar.";
     let open = h.get_by_label(keep).rect();
     let update = h.get_by_label("Auf 0.5.0 aktualisieren").rect();
-    let menu = h.get_by_label("Weitere Aktionen für PhotoCraft").rect();
+    let menu = h.get_by_label("Weitere Aktionen für ADD Photo").rect();
     assert!(open.bottom() <= update.top() && (open.left() - update.left()).abs() < 0.5, "Open above Update: {open:?} {update:?}");
     assert!(open.right() <= menu.left() && update.right() <= menu.left(), "both clear of the menu {menu:?}: {open:?} {update:?}");
     assert!(open.top() < menu.center().y && update.bottom() > menu.center().y, "the menu sits beside the pair: {menu:?}");
-    // Up-to-date LightCraft keeps a one-line row.
-    let light = h.get_by_label("Weitere Aktionen für LightCraft").rect();
-    assert!(update.bottom() - open.top() > light.height() * 1.5, "PhotoCraft's row grew for two buttons");
+    // Up-to-date ADD Light keeps a one-line row.
+    let light = h.get_by_label("Weitere Aktionen für ADD Light").rect();
+    assert!(update.bottom() - open.top() > light.height() * 1.5, "ADD Photo's row grew for two buttons");
     // The pair stays inside its own row: the next row's controls start below it.
     let next = h
         .query_all_by_label_contains("Weitere Aktionen für")
         .map(|n| n.rect())
         .filter(|r| r.top() > menu.top())
         .min_by(|a, b| a.top().total_cmp(&b.top()))
-        .expect("a row below PhotoCraft's");
+        .expect("a row below ADD Photo's");
     assert!(update.bottom() < next.top(), "Update {update:?} runs into the next row {next:?}");
 
     sent.borrow_mut().clear();
     h.get_by_label(keep).click();
     h.run_steps(2);
     let sent = sent.borrow();
-    assert!(sent.iter().any(|c| matches!(c, Command::Launch { app, .. } if app == "photocraft")), "{sent:?}");
+    assert!(sent.iter().any(|c| matches!(c, Command::Launch { app, .. } if app == "add-photo")), "{sent:?}");
     assert!(!sent.iter().any(|c| matches!(c, Command::Install { .. })), "{sent:?}");
 }
 
@@ -290,14 +290,14 @@ fn main_button_in_line(h: &Harness<'static, Option<LauncherUi>>, menu: egui::Rec
 /// At the launcher's narrowest, no main button outgrows its slot or crowds out the `⋯` menu (#956):
 /// a kept update, a kept install and a plain update, in both views, whichever label `language` has.
 fn main_buttons_fit_the_narrowest_window(language: &str) {
-    use artcraft_launcher_ui_egui::i18n::{fmt, t};
+    use add_launcher_ui_egui::i18n::{fmt, t};
     for view in [ViewMode::Table, ViewMode::Grid] {
-        let kept = ["photocraft", "vectorcraft"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
+        let kept = ["add-photo", "add-vector"].map(|app| Event::ReadyToInstall { app: app.into(), ready: true });
         let (mut h, _) = harness_language(view, egui::Theme::Dark, true, language, kept.into());
         h.set_size(egui::vec2(720.0, 1600.0));
         h.run_steps(8);
         let slot = h.query_all_by_label(t("Install")).next().unwrap().rect().width();
-        for app in ["PhotoCraft", "VectorCraft", "EffectCraft"] {
+        for app in ["ADD Photo", "ADD Vector", "ADD Effect"] {
             let menu = h.get_by_label(&fmt(t("More actions for {name}"), &[("name", app)])).rect();
             let main = main_button_in_line(&h, menu, &format!("{language} {view:?} {app}"));
             assert!(main.width() <= slot + 0.5, "{language} {view:?} {app}: {main:?} wider than Install ({slot})");

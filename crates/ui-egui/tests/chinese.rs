@@ -1,17 +1,17 @@
 //! The Simplified Chinese UI, in its own test binary: the UI language is process-wide, so it can't
 //! share one with the English UI tests. Chinese is drawn with the system's Chinese font; where
 //! there is none (CI, minimal Linux installs), the UI must stay in English and say why.
-//! `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with `-- --test-threads=1`).
+//! `ADD_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots (run with `-- --test-threads=1`).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
-use artcraft_launcher_core::release::{Asset, Release};
-use artcraft_launcher_core::status::InstallSource;
-use artcraft_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
-use artcraft_launcher_ui_egui::settings::ViewMode;
-use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings};
+use add_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, PausedDownload, Source};
+use add_launcher_core::release::{Asset, Release};
+use add_launcher_core::status::InstallSource;
+use add_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
+use add_launcher_ui_egui::settings::ViewMode;
+use add_launcher_ui_egui::{Host, LauncherUi, Settings};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 
@@ -35,7 +35,7 @@ impl Backend for Fake {
         Capabilities { manage_apps: self.manage, reveal_label: "Show in Finder", self_update: self.manage, desktop_shortcuts: false }
     }
     fn platform(&self) -> Option<Platform> {
-        Some(Platform { os: Os::MacOs, arch: Arch::Arm64 })
+        Some(Platform { os: Os::Windows, arch: Arch::X64 })
     }
     fn now(&self) -> i64 {
         self.clock.get()
@@ -46,19 +46,19 @@ struct NoHost;
 impl Host for NoHost {}
 
 fn release(id: &str, v: &str, at: i64) -> Release {
-    let name = format!("{id}-{v}-macos-universal.dmg");
+    let name = format!("{id}-{v}-windows-x64.msi");
     Release {
         tag: format!("v{v}"),
         version: version::parse(v),
         name: format!("v{v}"),
         published_at: Some(at),
-        html_url: format!("https://github.com/storytold/{id}/releases/tag/v{v}"),
+        html_url: format!("https://github.com/DanielPierre2023/{id}/releases/tag/v{v}"),
         notes: "## What's Changed\n* Faster things by @a in https://github.com/storytold/x/pull/1".into(),
         prerelease: false,
         assets: vec![Asset {
             name: name.clone(),
             size: 150 << 20,
-            url: format!("https://github.com/storytold/{id}/releases/download/v{v}/{name}"),
+            url: format!("https://github.com/DanielPierre2023/{id}/releases/download/v{v}/{name}"),
             sha256: None,
         }],
     }
@@ -68,17 +68,17 @@ fn release(id: &str, v: &str, at: i64) -> Release {
 fn events() -> Vec<Event> {
     let mut ev = Vec::new();
     let versions = [
-        ("photocraft", "0.5.0"),
-        ("vectorcraft", "0.7.0"),
-        ("filmcraft", "0.4.0"),
-        ("lightcraft", "0.4.0"),
-        ("pdfcraft", "0.4.0"),
-        ("effectcraft", "0.6.0"),
-        ("designcraft", "0.4.0"),
-        ("wordcraft", "0.3.0"),
-        ("deckcraft", "0.3.0"),
-        ("gridcraft", "0.3.0"),
-        ("cadcraft", "0.3.0"),
+        ("add-photo", "0.5.0"),
+        ("add-vector", "0.7.0"),
+        ("add-film", "0.4.0"),
+        ("add-light", "0.4.0"),
+        ("add-pdf", "0.4.0"),
+        ("add-effect", "0.6.0"),
+        ("add-design", "0.4.0"),
+        ("add-word", "0.3.0"),
+        ("add-deck", "0.3.0"),
+        ("add-grid", "0.3.0"),
+        ("add-cad", "0.3.0"),
     ];
     for (i, (id, v)) in versions.iter().enumerate() {
         ev.push(Event::Latest {
@@ -87,8 +87,8 @@ fn events() -> Vec<Event> {
             from: Origin::ArtCraftApi,
         });
     }
-    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("photocraft", "0.4.1"), ("lightcraft", "0.4.0"), ("wordcraft", "0.3.0"), ("effectcraft", "0.5.0")];
+    ev.push(Event::Latest { app: "add-sound".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    let installed = [("add-photo", "0.4.1"), ("add-light", "0.4.0"), ("add-word", "0.3.0"), ("add-effect", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
             version: version::parse(v),
@@ -101,9 +101,9 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed: inst });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
-    ev.push(Event::Paused { app: "deckcraft".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
-    ev.push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
+    ev.push(Event::Progress { app: "add-film".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
+    ev.push(Event::Paused { app: "add-deck".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
+    ev.push(Event::Progress { app: "add-grid".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::GitHubApi, rate_limited_until: None });
     ev
 }
@@ -114,13 +114,13 @@ fn harness_language(
     manage: bool,
     language: &str,
 ) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>) {
-    artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::EN);
+    add_launcher_ui_egui::i18n::set_test_lang(add_launcher_ui_egui::i18n::Lang::EN);
     let sent = Rc::new(RefCell::new(Vec::new()));
     let sent2 = sent.clone();
     let mut backend = Some(Fake { events: events(), sent: sent2, manage, clock: Rc::new(Cell::new(NOW)) });
     let settings = Settings { view, notify: false, language: language.into(), ..Settings::default() };
     let harness = Harness::builder()
-        .with_context_setup(artcraft_launcher_ui_egui::framework::install_headless)
+        .with_context_setup(add_launcher_ui_egui::framework::install_headless)
         .with_size(egui::vec2(1180.0, 900.0))
         .with_theme(theme)
         .build_ui_state(
@@ -130,9 +130,9 @@ fn harness_language(
                 {
                     let mut s = settings.clone();
                     s.theme = if theme == egui::Theme::Dark {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Dark
+                        add_launcher_ui_egui::theme::ThemeChoice::Dark
                     } else {
-                        artcraft_launcher_ui_egui::theme::ThemeChoice::Light
+                        add_launcher_ui_egui::theme::ThemeChoice::Light
                     };
                     *state = Some(LauncherUi::new(ui.ctx(), Box::new(b), s));
                 }
@@ -147,7 +147,7 @@ fn harness_language(
 }
 
 fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
-    let Some(dir) = std::env::var_os("ARTCRAFT_LAUNCHER_SNAPSHOTS") else { return };
+    let Some(dir) = std::env::var_os("ADD_LAUNCHER_SNAPSHOTS") else { return };
     let img = h.render().unwrap();
     img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
 }
@@ -162,13 +162,13 @@ fn simplified_chinese_switches_persists_and_keeps_install_actions() {
     h.get_by_value("English").click();
     h.run_steps(2);
     // Opening Settings doesn't load the (large) Chinese font: the picker names it in English.
-    assert!(!artcraft_launcher_ui_egui::theme::cjk_font_loaded(artcraft_launcher_ui_egui::i18n::Lang::ZH_CN));
+    assert!(!add_launcher_ui_egui::theme::cjk_font_loaded(add_launcher_ui_egui::i18n::Lang::ZH_CN));
     // The native-name sort puts Chinese last, below the popup's scroll viewport. Scroll the
     // actual popup with a wheel over its visible first row before the physical pointer click.
     let before_scroll = h.get_by_label("Simplified Chinese").rect();
     let first_row = h.get_by_label("Auto").rect();
     let popup_bottom = first_row.top() + h.ctx.global_style().spacing.combo_height;
-    if std::env::var_os("ARTCRAFT_LAUNCHER_CHINESE_SCROLL_DIAGNOSTICS").is_some() {
+    if std::env::var_os("ADD_LAUNCHER_CHINESE_SCROLL_DIAGNOSTICS").is_some() {
         let node = h.get_by_label("Simplified Chinese");
         eprintln!("ScrollIntoView target {:?}: {node:?}", node.accesskit_node().locate());
         node.scroll_to_me();
@@ -196,7 +196,7 @@ fn simplified_chinese_switches_persists_and_keeps_install_actions() {
     assert_eq!(h.state().as_ref().unwrap().settings.language, "en", "scrolling must not select a language");
     h.get_by_label("Simplified Chinese").click();
     h.run_steps(3);
-    if !artcraft_launcher_ui_egui::theme::cjk_font_available(artcraft_launcher_ui_egui::i18n::Lang::ZH_CN) {
+    if !add_launcher_ui_egui::theme::cjk_font_available(add_launcher_ui_egui::i18n::Lang::ZH_CN) {
         // No Chinese font: choosing it keeps the UI in English, and Settings says why.
         assert_eq!(h.state().as_ref().unwrap().settings.language, "zh-CN");
         h.get_by_label_contains("No font for this language was found");
@@ -233,7 +233,7 @@ fn simplified_chinese_switches_persists_and_keeps_install_actions() {
             _ => vec![],
         })
         .collect();
-    assert_eq!(installs, ["photocraft", "effectcraft"]);
+    assert_eq!(installs, ["add-photo", "add-effect"]);
 
     let (mut table, _) = harness_language(ViewMode::Table, egui::Theme::Light, true, &restored.language);
     table.run_steps(6);
@@ -242,5 +242,5 @@ fn simplified_chinese_switches_persists_and_keeps_install_actions() {
     snapshot(&mut table, "table-zh-CN-light");
     let (mut web, _) = harness_language(ViewMode::Grid, egui::Theme::Dark, false, &restored.language);
     web.run_steps(6);
-    assert!(web.query_all_by_label("下载 macOS 版").count() >= 3);
+    assert!(web.query_all_by_label("下载 Windows 版").count() >= 3);
 }

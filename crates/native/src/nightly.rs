@@ -1,7 +1,7 @@
 //! Verified nightly discovery and the sole source-owned per-target admission token.
 //! A raw release or descriptor cannot construct this token or redirect the stable installer.
 
-use artcraft_launcher_core::{Asset, CraftApp, InstallSource, Installed, Platform, Release};
+use add_launcher_core::{Asset, CraftApp, InstallSource, Installed, Platform, Release};
 
 use crate::http::Http;
 use crate::manifest::Record;
@@ -14,7 +14,7 @@ use std::path::Path;
 pub(crate) struct VerifiedRelease {
     release: Release,
     asset: Asset,
-    signature: Option<artcraft_launcher_core::nightly::Download>,
+    signature: Option<add_launcher_core::nightly::Download>,
     adapter: Adapter,
 }
 
@@ -25,7 +25,7 @@ impl VerifiedRelease {
     pub(crate) fn asset(&self) -> &Asset {
         &self.asset
     }
-    pub(crate) fn signature(&self) -> Option<&artcraft_launcher_core::nightly::Download> {
+    pub(crate) fn signature(&self) -> Option<&add_launcher_core::nightly::Download> {
         self.signature.as_ref()
     }
     pub(crate) fn adapter(&self) -> Adapter {
@@ -36,15 +36,15 @@ impl VerifiedRelease {
 /// Only this function can create an installable release. Both independently published
 /// checksums, the exact logical GitHub release and the typed profile row must agree.
 pub(crate) fn verify(app: &CraftApp, mut release: Release, http: &Http, platform: Platform) -> Result<VerifiedRelease, String> {
-    use artcraft_launcher_core::nightly::{MANIFEST_NAME, MAX_MANIFEST_BYTES};
+    use add_launcher_core::nightly::{MANIFEST_NAME, MAX_MANIFEST_BYTES};
     nightly_profile::admit_new(app, platform)?;
     if let Some(sums) = release.sums_asset() {
         let expected = format!("https://github.com/{}/releases/download/{}/{}", app.repo, release.tag, sums.name);
-        if sums.url != expected || !artcraft_launcher_core::release::valid_file_name(&sums.name) {
+        if sums.url != expected || !add_launcher_core::release::valid_file_name(&sums.name) {
             return Err("The nightly checksums are outside the selected catalog release.".into());
         }
         let text = http.get_text(&sums.url)?.ok_or("The nightly checksums are not published.")?;
-        release.apply_sums(&artcraft_launcher_core::release::parse_sha256sums(&text));
+        release.apply_sums(&add_launcher_core::release::parse_sha256sums(&text));
     }
     let descriptor = release
         .assets
@@ -56,12 +56,12 @@ pub(crate) fn verify(app: &CraftApp, mut release: Release, http: &Http, platform
     }
     let expected = format!("https://github.com/{}/releases/download/{}/NIGHTLY.json", app.repo, release.tag);
     if descriptor.url != expected
-        || !artcraft_launcher_core::release::download_url_under(&descriptor.url, &artcraft_launcher_core::release::download_prefix(app.repo))
+        || !add_launcher_core::release::download_url_under(&descriptor.url, &add_launcher_core::release::download_prefix(app.repo))
     {
         return Err("The nightly descriptor is outside the selected catalog release.".into());
     }
     let body = http.get_bytes(&descriptor.url, MAX_MANIFEST_BYTES)?.ok_or("The nightly descriptor is not published.")?;
-    let descriptor = artcraft_launcher_core::nightly::parse(&body, app, &release)?;
+    let descriptor = add_launcher_core::nightly::parse(&body, app, &release)?;
     let (artifact, adapter) = descriptor
         .artifacts
         .iter()
@@ -79,7 +79,7 @@ pub(crate) fn verify(app: &CraftApp, mut release: Release, http: &Http, platform
 /// Both discovery and the legacy verifier use the current descriptor validator. A valid
 /// descriptor without a source-owned matching row is unsupported, not an invalid descriptor.
 pub(crate) fn verified_descriptor(app: &CraftApp, release: Release, body: &[u8], platform: Platform) -> Result<Option<VerifiedRelease>, String> {
-    let descriptor = artcraft_launcher_core::nightly::parse(body, app, &release)?;
+    let descriptor = add_launcher_core::nightly::parse(body, app, &release)?;
     let Some((artifact, adapter)) = descriptor
         .artifacts
         .iter()
@@ -105,12 +105,12 @@ pub(crate) fn owned_installation(app: &CraftApp, record: &Record, paths: &Paths,
         return Err("The recorded nightly executable is missing.".into());
     }
     #[cfg(windows)]
-    if crate::detect::windows::executable_version(&record.path) != artcraft_launcher_core::version::parse(&record.version) {
+    if crate::detect::windows::executable_version(&record.path) != add_launcher_core::version::parse(&record.version) {
         return Err("The retained program no longer matches its recorded nightly version; it was not opened.".into());
     }
     let location = record.path.to_str().ok_or("The nightly program path cannot be represented without loss.")?.to_owned();
     Ok(Installed {
-        version: artcraft_launcher_core::version::parse(&record.version),
+        version: add_launcher_core::version::parse(&record.version),
         source: InstallSource::Launcher,
         location,
         package: None,
@@ -149,7 +149,7 @@ pub(crate) fn launch(
         // The handle now denies writes, replacement and deletion, so this version is the version of
         // the bytes that will start: a file swapped in before the hold fails here, before the
         // profile is created or any process starts. A version that cannot be read is a mismatch.
-        if crate::detect::windows::executable_version(&record.path) != artcraft_launcher_core::version::parse(&record.version) {
+        if crate::detect::windows::executable_version(&record.path) != add_launcher_core::version::parse(&record.version) {
             return Err("The Nightly program no longer matches its recorded version after its signature was checked; it was not started.".into());
         }
         held
@@ -182,13 +182,13 @@ pub(crate) fn remove(
 
 #[cfg(test)]
 mod tests {
-    use artcraft_launcher_core::CraftApp;
-    use artcraft_launcher_core::protocol::VersionTrack;
-    use artcraft_launcher_core::release::ordinary_track_allowed;
+    use add_launcher_core::CraftApp;
+    use add_launcher_core::protocol::VersionTrack;
+    use add_launcher_core::release::ordinary_track_allowed;
 
     #[test]
     fn old_nightly_and_pinned_nightly_settings_cannot_redirect_separately_channelled_stable_updaters() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let legacy = CraftApp::by_id("solidcraft").unwrap();
         for track in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-nightly.20261120.1.1.gabcdefabcdef".into())] {
             assert!(!ordinary_track_allowed(photo, &track));

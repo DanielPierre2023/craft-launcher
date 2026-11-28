@@ -17,15 +17,15 @@ fn the_app_list_has_every_app_with_a_cli_started_as_plain_mcp() {
     let dir = tempfile::tempdir().unwrap();
     let cli = |name: &str| dir.path().join(name);
     let services = [
-        service("photocraft", "PhotoCraft", Some(cli("photocraft-cli.exe"))),
-        service("vectorcraft", "VectorCraft", Some(cli("vectorcraft-cli.exe"))),
-        service("wordcraft", "WordCraft", None),
+        service("add-photo", "ADD Photo", Some(cli("add-photo-cli.exe"))),
+        service("add-vector", "ADD Vector", Some(cli("add-vector-cli.exe"))),
+        service("add-word", "ADD Word", None),
         service("relcraft", "RelCraft", Some(PathBuf::from("relative/cli"))),
     ];
     let apps = app_entries(&services);
     assert_eq!(apps.len(), 2, "apps without an absolute CLI are left out");
-    assert_eq!((apps[0].id.as_str(), apps[0].name.as_str()), ("photocraft", "PhotoCraft"));
-    assert_eq!(apps[0].command, cli("photocraft-cli.exe"));
+    assert_eq!((apps[0].id.as_str(), apps[0].name.as_str()), ("add-photo", "ADD Photo"));
+    assert_eq!(apps[0].command, cli("add-photo-cli.exe"));
     // Every app's plain `mcp` works in its open window when it may: no per-app arguments.
     assert!(apps.iter().all(|a| a.args == ["mcp"]), "{apps:?}");
     // Written in the gateway's format, which the gateway reads back the same.

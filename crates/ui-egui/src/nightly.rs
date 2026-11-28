@@ -1,7 +1,7 @@
 //! Pre-release discovery and consent. The same backend contract owns all side effects.
 
-use artcraft_launcher_core::Platform;
-use artcraft_launcher_core::protocol::{Backend, BackendOptions, Command, Event, JobPhase, LatestRelease, NightlyStatus};
+use add_launcher_core::Platform;
+use add_launcher_core::protocol::{Backend, BackendOptions, Command, Event, JobPhase, LatestRelease, NightlyStatus};
 use egui::{RichText, Ui};
 use std::collections::BTreeMap;
 
@@ -13,7 +13,7 @@ use crate::theme::Tokens;
 // Nightly tags encode a build calendar day, not a publication instant. Do not pass this
 // through local_time: changing time zones must never change a build's identity.
 fn nightly_build_date(text: &str) -> Option<(i64, u32, u32)> {
-    let version = artcraft_launcher_core::version::parse(text)?;
+    let version = add_launcher_core::version::parse(text)?;
     let parts: Vec<_> = version.pre.as_str().split('.').collect();
     let [channel, date, run, attempt, revision] = parts.as_slice() else { return None };
     if *channel != "nightly"
@@ -33,9 +33,9 @@ fn nightly_build_date(text: &str) -> Option<(i64, u32, u32)> {
     if year == 0 {
         return None;
     }
-    let at = artcraft_launcher_core::time::parse_rfc3339(&format!("{year:04}-{month:02}-{day:02}T00:00:00Z"))?;
+    let at = add_launcher_core::time::parse_rfc3339(&format!("{year:04}-{month:02}-{day:02}T00:00:00Z"))?;
     // The shared parser tolerates days beyond a month's length; reject their rollover.
-    (artcraft_launcher_core::time::civil_from_unix(at) == (year, month, day)).then_some((year, month, day))
+    (add_launcher_core::time::civil_from_unix(at) == (year, month, day)).then_some((year, month, day))
 }
 
 fn nightly_build_label(version: &str, language: crate::i18n::Lang) -> String {
@@ -51,7 +51,7 @@ fn nightly_build_label(version: &str, language: crate::i18n::Lang) -> String {
 fn nightly_card_version(entry: &AppEntry, enabled: bool) -> Option<String> {
     if enabled && let Some(LatestRelease::Found(release)) = &entry.latest {
         // The immutable tag is authoritative; a cached parsed field is only a convenience.
-        return Some(artcraft_launcher_core::version::parse(&release.tag).map_or_else(|| release.tag.clone(), |version| version.to_string()));
+        return Some(add_launcher_core::version::parse(&release.tag).map_or_else(|| release.tag.clone(), |version| version.to_string()));
     }
     // OFF is management-only: a cached newer release must not label the installed copy.
     entry.installed.as_ref()?.version.as_ref().map(ToString::to_string)
@@ -89,7 +89,7 @@ fn held_back_line(until: Option<i64>, now: i64) -> Option<String> {
 
 fn nightly_ago(at: i64, now: i64) -> String {
     use crate::i18n::tn;
-    use artcraft_launcher_core::time::{TimeAgo, ago_kind};
+    use add_launcher_core::time::{TimeAgo, ago_kind};
     match ago_kind(at, now) {
         TimeAgo::JustNow => tl!("just now").into(),
         TimeAgo::Minutes(n) => tn(n, "{n} min ago", "{n} min ago"),
@@ -126,11 +126,11 @@ fn nightly_install_is_redundant(entry: &AppEntry) -> bool {
     let Some(installed) = entry.installed.as_ref().and_then(|copy| copy.version.as_ref()) else { return false };
     let Some(LatestRelease::Found(release)) = &entry.latest else { return false };
     // As on the card, compare the immutable tag, not a cached parsed version.
-    let Some(latest) = artcraft_launcher_core::version::parse(&release.tag) else { return false };
+    let Some(latest) = add_launcher_core::version::parse(&release.tag) else { return false };
     if nightly_build_date(&release.tag).is_none() || nightly_build_date(&installed.to_string()).is_none() {
         return false;
     }
-    !artcraft_launcher_core::version::is_update(&latest, installed)
+    !add_launcher_core::version::is_update(&latest, installed)
 }
 
 pub(crate) struct NightlyState {
@@ -173,7 +173,7 @@ impl NightlyState {
             return_focus: None,
             return_settings: false,
             focus_tab: false,
-            entries: artcraft_launcher_core::hosted_catalog::apps()
+            entries: add_launcher_core::hosted_catalog::apps()
                 .iter()
                 .filter(|app| app.has_separate_nightly_channel() && platform.is_none_or(|p| app.runs_on(p.os)))
                 .map(AppEntry::new)
@@ -708,7 +708,7 @@ impl LauncherUi {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use artcraft_launcher_core::protocol::Capabilities;
+    use add_launcher_core::protocol::Capabilities;
     use std::cell::RefCell;
     use std::rc::Rc;
 
@@ -736,9 +736,9 @@ mod tests {
         let sent = Rc::new(RefCell::new(Vec::new()));
         let mut state = NightlyState::new(Some(Box::new(Recorder(sent.clone()))), None);
         let mut settings = Settings { nightly_enabled: true, ..Default::default() };
-        state.entries[0].installed = Some(artcraft_launcher_core::Installed {
+        state.entries[0].installed = Some(add_launcher_core::Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Launcher,
+            source: add_launcher_core::InstallSource::Launcher,
             location: "/nightly/photo".into(),
             package: None,
             externally_managed: false,
@@ -750,11 +750,11 @@ mod tests {
         settings.nightly_enabled = false;
         state.configure(&settings);
         sent.borrow_mut().clear();
-        state.send(Command::Install { app: "photocraft".into() }, false);
-        state.send(Command::InstallAll { apps: vec!["photocraft".into()] }, false);
+        state.send(Command::Install { app: "add-photo".into() }, false);
+        state.send(Command::InstallAll { apps: vec!["add-photo".into()] }, false);
         state.send(Command::CheckForUpdates { force: true }, false);
-        state.send(Command::Launch { app: "photocraft".into(), args: Vec::new() }, false);
-        state.send(Command::Reveal { app: "photocraft".into() }, false);
+        state.send(Command::Launch { app: "add-photo".into(), args: Vec::new() }, false);
+        state.send(Command::Reveal { app: "add-photo".into() }, false);
         assert_eq!(state.entries[0].installed, before);
         assert!(!sent.borrow().iter().any(|c| matches!(
             c,
@@ -770,15 +770,15 @@ mod tests {
         let nightly = Rc::new(RefCell::new(Vec::new()));
         let mut stable_backend = Recorder(stable.clone());
         let mut state = NightlyState::new(Some(Box::new(Recorder(nightly.clone()))), None);
-        state.send(Command::Install { app: "photocraft".into() }, true);
-        stable_backend.send(Command::Launch { app: "photocraft".into(), args: Vec::new() });
+        state.send(Command::Install { app: "add-photo".into() }, true);
+        stable_backend.send(Command::Launch { app: "add-photo".into(), args: Vec::new() });
         assert!(!stable.borrow().iter().any(|c| matches!(c, Command::Install { .. })));
         assert!(!nightly.borrow().iter().any(|c| matches!(c, Command::Launch { .. })));
     }
 
     #[test]
     fn old_settings_do_not_grant_pre_release_consent() {
-        let settings: Settings = serde_json::from_str(r#"{"prereleases":true,"versions":{"photocraft":"Nightly"}}"#).unwrap();
+        let settings: Settings = serde_json::from_str(r#"{"prereleases":true,"versions":{"add-photo":"Nightly"}}"#).unwrap();
         assert!(!settings.nightly_enabled);
         let saved = serde_json::to_string(&settings).unwrap();
         assert!(!serde_json::from_str::<Settings>(&saved).unwrap().nightly_enabled);
@@ -903,9 +903,9 @@ mod discovery_tests {
     #[test]
     fn switching_off_keeps_retained_copy_management_without_granting_consent() {
         let mut state = NightlyState::new(None, None);
-        let copy = artcraft_launcher_core::Installed {
+        let copy = add_launcher_core::Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Launcher,
+            source: add_launcher_core::InstallSource::Launcher,
             location: "/nightly/photo".into(),
             package: None,
             externally_managed: false,
@@ -926,7 +926,7 @@ mod build_date_tests {
     use super::*;
     const VERSION: &str = "0.23.1-nightly.20261120.20261120211929.1.gace4bfc68195";
     fn entry() -> AppEntry {
-        AppEntry::new(artcraft_launcher_core::hosted_catalog::apps().iter().find(|app| app.id == "photocraft").unwrap())
+        AppEntry::new(add_launcher_core::hosted_catalog::apps().iter().find(|app| app.id == "add-photo").unwrap())
     }
     #[test]
     fn build_date_is_a_validated_calendar_day_not_a_local_timestamp() {
@@ -962,9 +962,9 @@ mod build_date_tests {
     #[test]
     fn build_day_comes_from_the_tag_not_publication_or_a_stale_parsed_version() {
         let mut entry = entry();
-        entry.latest = Some(LatestRelease::Found(artcraft_launcher_core::Release {
+        entry.latest = Some(LatestRelease::Found(add_launcher_core::Release {
             tag: format!("v{VERSION}"),
-            version: artcraft_launcher_core::version::parse("0.23.1"),
+            version: add_launcher_core::version::parse("0.23.1"),
             published_at: Some(1_795_294_800),
             ..Default::default()
         }));
@@ -976,18 +976,18 @@ mod build_date_tests {
     fn off_retained_copy_uses_its_version_not_a_newer_cached_release() {
         let mut entry = entry();
         let installed = "0.23.1-nightly.20261119.1.1.gace4bfc68195";
-        entry.installed = Some(artcraft_launcher_core::Installed {
-            version: artcraft_launcher_core::version::parse(installed),
-            source: artcraft_launcher_core::InstallSource::Launcher,
-            location: "/apps/PhotoCraft Nightly".into(),
+        entry.installed = Some(add_launcher_core::Installed {
+            version: add_launcher_core::version::parse(installed),
+            source: add_launcher_core::InstallSource::Launcher,
+            location: "/apps/ADD Photo Nightly".into(),
             package: None,
             externally_managed: false,
             origin: None,
             installation: None,
         });
-        entry.latest = Some(LatestRelease::Found(artcraft_launcher_core::Release {
+        entry.latest = Some(LatestRelease::Found(add_launcher_core::Release {
             tag: format!("v{VERSION}"),
-            version: artcraft_launcher_core::version::parse(VERSION),
+            version: add_launcher_core::version::parse(VERSION),
             ..Default::default()
         }));
         assert_eq!(nightly_card_version(&entry, false).as_deref(), Some(installed));
@@ -1091,9 +1091,8 @@ mod layout_tests {
                             Settings { language: "en".into(), notify: false, nightly_enabled: true, ..Default::default() },
                         );
                         launcher.nightly.active = true;
-                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photocraft").unwrap();
-                        photo.latest =
-                            Some(LatestRelease::Found(artcraft_launcher_core::Release { tag: format!("v{VERSION}"), ..Default::default() }));
+                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "add-photo").unwrap();
+                        photo.latest = Some(LatestRelease::Found(add_launcher_core::Release { tag: format!("v{VERSION}"), ..Default::default() }));
                         *state = Some(launcher);
                     }
                     if let Some(launcher) = state {
@@ -1179,7 +1178,7 @@ mod layout_tests {
 #[cfg(test)]
 mod status_tests {
     use super::*;
-    use artcraft_launcher_core::protocol::{Capabilities, Origin, Source};
+    use add_launcher_core::protocol::{Capabilities, Origin, Source};
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
 
@@ -1221,31 +1220,31 @@ mod status_tests {
         assert!(!ui.busy());
         fake.active_jobs.set(true); // Native admission has happened; no progress event exists yet.
         assert!(ui.busy());
-        fake.events.borrow_mut().push(Event::Progress { app: "photocraft".into(), phase: artcraft_launcher_core::protocol::JobPhase::Removing });
+        fake.events.borrow_mut().push(Event::Progress { app: "add-photo".into(), phase: add_launcher_core::protocol::JobPhase::Removing });
         ui.nightly.logic(&settings);
-        assert!(ui.nightly.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().job.is_some());
+        assert!(ui.nightly.entries.iter().find(|entry| entry.app.id == "add-photo").unwrap().job.is_some());
         settings.nightly_enabled = false;
         ui.nightly.logic(&settings);
         assert!(ui.busy());
         fake.active_jobs.set(false);
-        fake.events.borrow_mut().push(Event::JobFinished { app: "photocraft".into(), result: Ok("finished".into()) });
+        fake.events.borrow_mut().push(Event::JobFinished { app: "add-photo".into(), result: Ok("finished".into()) });
         ui.nightly.logic(&settings);
         assert!(!ui.busy());
         fake.events.borrow_mut().push(Event::CheckStarted);
         ui.nightly.logic(&settings);
         assert!(ui.nightly.checking);
         assert!(!ui.busy());
-        fake.events.borrow_mut().push(Event::Progress { app: "photocraft".into(), phase: artcraft_launcher_core::protocol::JobPhase::Installing });
+        fake.events.borrow_mut().push(Event::Progress { app: "add-photo".into(), phase: add_launcher_core::protocol::JobPhase::Installing });
         ui.nightly.logic(&settings);
         assert!(ui.busy());
-        fake.events.borrow_mut().push(Event::JobFinished { app: "photocraft".into(), result: Err("cancelled".into()) });
+        fake.events.borrow_mut().push(Event::JobFinished { app: "add-photo".into(), result: Err("cancelled".into()) });
         ui.nightly.logic(&settings);
         assert!(!ui.busy());
     }
 
     fn status(attempted_at: i64, verified_at: i64, stale: bool, retry_at: Option<i64>) -> Event {
         Event::NightlyStatus {
-            app: "photocraft".into(),
+            app: "add-photo".into(),
             status: NightlyStatus {
                 attempted_at: Some(attempted_at),
                 verified_at: Some(verified_at),
@@ -1257,8 +1256,8 @@ mod status_tests {
     }
     fn found() -> Event {
         Event::Latest {
-            app: "photocraft".into(),
-            latest: LatestRelease::Found(artcraft_launcher_core::Release {
+            app: "add-photo".into(),
+            latest: LatestRelease::Found(add_launcher_core::Release {
                 tag: "v0.23.1-nightly.20261120.1.1.gace4bfc68195".into(),
                 ..Default::default()
             }),
@@ -1280,24 +1279,24 @@ mod status_tests {
         let settings = Settings { nightly_enabled: true, ..Default::default() };
         fake.events.borrow_mut().extend([Event::CheckStarted, found(), status(100, 100, false, None), finished(100)]);
         state.logic(&settings);
-        let previous = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().latest.clone();
+        let previous = state.entries.iter().find(|entry| entry.app.id == "add-photo").unwrap().latest.clone();
         fake.now.set(200);
         fake.events.borrow_mut().extend([
             Event::CheckStarted,
-            Event::Latest { app: "photocraft".into(), latest: LatestRelease::Failed("offline".into()), from: Origin::ArtCraftApi },
+            Event::Latest { app: "add-photo".into(), latest: LatestRelease::Failed("offline".into()), from: Origin::ArtCraftApi },
             status(200, 100, true, Some(600)),
             finished(201),
         ]);
         state.logic(&settings);
-        let entry = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap();
+        let entry = state.entries.iter().find(|entry| entry.app.id == "add-photo").unwrap();
         assert_eq!(entry.latest, previous);
         assert_eq!(entry.origin, Some(Origin::GitHub));
         assert_eq!(entry.installable, Some(false));
         assert!(!state.checking);
         assert_eq!(state.checked_at, Some(100));
         assert_eq!(state.attempted_at, Some(200));
-        assert!(state.statuses["photocraft"].stale);
-        assert_eq!(state.statuses["photocraft"].message.as_deref(), Some("offline"));
+        assert!(state.statuses["add-photo"].stale);
+        assert_eq!(state.statuses["add-photo"].message.as_deref(), Some("offline"));
     }
 
     #[test]
@@ -1343,14 +1342,14 @@ mod status_tests {
 
     #[test]
     fn a_hold_left_by_a_partly_refused_sweep_is_waited_out_and_then_asks_for_the_deferred_app() {
-        // One sweep: PhotoCraft's Nightly verified, then the launcher's budget refused the rest, so
-        // the backend deferred FilmCraft (its attempt time is put back, which is what makes it due
+        // One sweep: ADD Photo's Nightly verified, then the launcher's budget refused the rest, so
+        // the backend deferred ADD Film (its attempt time is put back, which is what makes it due
         // again). The page must not ask before the hold expires, must ask at the moment it does, and
         // every other guard must still stand.
         let fake = FakeBackend::default();
         fake.now.set(1000);
         let deferred = Event::NightlyStatus {
-            app: "filmcraft".into(),
+            app: "add-film".into(),
             status: NightlyStatus { attempted_at: None, verified_at: None, retry_at: None, stale: false, message: None },
         };
         fake.events.borrow_mut().extend([
@@ -1523,7 +1522,7 @@ mod status_tests {
         let fake = FakeBackend::default();
         let mut state = NightlyState::new(Some(Box::new(fake.clone())), None);
         let refusal = "Developer build storage is unavailable: the nightly folder contains an alias.";
-        fake.events.borrow_mut().push(Event::Notice { app: "photocraft".into(), result: Err(refusal.into()) });
+        fake.events.borrow_mut().push(Event::Notice { app: "add-photo".into(), result: Err(refusal.into()) });
         state.logic(&Settings::default());
         assert!(!state.destination_visible(false), "an error is not consent");
         assert!(state.destination_visible(true));
@@ -1543,14 +1542,14 @@ mod status_tests {
         let enabled = Settings { nightly_enabled: true, ..Default::default() };
         fake.events.borrow_mut().push(found());
         state.logic(&enabled);
-        let previous = state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().latest.clone();
-        fake.events.borrow_mut().push(Event::Latest { app: "photocraft".into(), latest: LatestRelease::None, from: Origin::GitHub });
+        let previous = state.entries.iter().find(|entry| entry.app.id == "add-photo").unwrap().latest.clone();
+        fake.events.borrow_mut().push(Event::Latest { app: "add-photo".into(), latest: LatestRelease::None, from: Origin::GitHub });
         state.logic(&Settings::default());
-        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "photocraft").unwrap().latest, previous);
+        assert_eq!(state.entries.iter().find(|entry| entry.app.id == "add-photo").unwrap().latest, previous);
         fake.sent.borrow_mut().clear();
         state.send(Command::CheckForUpdates { force: true }, false);
-        state.send(Command::Install { app: "photocraft".into() }, false);
-        state.send(Command::InstallAll { apps: vec!["photocraft".into()] }, false);
+        state.send(Command::Install { app: "add-photo".into() }, false);
+        state.send(Command::InstallAll { apps: vec!["add-photo".into()] }, false);
         for _ in 0..3 {
             state.logic(&Settings::default());
         }
@@ -1565,10 +1564,10 @@ mod status_tests {
         fake.now.set(500);
         let mut value =
             NightlyStatus { attempted_at: Some(440), verified_at: Some(100), retry_at: Some(800), stale: true, message: Some("x".repeat(2000)) };
-        fake.events.borrow_mut().push(Event::NightlyStatus { app: "photocraft".into(), status: value.clone() });
+        fake.events.borrow_mut().push(Event::NightlyStatus { app: "add-photo".into(), status: value.clone() });
         let mut state = NightlyState::new(Some(Box::new(fake)), None);
         state.logic(&Settings::default());
-        value = state.statuses["photocraft"].clone();
+        value = state.statuses["add-photo"].clone();
         assert_eq!(value.message.as_ref().unwrap().len(), 512);
         value.message = Some("offline".into());
         let mut harness = Harness::new_ui(move |ui| {
@@ -1610,9 +1609,9 @@ mod polish_tests {
         status: Option<NightlyStatus>,
     }
     fn release(tag: &str) -> LatestRelease {
-        LatestRelease::Found(artcraft_launcher_core::Release {
+        LatestRelease::Found(add_launcher_core::Release {
             tag: format!("v{tag}"),
-            version: artcraft_launcher_core::version::parse(tag),
+            version: add_launcher_core::version::parse(tag),
             prerelease: true,
             ..Default::default()
         })
@@ -1640,16 +1639,16 @@ mod polish_tests {
                         launcher.nightly.backend = Some(Box::new(super::tests::Recorder(sent.clone())));
                         launcher.nightly.active = true;
                         if let Some(status) = &card.status {
-                            launcher.nightly.statuses.insert("photocraft".into(), status.clone());
+                            launcher.nightly.statuses.insert("add-photo".into(), status.clone());
                         }
-                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photocraft").unwrap();
+                        let photo = launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "add-photo").unwrap();
                         photo.detected = true;
                         photo.latest = card.latest.clone();
                         photo.installable = card.installable;
-                        photo.installed = card.installed.map(|version| artcraft_launcher_core::Installed {
-                            version: version.and_then(artcraft_launcher_core::version::parse),
-                            source: artcraft_launcher_core::InstallSource::Launcher,
-                            location: "/apps/PhotoCraft Nightly".into(),
+                        photo.installed = card.installed.map(|version| add_launcher_core::Installed {
+                            version: version.and_then(add_launcher_core::version::parse),
+                            source: add_launcher_core::InstallSource::Launcher,
+                            location: "/apps/ADD Photo Nightly".into(),
                             package: None,
                             externally_managed: false,
                             origin: None,
@@ -1670,7 +1669,7 @@ mod polish_tests {
     fn install_action_distinguishes_current_new_older_blocked_and_unknown_copies() {
         let mut stale_cache = current();
         if let Some(LatestRelease::Found(release)) = &mut stale_cache.latest {
-            release.version = artcraft_launcher_core::version::parse(OLDER);
+            release.version = add_launcher_core::version::parse(OLDER);
         }
         let cases = [
             ("current", current(), None),
@@ -1711,7 +1710,7 @@ mod polish_tests {
                             button.focus();
                             harness.key_press(egui::Key::Enter);
                             harness.run_steps(3);
-                            assert!(sent.borrow().iter().any(|cmd| matches!(cmd, Command::Install { app } if app == "photocraft")), "{name}");
+                            assert!(sent.borrow().iter().any(|cmd| matches!(cmd, Command::Install { app } if app == "add-photo")), "{name}");
                         }
                     } else {
                         assert!(button.is_none(), "redundant or OFF install action: {name}");
@@ -1770,7 +1769,7 @@ mod polish_tests {
                     assert!(harness.get_by_label("Uninstall developer build").accesskit_node().is_focused());
                     harness.key_press(egui::Key::Enter);
                     harness.run_steps(3);
-                    assert_eq!(sent.borrow().iter().filter(|cmd| matches!(cmd, Command::Uninstall { app } if app == "photocraft")).count(), 1);
+                    assert_eq!(sent.borrow().iter().filter(|cmd| matches!(cmd, Command::Uninstall { app } if app == "add-photo")).count(), 1);
                     assert_eq!(harness.state().as_ref().unwrap().settings.nightly_enabled, enabled);
                 }
             }
@@ -1778,9 +1777,9 @@ mod polish_tests {
     }
     #[test]
     fn shared_selection_pre_release_destination_lists_every_explicit_channel_app_on_every_host() {
-        for os in [artcraft_launcher_core::Os::Windows, artcraft_launcher_core::Os::Linux, artcraft_launcher_core::Os::MacOs] {
-            let state = NightlyState::new(None, Some(Platform { os, arch: artcraft_launcher_core::Arch::X64 }));
-            let expected: Vec<&str> = artcraft_launcher_core::hosted_catalog::apps()
+        for os in [add_launcher_core::Os::Windows, add_launcher_core::Os::Linux, add_launcher_core::Os::MacOs] {
+            let state = NightlyState::new(None, Some(Platform { os, arch: add_launcher_core::Arch::X64 }));
+            let expected: Vec<&str> = add_launcher_core::hosted_catalog::apps()
                 .iter()
                 .filter(|app| app.has_separate_nightly_channel() && app.runs_on(os))
                 .map(|app| app.id)
@@ -1797,7 +1796,7 @@ mod polish_tests {
         assert!(harness.query_by_label("Install developer build").is_some(), "precondition: an installable build offers the install action");
         let set_job = |harness: &mut Harness<'static, Option<LauncherUi>>, job: Option<JobPhase>| {
             let launcher = harness.state_mut().as_mut().unwrap();
-            launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "photocraft").unwrap().job = job;
+            launcher.nightly.entries.iter_mut().find(|entry| entry.app.id == "add-photo").unwrap().job = job;
         };
         for (phase, caption) in [
             (JobPhase::Downloading { done: 0, total: 0 }, "Downloading…"),
@@ -1822,7 +1821,7 @@ mod polish_tests {
 #[cfg(test)]
 mod trust_gate_tests {
     use super::*;
-    use artcraft_launcher_core::protocol::Capabilities;
+    use add_launcher_core::protocol::Capabilities;
     use egui_kittest::Harness;
     use egui_kittest::kittest::{NodeT, Queryable};
     use std::cell::RefCell;
@@ -1864,10 +1863,10 @@ mod trust_gate_tests {
         (NightlyState::new(Some(Box::new(backend)), None), sent, events)
     }
 
-    fn installed_copy() -> artcraft_launcher_core::Installed {
-        artcraft_launcher_core::Installed {
+    fn installed_copy() -> add_launcher_core::Installed {
+        add_launcher_core::Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Launcher,
+            source: add_launcher_core::InstallSource::Launcher,
             location: "/nightly/photo".into(),
             package: None,
             externally_managed: false,
@@ -1896,16 +1895,16 @@ mod trust_gate_tests {
             "the context is configured without discovery: {:?}",
             sent.borrow()
         );
-        state.send(Command::Install { app: "photocraft".into() }, true);
+        state.send(Command::Install { app: "add-photo".into() }, true);
         state.send(Command::CheckForUpdates { force: true }, true);
         assert!(!discovery(&sent.borrow()));
         events.borrow_mut().extend([
             Event::Latest {
-                app: "photocraft".into(),
-                latest: LatestRelease::Found(artcraft_launcher_core::Release::default()),
-                from: artcraft_launcher_core::protocol::Origin::GitHub,
+                app: "add-photo".into(),
+                latest: LatestRelease::Found(add_launcher_core::Release::default()),
+                from: add_launcher_core::protocol::Origin::GitHub,
             },
-            Event::Installable { app: "photocraft".into(), installable: true },
+            Event::Installable { app: "add-photo".into(), installable: true },
         ]);
         state.logic(&settings);
         assert!(state.entries[0].latest.is_none(), "no discovery is shown");
@@ -1915,9 +1914,9 @@ mod trust_gate_tests {
         assert!(state.destination_visible(true) && state.destination_visible(false), "a retained copy keeps its page");
         sent.borrow_mut().clear();
         for command in [
-            Command::Launch { app: "photocraft".into(), args: Vec::new() },
-            Command::Reveal { app: "photocraft".into() },
-            Command::Uninstall { app: "photocraft".into() },
+            Command::Launch { app: "add-photo".into(), args: Vec::new() },
+            Command::Reveal { app: "add-photo".into() },
+            Command::Uninstall { app: "add-photo".into() },
         ] {
             state.send(command, true);
         }
@@ -1932,15 +1931,15 @@ mod trust_gate_tests {
         state.logic(&settings);
         assert!(sent.borrow().iter().any(|c| matches!(c, Command::CheckForUpdates { .. })), "{:?}", sent.borrow());
         assert!(state.destination_visible(true));
-        events.borrow_mut().push(Event::Installable { app: "photocraft".into(), installable: true });
+        events.borrow_mut().push(Event::Installable { app: "add-photo".into(), installable: true });
         state.logic(&settings);
         assert_eq!(state.entries[0].installable, Some(true));
-        state.send(Command::Install { app: "photocraft".into() }, true);
+        state.send(Command::Install { app: "add-photo".into() }, true);
         assert!(sent.borrow().iter().any(|c| matches!(c, Command::Install { .. })));
         // Consent is still needed where trust is configured.
         let (mut off, sent, _) = context(true);
         off.logic(&Settings::default());
-        off.send(Command::Install { app: "photocraft".into() }, false);
+        off.send(Command::Install { app: "add-photo".into() }, false);
         assert!(!discovery(&sent.borrow()));
     }
 

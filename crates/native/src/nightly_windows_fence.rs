@@ -14,10 +14,10 @@ use crate::nightly_profile::Adapter;
 use crate::paths::Paths;
 
 /// The per-user programs folder a stable portable install defaults to, under `%LOCALAPPDATA%`.
-const PORTABLE_FOLDER: [&str; 2] = ["Programs", "ArtCraft"];
+const PORTABLE_FOLDER: [&str; 2] = ["Programs", "ADD"];
 
 /// The folders the stable app's copy and data use on Windows, by every name it is stored under:
-/// its display name (`PhotoCraft`) and its catalog id (`photocraft`). The local app data folder
+/// its display name (`ADD Photo`) and its catalog id (`add-photo`). The local app data folder
 /// holds both those names and the portable program default.
 pub(crate) fn windows_stable_paths(adapter: Adapter, appdata: &Path, local_appdata: &Path) -> Vec<PathBuf> {
     let mut paths = Vec::new();
@@ -152,13 +152,13 @@ mod tests {
     use super::*;
 
     fn adapter(app: &str) -> Adapter {
-        let app = artcraft_launcher_core::CraftApp::by_id(app).unwrap();
-        let platform = artcraft_launcher_core::Platform { os: artcraft_launcher_core::Os::Windows, arch: artcraft_launcher_core::Arch::X64 };
+        let app = add_launcher_core::CraftApp::by_id(app).unwrap();
+        let platform = add_launcher_core::Platform { os: add_launcher_core::Os::Windows, arch: add_launcher_core::Arch::X64 };
         crate::nightly_profile::for_app(app, platform).unwrap()
     }
 
     fn nightly_paths(root: &Path) -> Paths {
-        Paths::under(root).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly)
+        Paths::under(root).for_channel(add_launcher_core::nightly::InstallChannel::Nightly)
     }
 
     /// The stable folders by both names, in both roots, and the portable default under local data.
@@ -166,25 +166,24 @@ mod tests {
     fn windows_stable_paths_name_every_folder_the_stable_app_uses() {
         let appdata = Path::new("roaming");
         let local = Path::new("local");
-        let photo = windows_stable_paths(adapter("photocraft"), appdata, local);
+        let photo = windows_stable_paths(adapter("add-photo"), appdata, local);
         for expected in [
-            appdata.join("PhotoCraft"),
-            appdata.join("photocraft"),
-            local.join("PhotoCraft"),
-            local.join("photocraft"),
-            local.join("Programs").join("ArtCraft").join("PhotoCraft"),
+            appdata.join("ADD Photo"),
+            appdata.join("add-photo"),
+            local.join("ADD Photo"),
+            local.join("add-photo"),
+            local.join("Programs").join("ADD").join("ADD Photo"),
         ] {
             assert!(photo.contains(&expected), "{}", expected.display());
         }
         assert_eq!(photo.len(), 5);
-        // Another app is fenced by its own names, never PhotoCraft's.
-        let cad = windows_stable_paths(adapter("cadcraft"), appdata, local);
-        for expected in
-            [appdata.join("CADCraft"), appdata.join("cadcraft"), local.join("CADCraft"), local.join("Programs").join("ArtCraft").join("CADCraft")]
+        // Another app is fenced by its own names, never ADD Photo's.
+        let cad = windows_stable_paths(adapter("add-cad"), appdata, local);
+        for expected in [appdata.join("ADD CAD"), appdata.join("add-cad"), local.join("ADD CAD"), local.join("Programs").join("ADD").join("ADD CAD")]
         {
             assert!(cad.contains(&expected), "{}", expected.display());
         }
-        assert!(!cad.contains(&appdata.join("PhotoCraft")) && !cad.contains(&local.join("PhotoCraft")));
+        assert!(!cad.contains(&appdata.join("ADD Photo")) && !cad.contains(&local.join("ADD Photo")));
     }
 
     /// A Nightly folder inside, above or equal to a stable folder is refused; one beside them
@@ -196,24 +195,22 @@ mod tests {
         let (appdata, local) = (root.join("Roaming"), root.join("Local"));
         std::fs::create_dir_all(&appdata).unwrap();
         std::fs::create_dir_all(&local).unwrap();
-        let protected = windows_stable_paths(adapter("cadcraft"), &appdata, &local);
+        let protected = windows_stable_paths(adapter("add-cad"), &appdata, &local);
         for nightly in [
-            appdata.join("cadcraft").join("pre-release"),
-            appdata.join("cadcraft"),
-            appdata.join("CADCraft").join("pre-release"),
-            local.join("Programs").join("ArtCraft").join("CADCraft").join("program"),
+            appdata.join("add-cad").join("pre-release"),
+            appdata.join("add-cad"),
+            appdata.join("ADD CAD").join("pre-release"),
+            local.join("Programs").join("ADD").join("ADD CAD").join("program"),
             appdata.clone(),
         ] {
             assert!(disjoint(std::slice::from_ref(&nightly), &protected, true).is_err(), "{}", nightly.display());
         }
-        for nightly in
-            [appdata.join("CADCraft Nightly"), local.join("ArtCraft").join("cadcraft-nightly"), local.join("Programs").join("ArtCraft Nightly")]
-        {
+        for nightly in [appdata.join("ADD CAD Nightly"), local.join("ADD").join("add-cad-nightly"), local.join("Programs").join("ADD Nightly")] {
             assert!(disjoint(std::slice::from_ref(&nightly), &protected, true).is_ok(), "{}", nightly.display());
         }
         // The exact spelling refuses without any case fold too: the fence never depends on it.
-        assert!(disjoint(&[appdata.join("cadcraft").join("pre-release")], &protected, false).is_err());
-        assert!(disjoint(&[appdata.join("cadcraft-nightly")], &protected, false).is_ok());
+        assert!(disjoint(&[appdata.join("add-cad").join("pre-release")], &protected, false).is_err());
+        assert!(disjoint(&[appdata.join("add-cad-nightly")], &protected, false).is_ok());
     }
 
     /// Missing either stable root refuses rather than checking half a fence.
@@ -223,7 +220,7 @@ mod tests {
         let root_path = root.path().canonicalize().unwrap();
         let paths = nightly_paths(&root_path);
         let (appdata, local) = (root_path.join("Roaming"), root_path.join("Local"));
-        let photo = adapter("photocraft");
+        let photo = adapter("add-photo");
         assert!(validate_with(photo, &paths, None, Some(local.clone())).is_err());
         assert!(validate_with(photo, &paths, Some(appdata.clone()), None).is_err());
         assert!(validate_with(photo, &paths, None, None).is_err());
@@ -241,22 +238,22 @@ mod tests {
         let paths = nightly_paths(&root_path);
         let (appdata, local) = (root_path.join("Roaming"), root_path.join("Local"));
         // A chosen folder, not the launcher's own `apps/` default: only the record names it.
-        let install = root_path.join("Chosen").join("photocraft");
+        let install = root_path.join("Chosen").join("add-photo");
         std::fs::create_dir_all(&install).unwrap();
         let mut manifest = crate::manifest::Manifest::default();
         manifest.apps.insert(
-            "photocraft".into(),
+            "add-photo".into(),
             crate::manifest::Record {
                 version: "0.5.0".into(),
-                kind: artcraft_launcher_core::PackageKind::PortableZip,
-                path: install.join("photocraft.exe"),
+                kind: add_launcher_core::PackageKind::PortableZip,
+                path: install.join("add-photo.exe"),
                 installed_at: 1,
-                files: vec![install.join("photocraft.exe")],
+                files: vec![install.join("add-photo.exe")],
                 needs_root: false,
             },
         );
         manifest.save(&stable.manifest()).unwrap();
-        let photo = adapter("photocraft");
+        let photo = adapter("add-photo");
         assert!(validate_with(photo, &paths, Some(appdata.clone()), Some(local.clone())).is_ok());
         // The record fences the program file it names: a Nightly folder that contains it would
         // let one channel write over the other's copy, so it is refused.
@@ -265,11 +262,11 @@ mod tests {
         assert!(validate_with(photo, &containing, Some(appdata.clone()), Some(local.clone())).is_err());
         // A Nightly folder inside the Launcher's own stable program folder is refused too.
         let mut inside_apps = paths.clone();
-        inside_apps.cache = stable.data.join("apps").join("photocraft").join("pre-release").join("v1");
+        inside_apps.cache = stable.data.join("apps").join("add-photo").join("pre-release").join("v1");
         assert!(validate_with(photo, &inside_apps, Some(appdata.clone()), Some(local.clone())).is_err());
         // One beside the recorded copy is fine.
         let mut beside = paths.clone();
-        beside.cache = root_path.join("Side by side").join("photocraft");
+        beside.cache = root_path.join("Side by side").join("add-photo");
         assert!(validate_with(photo, &beside, Some(appdata.clone()), Some(local.clone())).is_ok());
         // A record that is not readable JSON refuses rather than passing unnoticed.
         std::fs::write(stable.manifest(), b"{").unwrap();

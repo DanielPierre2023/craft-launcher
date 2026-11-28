@@ -7,7 +7,7 @@ version = "0.20.4"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/craft-launcher"
+repository = "https://github.com/DanielPierre2023/craft-launcher"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -20,9 +20,9 @@ dbg_macro = "warn"
 todo = "warn"
 
 [workspace.dependencies]
-artcraft-launcher-core = { path = "crates/core" }
-artcraft-launcher-ui-egui = { path = "crates/ui-egui" }
-artcraft-launcher-native = { path = "crates/native" }
+add-launcher-core = { path = "crates/core" }
+add-launcher-ui-egui = { path = "crates/ui-egui" }
+add-launcher-native = { path = "crates/native" }
 egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
 eframe = { version = "0.37", default-features = false }
 egui_extras = { version = "0.37", default-features = false }

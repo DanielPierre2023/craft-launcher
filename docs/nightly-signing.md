@@ -1,3 +1,9 @@
+> [!NOTE]
+> **Switched off in ADD Launcher.** ADD has no signed catalog, announcements or Nightly builds of
+> its own, and no signing key: the launcher never fetches developer (Nightly) builds and contacts no ArtCraft
+> service. The code and this page stay so the upstream sync keeps applying. See
+> [`ADD-LAUNCHER-PLAN.md`](ADD-LAUNCHER-PLAN.md).
+
 # Nightly artifact admission
 
 New Nightly installs and updates require `craft-nightly/v2`. No unsigned v1 fallback
@@ -28,11 +34,11 @@ stable Linux releases, pinned by its primary fingerprint; its signing subkey mak
 signatures. A test checks a real signed stable release file against the configured signer.
 Infra, who hold the key, handed over the public key and primary fingerprint, and the same
 key is the `GPGKey` in getartcraft.com's artcraft-oci.flatpakrepo. The copy published with
-PhotoCraft releases is vouched for only by its own signature, so it is not the provenance.
+ADD Photo releases is vouched for only by its own signature, so it is not the provenance.
 
-Windows is provisioned with PhotoCraft's Azure Trusted Signing (Microsoft ID Verified)
-identity, read on 2026-11-23 from the embedded signature of `photocraft.exe` in PhotoCraft
-v0.23.1's `photocraft-0.23.1-windows-x64-portable.zip` (archive SHA-256 `6317e764…60b1`,
+Windows is provisioned with ADD Photo's Azure Trusted Signing (Microsoft ID Verified)
+identity, read on 2026-11-23 from the embedded signature of `add-photo.exe` in ADD Photo
+v0.23.1's `add-photo-0.23.1-windows-x64-portable.zip` (archive SHA-256 `6317e764…60b1`,
 executable SHA-256 `c118ea72…9165`), and confirmed by a Windows 11 reading of the same file:
 
 - Subject `CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US`.
@@ -54,7 +60,7 @@ A private checksum-bound archive copy is verified before unpack, and rechecked b
 extraction and before any old files move. Missing tooling/trust or any error refuses.
 No cryptographic packet parser or new dependency was added.
 
-Windows preserves the strict flat inventory: only `photocraft.exe` plus the explicitly
+Windows preserves the strict flat inventory: only `add-photo.exe` plus the explicitly
 permitted textual notices. The staged EXE is held without write/delete sharing through
 verification and copy/commit. Existing verifysign is used with explicit native chain
 revocation, not convenience defaults. A fixed non-elevated read-only system PowerShell
@@ -73,7 +79,7 @@ script/feed command. Unavailable/unknown/error evidence refuses before replaceme
 macOS retains strict/deep code integrity, pinned Nightly bundle/team, notarization,
 exact full version/architecture and existing assessment policy. The team is
 `nightly_trust::MAC_TEAM`; new installs are admitted only while it is set and equals
-stable PhotoCraft's Developer ID team, and the stable Mac checks (`codesign`, then
+stable ADD Photo's Developer ID team, and the stable Mac checks (`codesign`, then
 `spctl --assess` at `/usr/sbin/spctl`) run before the copy is swapped in and on every Open.
 
 ## Evidence limits and fixtures

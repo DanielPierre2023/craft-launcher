@@ -4,14 +4,14 @@ use crate::nightly_lookup::{self, Outcome};
 
 fn fixture() -> (tempfile::TempDir, Arc<Shared>, Paths, Platform) {
     let temp = tempfile::tempdir().unwrap();
-    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
     let mut shared = tests::shared();
-    shared.channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+    shared.channel = add_launcher_core::nightly::InstallChannel::Nightly;
     shared.options.lock().unwrap().nightly_enabled = true;
-    (temp, Arc::new(shared), paths, Platform { os: Os::Linux, arch: artcraft_launcher_core::Arch::X64 })
+    (temp, Arc::new(shared), paths, Platform { os: Os::Linux, arch: add_launcher_core::Arch::X64 })
 }
 fn app() -> &'static CraftApp {
-    CraftApp::by_id("photocraft").unwrap()
+    CraftApp::by_id("add-photo").unwrap()
 }
 fn complete(shared: &Shared, paths: &Paths, platform: Platform, run: u64) {
     let key = nightly_lookup::key(app(), platform);
@@ -29,11 +29,11 @@ fn complete(shared: &Shared, paths: &Paths, platform: Platform, run: u64) {
 fn selection_ui_and_install_gate_agree_and_failed_refresh_retains_stale_success() {
     let (_temp, shared, paths, platform) = fixture();
     complete(&shared, &paths, platform, 20);
-    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "photocraft".into(), installable: true }));
+    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "add-photo".into(), installable: true }));
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_ok());
     let key = nightly_lookup::key(app(), platform);
     let verified_at = shared.nightly_state.lock().unwrap().record(&key).verified_at;
-    let previous = shared.latest.lock().unwrap().get("photocraft").cloned().unwrap();
+    let previous = shared.latest.lock().unwrap().get("add-photo").cloned().unwrap();
     finish_nightly_result(
         app(),
         platform,
@@ -43,17 +43,17 @@ fn selection_ui_and_install_gate_agree_and_failed_refresh_retains_stale_success(
         &shared,
         &paths,
     );
-    assert_eq!(shared.latest.lock().unwrap().get("photocraft"), Some(&previous));
-    assert!(shared.nightly_verified.lock().unwrap().contains_key("photocraft"));
+    assert_eq!(shared.latest.lock().unwrap().get("add-photo"), Some(&previous));
+    assert!(shared.nightly_verified.lock().unwrap().contains_key("add-photo"));
     assert_eq!(shared.nightly_state.lock().unwrap().record(&key).verified_at, verified_at);
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
-    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "photocraft".into(), installable: false }));
+    assert_eq!(installable_event(app(), &shared, Some(platform), None), Some(Event::Installable { app: "add-photo".into(), installable: false }));
 }
 #[test]
 fn later_off_and_off_then_on_drop_older_generation_without_promoting_or_advancing_success() {
     let (_temp, shared, paths, platform) = fixture();
     complete(&shared, &paths, platform, 20);
-    let previous = shared.latest.lock().unwrap().get("photocraft").cloned().unwrap();
+    let previous = shared.latest.lock().unwrap().get("add-photo").cloned().unwrap();
     let key = nightly_lookup::key(app(), platform);
     let before = shared.nightly_state.lock().unwrap().record(&key).verified_at;
     shared.options.lock().unwrap().nightly_enabled = false;
@@ -62,7 +62,7 @@ fn later_off_and_off_then_on_drop_older_generation_without_promoting_or_advancin
     shared.options.lock().unwrap().nightly_enabled = true;
     shared.nightly_state.lock().unwrap().invalidate();
     finish_nightly_result(app(), platform, 0, Outcome::Verified(Box::new(nightly_lookup::tests::verified(30))), Origin::GitHub, &shared, &paths);
-    assert_eq!(shared.latest.lock().unwrap().get("photocraft"), Some(&previous));
+    assert_eq!(shared.latest.lock().unwrap().get("add-photo"), Some(&previous));
     assert_eq!(shared.nightly_state.lock().unwrap().record(&key).verified_at, before);
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
 }
@@ -73,7 +73,7 @@ fn an_older_complete_response_does_not_implicitly_regress_the_verified_selection
     let key = nightly_lookup::key(app(), platform);
     let before = shared.nightly_state.lock().unwrap().record(&key).verified_at;
     finish_nightly_result(app(), platform, 0, Outcome::Verified(Box::new(nightly_lookup::tests::verified(10))), Origin::GitHub, &shared, &paths);
-    assert!(shared.latest.lock().unwrap().get("photocraft").unwrap().tag.contains(".20.1."));
+    assert!(shared.latest.lock().unwrap().get("add-photo").unwrap().tag.contains(".20.1."));
     let record = shared.nightly_state.lock().unwrap().record(&key);
     assert_eq!(record.verified_at, before);
     assert!(!record.complete);
@@ -112,7 +112,7 @@ fn actual_backend_fresh_off_schedules_nothing_and_later_off_cancels_queued_sweep
     // The signed catalog sweep schedules the whole due roster, but withdrawing consent
     // before the worker starts still prevents every lookup and verified promotion.
     let state = shared.nightly_state.lock().unwrap();
-    let attempted: Vec<_> = artcraft_launcher_core::hosted_catalog::apps()
+    let attempted: Vec<_> = add_launcher_core::hosted_catalog::apps()
         .iter()
         .filter(|app| app.has_separate_nightly_channel() && app.runs_on(platform.os))
         .filter(|app| state.record(&nightly_lookup::key(app, platform)).attempted_at.is_some())
@@ -153,7 +153,7 @@ fn failed_attempt_metadata_write_refreshes_stale_ui_state_without_spawning_or_ch
     let events = shared.events.lock().unwrap();
     assert!(events.iter().any(|event| matches!(event,Event::NightlyStatus{status,..} if status.stale && status.verified_at==before.verified_at)));
     assert!(events.iter().any(|event| matches!(event, Event::Installable { installable: false, .. })));
-    assert!(shared.nightly_verified.lock().unwrap().contains_key("photocraft"));
+    assert!(shared.nightly_verified.lock().unwrap().contains_key("add-photo"));
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn failed_result_save_retains_maximum_known_retry_and_flushes_it_before_admissio
         assert_eq!(failed.tag, before.tag);
         assert!(!failed.complete);
     }
-    assert!(shared.nightly_verified.lock().unwrap().contains_key("photocraft"));
+    assert!(shared.nightly_verified.lock().unwrap().contains_key("add-photo"));
     assert!(nightly_install_plan(app(), &shared, &paths, Some(platform)).is_err());
     assert!(shared.events.lock().unwrap().iter().any(|event|matches!(event,Event::NightlyStatus{status,..} if status.stale && status.retry_at==Some(deadline) && status.verified_at==before.verified_at)));
     std::fs::remove_dir(paths.nightly_checks()).unwrap();
@@ -247,7 +247,7 @@ fn unreadable_existing_metadata_blocks_restart_without_replacement_until_valid_r
         "fixture must run as an ordinary owner, like Launcher"
     );
     let mut restarted = tests::shared();
-    restarted.channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+    restarted.channel = add_launcher_core::nightly::InstallChannel::Nightly;
     restarted.options.lock().unwrap().nightly_enabled = true;
     *restarted.nightly_state.get_mut().unwrap() = nightly_lookup::State::load(&paths);
     let restarted = Arc::new(restarted);
@@ -286,14 +286,14 @@ fn catalog_verified_nightly_publishes_the_same_install_gate_with_feed_origin() {
     assert!(
         events
             .iter()
-            .any(|event| matches!(event, Event::Latest {app, latest: LatestRelease::Found(_), from: Origin::ArtCraftApi} if app == "photocraft"))
+            .any(|event| matches!(event, Event::Latest {app, latest: LatestRelease::Found(_), from: Origin::ArtCraftApi} if app == "add-photo"))
     );
-    assert!(events.iter().any(|event| matches!(event, Event::Installable { app, installable: true } if app == "photocraft")));
+    assert!(events.iter().any(|event| matches!(event, Event::Installable { app, installable: true } if app == "add-photo")));
 }
 
 #[test]
 fn nightly_catalog_fetches_one_signed_snapshot_and_reverifies_held_cache() {
-    use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML, CATALOG_URL, SIGNATURE_URL};
+    use add_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML, CATALOG_URL, SIGNATURE_URL};
     let (_temp, _shared, paths, _) = fixture();
     let http = Http::new().unwrap();
     let throttle = Mutex::new(FeedThrottle::new());
@@ -319,7 +319,7 @@ fn nightly_catalog_fetches_one_signed_snapshot_and_reverifies_held_cache() {
 
 #[test]
 fn nightly_catalog_fetch_stops_before_signature_if_consent_is_withdrawn() {
-    use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_TOML, CATALOG_URL};
+    use add_launcher_core::hosted_catalog::{BUILD_CATALOG_TOML, CATALOG_URL};
     let (_temp, _shared, paths, _) = fixture();
     let http = Http::new().unwrap();
     let throttle = Mutex::new(FeedThrottle::new());
@@ -348,13 +348,13 @@ fn real_sweep_keeps_installed_priority_and_uses_catalog_after_github_budget_refu
     let verified = crate::nightly::verified_descriptor(app(), release, &body, platform).unwrap().unwrap();
     shared.nightly_verified.lock().unwrap().insert(app().id.into(), verified);
     *shared.nightly_catalog_fixture.lock().unwrap() = Some(feed);
-    let cad = CraftApp::by_id("cadcraft").unwrap();
+    let cad = CraftApp::by_id("add-cad").unwrap();
     shared.manifest.lock().unwrap().apps.insert(
         cad.id.into(),
         crate::manifest::Record {
             version: "1.0.0".into(),
             kind: PackageKind::TarGz,
-            path: paths.apps().join("cadcraft/cadcraft"),
+            path: paths.apps().join("add-cad/add-cad"),
             installed_at: now,
             files: vec![],
             needs_root: false,
@@ -378,7 +378,7 @@ fn real_sweep_keeps_installed_priority_and_uses_catalog_after_github_budget_refu
     assert!(state.record(&nightly_lookup::key(app(), platform)).complete, "cached verified candidate still completes after quota refusal");
     assert!(state.record(&nightly_lookup::key(app(), platform)).attempted_at.is_some());
     let events = shared.events.lock().unwrap();
-    assert!(events.iter().any(|e| matches!(e,Event::Latest {app,from:Origin::ArtCraftApi,latest:LatestRelease::Found(_)} if app=="photocraft")));
+    assert!(events.iter().any(|e| matches!(e,Event::Latest {app,from:Origin::ArtCraftApi,latest:LatestRelease::Found(_)} if app=="add-photo")));
     assert!(events.iter().any(|e| matches!(e, Event::CheckFinished { source: Source::Feed, .. })));
 }
 
