@@ -12,7 +12,7 @@ pub struct Paths {
     pub cache: PathBuf,
 }
 
-const DIR: &str = if cfg!(any(target_os = "macos", target_os = "windows")) { "ArtCraft Launcher" } else { "artcraft-launcher" };
+const DIR: &str = if cfg!(any(target_os = "macos", target_os = "windows")) { "ADD Launcher" } else { "add-launcher" };
 
 impl Paths {
     pub fn new() -> Result<Self, String> {
@@ -31,7 +31,7 @@ impl Paths {
     /// still refused. Stable storage keeps [`Self::new`], so its records stay byte-for-byte.
     pub fn new_resolved() -> Result<Self, String> {
         let (base, own) = match portable_root() {
-            Some(root) => (root.parent().ok_or("the portable folder has no parent")?.to_path_buf(), PathBuf::from("ArtCraftLauncherData")),
+            Some(root) => (root.parent().ok_or("the portable folder has no parent")?.to_path_buf(), PathBuf::from("AddLauncherData")),
             None => {
                 let data = dirs::data_local_dir().ok_or("no per-user data folder on this system")?;
                 let cache = dirs::cache_dir().ok_or("no per-user cache folder on this system")?;
@@ -47,8 +47,8 @@ impl Paths {
     }
 
     /// A versioned namespace. Stable storage and records remain byte-for-byte compatible.
-    pub fn for_channel(mut self, channel: artcraft_launcher_core::nightly::InstallChannel) -> Self {
-        if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    pub fn for_channel(mut self, channel: add_launcher_core::nightly::InstallChannel) -> Self {
+        if channel == add_launcher_core::nightly::InstallChannel::Nightly {
             self.data = self.data.join("pre-release").join("v1");
             self.cache = self.cache.join("pre-release").join("v1");
         }
@@ -81,7 +81,7 @@ impl Paths {
     /// A picture of an app's details page, saved after its first download: under the revision of the
     /// pictures repository it was fetched from, so a new revision never reads an old picture.
     pub fn screenshot(&self, app: &str, key: &str) -> PathBuf {
-        self.cache.join("screenshots").join(artcraft_launcher_core::details::SCREENSHOTS_REV).join(app).join(format!("{key}.jpg"))
+        self.cache.join("screenshots").join(add_launcher_core::details::SCREENSHOTS_REV).join(app).join(format!("{key}.jpg"))
     }
 
     /// Nightly-only bounded scheduling/result metadata, never release or descriptor bodies.
@@ -93,7 +93,7 @@ impl Paths {
         self.data.join("installed.json")
     }
 
-    /// The launcher's own log files (`artcraft-launcher.log` and the previous runs').
+    /// The launcher's own log files (`add-launcher.log` and the previous runs').
     pub fn logs(&self) -> PathBuf {
         self.data.join("logs")
     }
@@ -148,11 +148,11 @@ fn resolve_existing(path: &std::path::Path) -> PathBuf {
 }
 
 /// Portable mode: a `portable.txt` beside the executable keeps everything in
-/// `ArtCraftLauncherData` next to it (the Windows portable zip ships one).
+/// `AddLauncherData` next to it (the Windows portable zip ships one).
 pub fn portable_root() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
-    dir.join("portable.txt").is_file().then(|| dir.join("ArtCraftLauncherData"))
+    dir.join("portable.txt").is_file().then(|| dir.join("AddLauncherData"))
 }
 
 #[cfg(test)]
@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn nightly_paths_do_not_alias_stable_records_downloads_or_apps() {
-        use artcraft_launcher_core::nightly::InstallChannel;
+        use add_launcher_core::nightly::InstallChannel;
         let root = tempfile::tempdir().unwrap();
         let stable = Paths::under(root.path());
         let nightly = stable.clone().for_channel(InstallChannel::Nightly);
@@ -179,7 +179,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_os_alias_above_the_launcher_folder_is_resolved_but_one_inside_it_is_kept() {
-        use artcraft_launcher_core::nightly::InstallChannel;
+        use add_launcher_core::nightly::InstallChannel;
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().canonicalize().unwrap();
         std::fs::create_dir_all(root.join("var/home/user/.local/share")).unwrap();

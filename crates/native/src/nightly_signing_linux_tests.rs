@@ -1,7 +1,7 @@
 // Authored synthetic archives and disposable generated test keys, plus one real signed stable
 // release file checked against the configured production signer. No test key is reachable
 // through a runtime trust override.
-use artcraft_launcher_core::nightly::InstallChannel;
+use add_launcher_core::nightly::InstallChannel;
 use sha2::{Digest, Sha256};
 
 struct DisposableKey {
@@ -52,7 +52,7 @@ fn signed_archive(root: &Path, signer: &DisposableKey, old: bool, content: &[u8]
     let file = root.join(if old { "expired.tar.gz" } else { "synthetic.tar.gz" });
     let encoder = flate2::write::GzEncoder::new(std::fs::File::create(&file).unwrap(), flate2::Compression::default());
     let mut archive = tar::Builder::new(encoder);
-    for (name, bytes, mode) in [("photocraft", content, 0o755), ("photocraft-nightly.png", b"synthetic badge".as_slice(), 0o644)] {
+    for (name, bytes, mode) in [("add-photo", content, 0o755), ("add-photo-nightly.png", b"synthetic badge".as_slice(), 0o644)] {
         let mut header = tar::Header::new_gnu();
         header.set_size(bytes.len() as u64);
         header.set_mode(mode);
@@ -100,7 +100,7 @@ fn signed_archive_test_key_passes_exact_bytes_and_bad_missing_wrong_key_tool_fai
     let trusted = LinuxSigner { public_key: &public, primary_fingerprint: &signer.fingerprint };
     let (asset, signature, bytes, file) = signed_archive(root.path(), &signer, false, &elf());
     let verified = prepare_with(&file, &asset, &signature, &bytes, &paths, &trusted, GPG).unwrap();
-    let adapter = crate::nightly_profile::Adapter::PhotoCraftLinuxV1;
+    let adapter = crate::nightly_profile::Adapter::AddPhotoLinuxV1;
     let version = "1.0.0-nightly.20261121.987654.1.gabcdefabcdef";
     let mut commits = 0;
     let initial = crate::nightly_unix::install(
@@ -261,7 +261,7 @@ fn machine_status_never_accepts_error_multiple_signer_or_expiry_even_with_valids
     assert!(status(&crate::process::RunOutput::success(&valid), &"B".repeat(40), crate::now()).is_err());
 }
 
-// A real PhotoCraft v0.23.1 stable release file and its published detached signature, made by the
+// A real ADD Photo v0.23.1 stable release file and its published detached signature, made by the
 // production Linux release key's signing subkey. See ATTRIBUTION.md for provenance.
 const RELEASE_SIGNED: &[u8] = include_bytes!("../tests/fixtures/linux-release-signed/SHA256SUMS.txt");
 const RELEASE_SIGNATURE: &[u8] = include_bytes!("../tests/fixtures/linux-release-signed/SHA256SUMS.txt.asc");
@@ -340,7 +340,7 @@ fn configured_signer_accepts_a_real_release_signature_only_for_its_exact_bytes_a
 #[test]
 fn an_archive_that_cannot_be_hashed_is_kept_and_only_a_different_one_is_refused() {
     let digest = "ab".repeat(32);
-    let asset = Asset { name: "photocraft.tar.gz".into(), size: 3, sha256: Some(digest.clone()), ..Asset::default() };
+    let asset = Asset { name: "add-photo.tar.gz".into(), size: 3, sha256: Some(digest.clone()), ..Asset::default() };
     let snapshot = Path::new("unread-snapshot.tar.gz");
     assert_eq!(archive_matches(snapshot, &asset, 3, |_| Ok(digest.to_uppercase())), Ok(()));
     assert!(matches!(archive_matches(snapshot, &asset, 3, |_| Err("couldn't read it".into())), Err(PrepareError::Unavailable(_))));

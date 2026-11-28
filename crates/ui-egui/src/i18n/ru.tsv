@@ -1,4 +1,4 @@
-# Russian (ru) catalog for ArtCraft Launcher.
+# Russian (ru) catalog for ADD Launcher.
 # Format: context<TAB>source<TAB>translation
 # Empty context = plain UI string (tl!, t).
 # @id = command-id keyed (tr_id).
@@ -6,20 +6,20 @@
 # @msg = status/error message template (message, msg).
 # Other context = disambiguation for tr_ctx.
 #
-# Clean-room: written from the meaning of ArtCraft Launcher's English labels in neutral,
+# Clean-room: written from the meaning of ADD Launcher's English labels in neutral,
 # international Russian, using terms Russian-speaking users of creative software know.
 #
 # Coverage: the whole interface — every menu string and tl! literal (complete_menus = true).
-# Left in English on purpose: product name "ArtCraft Launcher" (and its "Launcher" tag), suite
-# name "Craft App Suite",
-# app names (PhotoCraft, LightCraft, FilmCraft, DesignCraft, VectorCraft, PdfCraft, EffectCraft,
-# WordCraft, DeckCraft, GridCraft, CADCraft, SoundCraft, FigCraft), "GitHub", "Discord", "Website".
+# Left in English on purpose: product name "ADD Launcher" (and its "Launcher" tag), suite
+# name "ADD Apps",
+# app names (ADD Photo, ADD Light, ADD Film, ADD Design, ADD Vector, ADD PDF, ADD Effect,
+# ADD Word, ADD Deck, ADD Grid, ADD CAD, ADD Sound, ADD Fig), "GitHub", "Discord", "Website".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
 
 	Launcher	Launcher
-	Craft App Suite	Craft App Suite
+	ADD Apps	ADD Apps
 	by {name}	от {name}
 	Open Source Tools for Creatives, Makers, and Builders	Инструменты с открытым кодом для творцов, мастеров и создателей
 	Settings	Настройки
@@ -50,8 +50,8 @@
 	Open	Открыть
 	Open {version}	Открыть {version}
 	Open {installed} without updating. {latest} stays available.	Открыть {installed} без обновления. Версия {latest} останется доступной.
-	{latest} is out, but ArtCraft Launcher can't install it over this copy.	Вышла версия {latest}, но ArtCraft Launcher не может установить её поверх этой копии.
-	ArtCraft Launcher can't install version {version} over this copy.	ArtCraft Launcher не может установить версию {version} поверх этой копии.
+	{latest} is out, but ADD Launcher can't install it over this copy.	Вышла версия {latest}, но ADD Launcher не может установить её поверх этой копии.
+	ADD Launcher can't install version {version} over this copy.	ADD Launcher не может установить версию {version} поверх этой копии.
 	Download for {os}	Скачать для {os}
 	Download	Скачать
 	Coming soon	Скоро
@@ -84,7 +84,7 @@
 	{name} wasn't opened: a quote in its launch options isn't closed.	{name} не открыто: в параметрах запуска не закрыта кавычка.
 	Save	Сохранить
 	All releases	Все релизы
-	ArtCraft Launcher {version} is available.	Доступен ArtCraft Launcher {version}.
+	ADD Launcher {version} is available.	Доступен ADD Launcher {version}.
 	Dismiss	Закрыть
 	Update and restart	Обновить и перезапустить
 	A new version is available. Would you like to relaunch with the updated version?	Доступна новая версия. Перезапустить с обновленной версией?
@@ -95,7 +95,7 @@
 	Released {date}	Релиз {date}
 	Open on GitHub	Открыть на GitHub
 	Close	Закрыть
-	ArtCraft Launcher {version}	ArtCraft Launcher {version}
+	ADD Launcher {version}	ADD Launcher {version}
 	Only when I ask	Только по запросу
 	Automatically download and install updates	Автоматически скачивать и устанавливать обновления
 	Ask for permission once when updating all apps	Запрашивать разрешение один раз при обновлении всех приложений
@@ -108,15 +108,15 @@
 	Updates always use the format an app was installed with.	Обновления всегда используют формат, с которым приложение было установлено.
 	Running in the background	Работа в фоне
 	Keep running in the tray when the window is closed	Оставаться в трее при закрытии окна
-	Hide ArtCraft Launcher from the Dock while in the background	Скрывать ArtCraft Launcher из Dock при работе в фоне
-	ArtCraft Launcher is still running	ArtCraft Launcher продолжает работать
+	Hide ADD Launcher from the Dock while in the background	Скрывать ADD Launcher из Dock при работе в фоне
+	ADD Launcher is still running	ADD Launcher продолжает работать
 	It's in the tray: open it or quit it from the tray icon, or turn this off in the settings.	Он в трее: откройте или закройте его через значок в трее, либо отключите это в настройках.
 	Show the window on the current desktop	Показывать окно на текущем рабочем столе
-	Start ArtCraft Launcher when I log in	Запускать ArtCraft Launcher при входе в систему
+	Start ADD Launcher when I log in	Запускать ADD Launcher при входе в систему
 	Community	Сообщество
-	Questions, ideas and news from the ArtCraft team	Вопросы, идеи и новости от команды ArtCraft
+	Questions, ideas and news from the ADD team	Вопросы, идеи и новости от команды ADD
 	Appearance	Внешний вид
-	Quit ArtCraft Launcher	Выйти из ArtCraft Launcher
+	Quit ADD Launcher	Выйти из ADD Launcher
 	Done	Готово
 	Uninstall {name}?	Удалить {name}?
 	The app will be moved to the Trash. Your documents and settings stay.	Приложение будет перемещено в Корзину. Ваши документы и настройки сохранятся.
@@ -159,7 +159,7 @@
 	Open link	Открыть ссылку
 	Update	Обновить
 	{name} icon	Значок {name}
-	Loading ArtCraft Launcher…	Загрузка ArtCraft Launcher…
+	Loading ADD Launcher…	Загрузка ADD Launcher…
 	Cancel update	Отменить обновление
 	Stop waiting; the update can be started again later	Не ждать; обновление можно будет запустить позже
 	Download again	Скачать заново
@@ -190,22 +190,22 @@
 
 # Contextual: each app's tagline, keyed by app id
 artcraft	AI image and video creation	Создание изображений и видео с помощью ИИ
-photocraft	Image editing	Редактирование изображений
-vectorcraft	Vector illustration	Векторная иллюстрация
-filmcraft	Video editing, color and sound	Монтаж видео, цветокоррекция и звук
-lightcraft	Photo library and raw development	Фотобиблиотека и проявка RAW
-pdfcraft	Reading, organizing and protecting PDFs	Чтение, упорядочивание и защита PDF
-effectcraft	Motion graphics and visual effects	Моушн-графика и визуальные эффекты
-designcraft	Page layout and publishing	Вёрстка и издательское дело
-wordcraft	Writing and document design	Тексты и оформление документов
-deckcraft	Presentations and slide shows	Презентации и слайд-шоу
-gridcraft	Spreadsheets and data	Электронные таблицы и данные
-craft-anything	Find out how any software works, then craft your own	Узнайте, как устроена любая программа, и создайте свою
+add-photo	Image editing	Редактирование изображений
+add-vector	Vector illustration	Векторная иллюстрация
+add-film	Video editing, color and sound	Монтаж видео, цветокоррекция и звук
+add-light	Photo library and raw development	Фотобиблиотека и проявка RAW
+add-pdf	Reading, organizing and protecting PDFs	Чтение, упорядочивание и защита PDF
+add-effect	Motion graphics and visual effects	Моушн-графика и визуальные эффекты
+add-design	Page layout and publishing	Вёрстка и издательское дело
+add-word	Writing and document design	Тексты и оформление документов
+add-deck	Presentations and slide shows	Презентации и слайд-шоу
+add-grid	Spreadsheets and data	Электронные таблицы и данные
+add-craft	Find out how any software works, then craft your own	Узнайте, как устроена любая программа, и создайте свою
 solidcraft	Parametric 3D CAD	Параметрический 3D CAD
 mailcraft	Mail, calendar and contacts	Почта, календарь и контакты
-cadcraft	Computer-aided design and drafting	Автоматизированное проектирование и черчение
-soundcraft	Recording, editing and mixing audio	Запись, редактирование и сведение звука
-figcraft	Interface design and prototyping	Дизайн интерфейсов и прототипирование
+add-cad	Computer-aided design and drafting	Автоматизированное проектирование и черчение
+add-sound	Recording, editing and mixing audio	Запись, редактирование и сведение звука
+add-fig	Interface design and prototyping	Дизайн интерфейсов и прототипирование
 
 # Contextual: month abbreviations for date rendering
 month	Jan	янв.
@@ -226,8 +226,8 @@ month	Dec	дек.
 	Installing for {platform}	Установка для {platform}
 	Downloads for {platform}	Скачивание для {platform}
 	No downloads for this system	Нет загрузок для этой системы
-	Join the ArtCraft community on Discord	Присоединиться к сообществу ArtCraft в Discord
-	ArtCraft on {name}	ArtCraft в {name}
+	Join the ADD community on Discord	Присоединиться к сообществу ADD в Discord
+	ADD on {name}	ADD в {name}
 	Couldn't open {name}: {e}	Не удалось открыть {name}: {e}
 	Download cancelled	Скачивание отменено
 	Available to install	Доступно для установки
@@ -247,7 +247,7 @@ month	Dec	дек.
 	Version {version} installed	Версия {version} установлена
 	Version {latest}	Версия {latest}
 	No release published yet	Релиз ещё не опубликован
-	ArtCraft Launcher	ArtCraft Launcher
+	ADD Launcher	ADD Launcher
 	App	Приложение
 	Latest	Последняя
 	Released	Релиз
@@ -267,7 +267,7 @@ month	Dec	дек.
 	Downloads the new version, replaces this one and opens it again	Скачивает новую версию, заменяет текущую и открывает её заново
 	Couldn't check for updates: {f}	Не удалось проверить обновления: {f}
 	GitHub repository	Репозиторий GitHub
-	ArtCraft	ArtCraft
+	ADD	ADD
 	Update 1 app	Обновить 1 приложение
 	Update all ({count})	Обновить все ({count})
 	⊞  Grid	⊞  Сетка
@@ -280,7 +280,7 @@ month	Dec	дек.
 	Full changelog	Полный список изменений
 	link	ссылка
 	No apps match	Нет подходящих приложений
-	Open ArtCraft Launcher to update.	Откройте ArtCraft Launcher, чтобы обновить.
+	Open ADD Launcher to update.	Откройте ADD Launcher, чтобы обновить.
 	{name} {v} is available	Доступно обновление {name} {v}
 	{count} updates are available	Доступны обновления ({count})
 	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	Заметки не были загружены (достигнут лимит запросов GitHub). Они есть на странице релиза.
@@ -305,7 +305,7 @@ filter	Installed	Установлены
 
 # Message templates (@msg): toasts from the backend. {placeholders} match any text.
 @msg	Couldn't open {name}: {e}	Не удалось открыть {name}: {e}
-@msg	ArtCraft Launcher couldn't start its window on {backend}: {e}	Не удалось открыть окно ArtCraft Launcher на {backend}: {e}
+@msg	ADD Launcher couldn't start its window on {backend}: {e}	Не удалось открыть окно ADD Launcher на {backend}: {e}
 @msg	Download cancelled	Скачивание отменено
 @msg	{name} updated to {version}	Приложение {name} обновлено до {version}
 @msg	{name} installed: {version}	Приложение {name} установлено: {version}
@@ -336,7 +336,7 @@ filter	Installed	Установлены
 @id	launcher.notes	Что нового
 @id	launcher.dismiss	Закрыть
 @id	settings.open	Настройки
-@id	settings.quit	Выйти из ArtCraft Launcher
+@id	settings.quit	Выйти из ADD Launcher
 @id	view.grid	Сетка
 @id	view.table	Таблица
 @id	filter.all	Все
@@ -359,15 +359,15 @@ filter	Installed	Установлены
 @id	linux.preferred_kind	Устанавливать новые приложения как
 @id	tray.close_to_tray	Оставаться в трее при закрытии окна
 @id	tray.show_on_current_desktop	Показывать окно на текущем рабочем столе
-@id	tray.login_item	Запускать ArtCraft Launcher при входе в систему
+@id	tray.login_item	Запускать ADD Launcher при входе в систему
 @id	appearance.theme	Внешний вид
 
 # Tray (menu bar) menu and tooltip
-	Show ArtCraft Launcher	Показать ArtCraft Launcher
+	Show ADD Launcher	Показать ADD Launcher
 	Check for Updates	Проверить обновления
 	Visit getartcraft.com	Открыть getartcraft.com
-	ArtCraft on GitHub	ArtCraft на GitHub
-	Join the ArtCraft Discord	Присоединиться к Discord ArtCraft
+	ADD on GitHub	ADD на GitHub
+	Join the ADD Discord	Присоединиться к Discord ADD
 	App details	О приложении
 	More actions for {name}	Другие действия для {name}
 	Close (Esc)	Закрыть (Esc)
@@ -382,7 +382,7 @@ filter	Installed	Установлены
 	Next picture (→)	Следующее изображение (→)
 	Loading pictures…	Загрузка изображений…
 	Pictures couldn't be loaded. Reopen this page to try again.	Не удалось загрузить изображения. Откройте страницу снова, чтобы повторить попытку.
-@plural	ArtCraft Launcher · {n} update available|ArtCraft Launcher · {n} updates available	ArtCraft Launcher · {n} обновление|ArtCraft Launcher · {n} обновления|ArtCraft Launcher · {n} обновлений
+@plural	ADD Launcher · {n} update available|ADD Launcher · {n} updates available	ADD Launcher · {n} обновление|ADD Launcher · {n} обновления|ADD Launcher · {n} обновлений
 
 	Download size: {size}	Размер загрузки: {size}
 	Install folder	Папка установки
@@ -397,7 +397,7 @@ filter	Installed	Установлены
 @msg	couldn't use install folder {path}: {reason}	не удалось использовать папку установки {path}: {reason}
 @msg	this release has no AppImage for a custom install folder	в этом выпуске нет AppImage для установки в выбранную папку
 @msg	custom install folders aren't supported on this system	в этой системе выбор папки установки не поддерживается
-@msg	{path} already exists and wasn't installed by ArtCraft Launcher	{path} уже существует и не был установлен через ArtCraft Launcher
+@msg	{path} already exists and wasn't installed by ADD Launcher	{path} уже существует и не был установлен через ADD Launcher
 @msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	не удалось переместить {path} в Корзину ({reason}). Удалите его через Finder.
 @msg	Desktop shortcut created for {name}	Ярлык на рабочем столе создан для {name}
 @msg	Couldn't create the desktop shortcut: {e}	Не удалось создать ярлык на рабочем столе: {e}
@@ -427,31 +427,31 @@ column	Author	Автор
 	Older launcher versions require a manual reinstall.	Для возврата к старой версии лаунчера нужна переустановка вручную.
 	Your files may not open in older versions.	В старой версии ваши файлы могут не открыться.
 	Enable automatic installs in Settings to follow new nightly builds.	Чтобы получать новые ночные сборки, включите автоматическую установку в настройках.
-texturecraft	3D texture painting	Рисование 3D-текстур
-texturecraft	Paint materials on 3D models and export textures.	Рисуйте материалы на 3D-моделях и экспортируйте текстуры.
-texturecraft	Materials	Материалы
-texturecraft	Mesh maps	Карты сетки
-texturecraft	Bake mesh maps and use smart materials.	Запекайте карты сетки и используйте умные материалы.
-texturecraft	Paint textures on 3D models.	Рисуйте текстуры на 3D-моделях.
+add-texture	3D texture painting	Рисование 3D-текстур
+add-texture	Paint materials on 3D models and export textures.	Рисуйте материалы на 3D-моделях и экспортируйте текстуры.
+add-texture	Materials	Материалы
+add-texture	Mesh maps	Карты сетки
+add-texture	Bake mesh maps and use smart materials.	Запекайте карты сетки и используйте умные материалы.
+add-texture	Paint textures on 3D models.	Рисуйте текстуры на 3D-моделях.
 	Hide community apps	Скрыть приложения сообщества
-materialcraft	Procedural material design	Создание процедурных материалов
-materialcraft	Build materials with node graphs.	Создавайте материалы с помощью графов узлов.
-materialcraft	Create tileable PBR materials and export texture maps.	Создавайте бесшовные PBR-материалы и экспортируйте карты текстур.
-materialcraft	Node graphs	Графы узлов
-materialcraft	Combine noises, patterns and filters.	Комбинируйте шумы, узоры и фильтры.
-materialcraft	Live previews	Предпросмотр в реальном времени
-materialcraft	Preview materials in 2D and on 3D models.	Просматривайте материалы в 2D и на 3D-моделях.
+add-material	Procedural material design	Создание процедурных материалов
+add-material	Build materials with node graphs.	Создавайте материалы с помощью графов узлов.
+add-material	Create tileable PBR materials and export texture maps.	Создавайте бесшовные PBR-материалы и экспортируйте карты текстур.
+add-material	Node graphs	Графы узлов
+add-material	Combine noises, patterns and filters.	Комбинируйте шумы, узоры и фильтры.
+add-material	Live previews	Предпросмотр в реальном времени
+add-material	Preview materials in 2D and on 3D models.	Просматривайте материалы в 2D и на 3D-моделях.
 	Advanced	Дополнительно
 	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Переводить пакеты Flatpak на ArtCraft OCI (экспериментально)
 	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	При обновлении переводить приложения ArtCraft на репозиторий, если доступен соответствующий пакет. Иначе продолжать использовать отдельные пакеты.
 	The OCI repository is a preview with GPG verification disabled.	Репозиторий OCI работает в предварительном режиме с отключённой проверкой GPG.
-anicraft	2D vector animation	2D-векторная анимация
-anicraft	Vector animation on a timeline you know.	Векторная анимация на привычной временной шкале.
-anicraft	Open-source 2D vector animation, built in pure Rust.	2D-векторная анимация с открытым исходным кодом на чистом Rust.
-anicraft	Familiar by design	Привычный интерфейс
-anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Сцена, инструменты, шкала времени, слои, ключевые кадры, Свойства и Библиотека там, где их ждут аниматоры, со шлейфом калькирования.
-anicraft	Tweens that ease	Плавные твины
-anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Классические твины с восемью пресетами замедления и кривыми, а также твины формы.
+add-ani	2D vector animation	2D-векторная анимация
+add-ani	Vector animation on a timeline you know.	Векторная анимация на привычной временной шкале.
+add-ani	Open-source 2D vector animation, built in pure Rust.	2D-векторная анимация с открытым исходным кодом на чистом Rust.
+add-ani	Familiar by design	Привычный интерфейс
+add-ani	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Сцена, инструменты, шкала времени, слои, ключевые кадры, Свойства и Библиотека там, где их ждут аниматоры, со шлейфом калькирования.
+add-ani	Tweens that ease	Плавные твины
+add-ani	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Классические твины с восемью пресетами замедления и кривыми, а также твины формы.
 	Version pinned to {version}. Click to unlock.	Версия закреплена на {version}. Нажмите, чтобы разблокировать.
 	Unlock version?	Разблокировать версию?
 	{app} is pinned to {version}. Follow the latest release instead?	Для {app} закреплена версия {version}. Перейти на последнюю версию?

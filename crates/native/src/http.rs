@@ -3,12 +3,12 @@
 use std::io::{Read, Write};
 use std::path::Path;
 
-use artcraft_launcher_core::protocol::{CANCELLED, PAUSED};
+use add_launcher_core::protocol::{CANCELLED, PAUSED};
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 
-const USER_AGENT: &str = concat!("ArtCraftLauncher/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("ADD-Launcher/", env!("CARGO_PKG_VERSION"));
 /// Largest JSON or text answer we read.
 const MAX_SMALL: u64 = 4 << 20;
 /// Largest GitHub API answer we read: 100 releases of an app with 49 assets are about 10 MB.
@@ -113,17 +113,17 @@ impl NightlyMirror {
     }
 
     fn request_url(&self, logical: &str) -> Result<String, String> {
-        if logical == "https://api.github.com/repos/storytold/photocraft/releases?per_page=100" {
-            return Ok(format!("{}nightly/photocraft/releases.json", self.base));
+        if logical == "https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=100" {
+            return Ok(format!("{}nightly/add-photo/releases.json", self.base));
         }
         for page in 2..=5 {
-            if logical == format!("https://api.github.com/repos/storytold/photocraft/releases?per_page=100&page={page}") {
-                return Ok(format!("{}nightly/photocraft/releases-page-{page}.json", self.base));
+            if logical == format!("https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=100&page={page}") {
+                return Ok(format!("{}nightly/add-photo/releases-page-{page}.json", self.base));
             }
         }
         let suffix = logical
-            .strip_prefix("https://github.com/storytold/photocraft/releases/download/")
-            .ok_or("The nightly test transport refuses requests outside the fixed PhotoCraft release.")?;
+            .strip_prefix("https://github.com/DanielPierre2023/add-photo/releases/download/")
+            .ok_or("The nightly test transport refuses requests outside the fixed ADD Photo release.")?;
         let parts: Vec<_> = suffix.split('/').collect();
         if parts.len() != 2
             || parts.iter().any(|part| {
@@ -134,7 +134,7 @@ impl NightlyMirror {
         {
             return Err("The nightly test transport refuses an unsafe tag or asset path.".into());
         }
-        Ok(format!("{}nightly/photocraft/assets/{suffix}", self.base))
+        Ok(format!("{}nightly/add-photo/assets/{suffix}", self.base))
     }
 }
 
@@ -205,7 +205,7 @@ impl Http {
             .new_agent();
         // An optional token raises GitHub's limit from 60 to 5000 requests an hour. Only ever sent
         // to api.github.com.
-        let token = std::env::var("ARTCRAFT_LAUNCHER_GITHUB_TOKEN").ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+        let token = std::env::var("ADD_LAUNCHER_GITHUB_TOKEN").ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
         let budget = std::sync::Arc::new(crate::github_budget::GitHubBudget::in_memory(crate::github_budget::STABLE));
         Ok(Self { small, feed, no_redirect, download, direct, direct_download, token, nightly_mirror: None, budget })
     }
@@ -220,7 +220,7 @@ impl Http {
     /// This is used only by the immutable Nightly backend, never by stable requests.
     pub(crate) fn with_nightly_test_transport(mut self) -> Result<Self, String> {
         if cfg!(all(feature = "local-mirror", debug_assertions))
-            && let Ok(base) = std::env::var("ARTCRAFT_LAUNCHER_DOWNLOAD_BASE")
+            && let Ok(base) = std::env::var("ADD_LAUNCHER_DOWNLOAD_BASE")
         {
             self.nightly_mirror = Some(NightlyMirror::new(&base)?);
         }
@@ -235,7 +235,7 @@ impl Http {
     }
 
     /// This client without the user's GitHub token, for tests that must not depend on the
-    /// environment's `ARTCRAFT_LAUNCHER_GITHUB_TOKEN`.
+    /// environment's `ADD_LAUNCHER_GITHUB_TOKEN`.
     #[cfg(test)]
     pub(crate) fn without_token(mut self) -> Self {
         self.token = None;
@@ -251,11 +251,11 @@ impl Http {
 
     /// GET a GitHub API resource, revalidating with `etag` when given, for the user.
     pub fn get_api(&self, url: &str, etag: Option<&str>) -> Result<Fetched, String> {
-        self.get_api_as(url, etag, artcraft_launcher_core::release::Priority::User)
+        self.get_api_as(url, etag, add_launcher_core::release::Priority::User)
     }
 
     /// [`get_api`](Self::get_api), counted against the GitHub budget for `priority`.
-    pub fn get_api_as(&self, url: &str, etag: Option<&str>, priority: artcraft_launcher_core::release::Priority) -> Result<Fetched, String> {
+    pub fn get_api_as(&self, url: &str, etag: Option<&str>, priority: add_launcher_core::release::Priority) -> Result<Fetched, String> {
         if self.budgeted(url)
             && let Err(until) = self.budget.take(priority, crate::now())
         {
@@ -342,12 +342,12 @@ impl Http {
     /// Stable's helpers deliberately keep their existing policies.
     #[cfg(test)]
     pub(crate) fn nightly_get(&self, url: &str, max: usize, timeout: Duration, lookup_now: i64) -> Result<Option<Vec<u8>>, NightlyHttpError> {
-        self.nightly_get_as(url, max, timeout, lookup_now, artcraft_launcher_core::release::Priority::Discovery)
+        self.nightly_get_as(url, max, timeout, lookup_now, add_launcher_core::release::Priority::Discovery)
     }
 
     /// When the launcher's own GitHub budget would let a Nightly request of `priority` go again,
     /// if it cannot go now. Not a server backoff: nothing persists it.
-    pub(crate) fn nightly_budget_retry_at(&self, priority: artcraft_launcher_core::release::Priority, now: i64) -> Option<i64> {
+    pub(crate) fn nightly_budget_retry_at(&self, priority: add_launcher_core::release::Priority, now: i64) -> Option<i64> {
         self.budget.next_free(priority, now)
     }
 
@@ -359,7 +359,7 @@ impl Http {
         max: usize,
         timeout: Duration,
         _lookup_now: i64,
-        priority: artcraft_launcher_core::release::Priority,
+        priority: add_launcher_core::release::Priority,
     ) -> Result<Option<Vec<u8>>, NightlyHttpError> {
         if self.budgeted(url)
             && let Err(until) = self.budget.take(priority, crate::now())
@@ -459,6 +459,11 @@ impl Http {
     }
 
     pub(crate) fn get_catalog_feed_bytes(&self, url: &str, max: usize) -> Result<Option<Vec<u8>>, FeedError> {
+        // ADD Launcher has no hosted catalog, feed or announcements: refuse before any request,
+        // so nothing ever contacts upstream's website.
+        if !add_launcher_core::hosted_catalog::ENABLED {
+            return Err(FeedError::failed("the hosted catalog is switched off"));
+        }
         if !url.starts_with("https://getartcraft.com/") {
             return Err(FeedError::failed("catalog resources must use the pinned HTTPS website"));
         }
@@ -899,8 +904,8 @@ fn nightly_retry_after(value: &str, now: i64) -> Option<i64> {
     }
     let month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].iter().position(|m| m == month)? + 1;
     let text = format!("{year}-{month:02}-{day}T{clock}Z");
-    let seconds = artcraft_launcher_core::time::parse_rfc3339(&text)?;
-    let (actual_year, actual_month, actual_day) = artcraft_launcher_core::time::civil_from_unix(seconds);
+    let seconds = add_launcher_core::time::parse_rfc3339(&text)?;
+    let (actual_year, actual_month, actual_day) = add_launcher_core::time::civil_from_unix(seconds);
     if actual_year != year.parse::<i64>().ok()? || actual_month as usize != month || actual_day != day.parse::<u32>().ok()? {
         return None;
     }
@@ -966,20 +971,20 @@ pub(crate) mod tests {
         // Two requests this hour leave too few for discovery, which holds the most back.
         let budget = crate::github_budget::GitHubBudget::in_memory(10);
         for _ in 0..2 {
-            assert!(budget.take(artcraft_launcher_core::release::Priority::User, now).is_ok());
+            assert!(budget.take(add_launcher_core::release::Priority::User, now).is_ok());
         }
         let http = Http::new().unwrap().with_budget(budget).without_token();
-        let url = "https://api.github.com/repos/storytold/photocraft/releases?per_page=1";
-        let refused = http.nightly_get_as(url, 1024, Duration::from_secs(1), now, artcraft_launcher_core::release::Priority::Discovery).unwrap_err();
+        let url = "https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=1";
+        let refused = http.nightly_get_as(url, 1024, Duration::from_secs(1), now, add_launcher_core::release::Priority::Discovery).unwrap_err();
         assert!(refused.over_budget, "the sweep stops on the launcher's own budget");
         assert_eq!(refused.retry_at, None, "a budget refusal is not a server backoff");
         // Every other refusal is a real answer or a real failure, never the budget.
         let unreachable = http
-            .nightly_get_as("http://127.0.0.1:1/none", 1024, Duration::from_secs(1), now, artcraft_launcher_core::release::Priority::Discovery)
+            .nightly_get_as("http://127.0.0.1:1/none", 1024, Duration::from_secs(1), now, add_launcher_core::release::Priority::Discovery)
             .unwrap_err();
         assert!(!unreachable.over_budget, "a transport failure is not a budget refusal");
         let mut state = crate::nightly_lookup::State::default();
-        let key = "photocraft".to_string();
+        let key = "add-photo".to_string();
         state.outcome(&key, now, &crate::nightly_lookup::Outcome::Indeterminate(refused));
         assert_eq!(state.backoff(now), None, "no backoff saved");
         assert_eq!(state.begin(std::slice::from_ref(&key), &Default::default(), now + 60, true, true), vec![key], "the user's check goes ahead");
@@ -990,11 +995,11 @@ pub(crate) mod tests {
     fn requests_with_a_token_skip_the_budget() {
         let mut http = Http::new().unwrap();
         http.token = None;
-        let url = "https://api.github.com/repos/storytold/photocraft/releases/latest";
+        let url = "https://api.github.com/repos/DanielPierre2023/add-photo/releases/latest";
         assert!(http.budgeted(url));
         http.token = Some("test-only-not-a-real-token".into());
         assert!(!http.budgeted(url));
-        assert!(!http.budgeted("https://github.com/storytold/photocraft/releases"), "only the API counts");
+        assert!(!http.budgeted("https://github.com/DanielPierre2023/add-photo/releases"), "only the API counts");
     }
 
     #[test]
@@ -1009,19 +1014,19 @@ pub(crate) mod tests {
     fn nightly_test_transport_cannot_change_the_logical_repository_or_escape_its_asset_path() {
         let mirror = NightlyMirror::new("http://127.0.0.1:9021/fixture").unwrap();
         assert_eq!(
-            mirror.request_url("https://api.github.com/repos/storytold/photocraft/releases?per_page=100").unwrap(),
-            "http://127.0.0.1:9021/fixture/nightly/photocraft/releases.json"
+            mirror.request_url("https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=100").unwrap(),
+            "http://127.0.0.1:9021/fixture/nightly/add-photo/releases.json"
         );
         assert_eq!(
-            mirror.request_url("https://github.com/storytold/photocraft/releases/download/v1.0.0-nightly.1/NIGHTLY.json").unwrap(),
-            "http://127.0.0.1:9021/fixture/nightly/photocraft/assets/v1.0.0-nightly.1/NIGHTLY.json"
+            mirror.request_url("https://github.com/DanielPierre2023/add-photo/releases/download/v1.0.0-nightly.1/NIGHTLY.json").unwrap(),
+            "http://127.0.0.1:9021/fixture/nightly/add-photo/assets/v1.0.0-nightly.1/NIGHTLY.json"
         );
         for logical in [
-            "https://api.github.com/repos/storytold/filmcraft/releases?per_page=100",
-            "https://github.com/storytold/photocraft/releases/download/../NIGHTLY.json",
-            "https://github.com/storytold/photocraft/releases/download/v1/%2e%2e",
-            "https://github.com/storytold/photocraft/releases/download/v1/a/b.zip",
-            "https://github.com/storytold/photocraft/releases/download/v1/a.zip?redirect=1",
+            "https://api.github.com/repos/DanielPierre2023/add-film/releases?per_page=100",
+            "https://github.com/DanielPierre2023/add-photo/releases/download/../NIGHTLY.json",
+            "https://github.com/DanielPierre2023/add-photo/releases/download/v1/%2e%2e",
+            "https://github.com/DanielPierre2023/add-photo/releases/download/v1/a/b.zip",
+            "https://github.com/DanielPierre2023/add-photo/releases/download/v1/a.zip?redirect=1",
             "http://127.0.0.1:9021/direct.zip",
         ] {
             assert!(mirror.request_url(logical).is_err(), "{logical}");
@@ -1056,10 +1061,10 @@ pub(crate) mod tests {
         let mut http = Http::new().unwrap();
         http.token = Some("test-only-not-a-real-token".into());
         http.nightly_mirror = Some(NightlyMirror::new(&base).unwrap());
-        let error = http.get_api("https://api.github.com/repos/storytold/photocraft/releases?per_page=100", None).unwrap_err();
+        let error = http.get_api("https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=100", None).unwrap_err();
         assert!(error.contains("HTTP 302"), "{error}");
         let request = receive.recv_timeout(Duration::from_secs(3)).unwrap();
-        assert!(request.starts_with("GET /nightly/photocraft/releases.json "));
+        assert!(request.starts_with("GET /nightly/add-photo/releases.json "));
         assert!(!request.to_ascii_lowercase().contains("authorization:"));
         assert!(!request.contains("test-only-not-a-real-token"));
     }
@@ -1161,7 +1166,7 @@ pub(crate) mod tests {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicI64, Ordering};
 
-        let lookup_at = artcraft_launcher_core::time::parse_rfc3339("2026-11-21T00:00:00Z").unwrap();
+        let lookup_at = add_launcher_core::time::parse_rfc3339("2026-11-21T00:00:00Z").unwrap();
         let queued_seconds = 90;
         let hop_seconds = 37;
         let received_at = lookup_at + queued_seconds + 2 * hop_seconds;
@@ -1266,11 +1271,11 @@ pub(crate) mod tests {
             http.token = token;
             http.nightly_mirror = Some(NightlyMirror::new(&base).unwrap());
             let error = http
-                .nightly_get("https://api.github.com/repos/storytold/photocraft/releases?per_page=100", 8, Duration::from_secs(2), 0)
+                .nightly_get("https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=100", 8, Duration::from_secs(2), 0)
                 .unwrap_err();
             assert!(error.why.contains("refused redirect"), "{}", error.why);
             let request = seen.recv_timeout(Duration::from_secs(2)).unwrap();
-            assert!(request.starts_with("GET /nightly/photocraft/releases.json "));
+            assert!(request.starts_with("GET /nightly/add-photo/releases.json "));
             assert!(!request.to_ascii_lowercase().contains("authorization:"));
             worker.join().unwrap();
         }
@@ -1281,12 +1286,12 @@ pub(crate) mod tests {
         let mirror = NightlyMirror::new("http://127.0.0.1:9021/fixture").unwrap();
         for page in 2..=5 {
             assert_eq!(
-                mirror.request_url(&format!("https://api.github.com/repos/storytold/photocraft/releases?per_page=100&page={page}")).unwrap(),
-                format!("http://127.0.0.1:9021/fixture/nightly/photocraft/releases-page-{page}.json")
+                mirror.request_url(&format!("https://api.github.com/repos/DanielPierre2023/add-photo/releases?per_page=100&page={page}")).unwrap(),
+                format!("http://127.0.0.1:9021/fixture/nightly/add-photo/releases-page-{page}.json")
             );
         }
         for query in ["per_page=100&page=1", "per_page=100&page=6", "per_page=100&page=02", "page=2&per_page=100", "per_page=100&page=2&extra=1"] {
-            assert!(mirror.request_url(&format!("https://api.github.com/repos/storytold/photocraft/releases?{query}")).is_err());
+            assert!(mirror.request_url(&format!("https://api.github.com/repos/DanielPierre2023/add-photo/releases?{query}")).is_err());
         }
     }
 
@@ -1367,7 +1372,7 @@ pub(crate) mod tests {
 
     #[test]
     fn nightly_retry_after_handles_seconds_dates_and_invalid_calendar_values() {
-        let now = artcraft_launcher_core::time::parse_rfc3339("2026-11-21T00:00:00Z").unwrap();
+        let now = add_launcher_core::time::parse_rfc3339("2026-11-21T00:00:00Z").unwrap();
         assert_eq!(nightly_retry_after("120", now), Some(now + 120));
         assert_eq!(nightly_retry_after("Sat, 21 Nov 2026 00:02:00 GMT", now), Some(now + 120));
         assert_eq!(nightly_retry_after("Sat, 21 Nov 2026 00:00:00 GMT", now + 1), Some(now + 1));
@@ -1381,7 +1386,7 @@ pub(crate) mod tests {
 
     #[test]
     fn host_is_what_follows_the_scheme() {
-        assert_eq!(host("https://api.github.com/repos/storytold/wordcraft"), "api.github.com");
+        assert_eq!(host("https://api.github.com/repos/DanielPierre2023/add-word"), "api.github.com");
         assert_eq!(host("http://127.0.0.1:8080"), "127.0.0.1:8080");
         assert_eq!(host("not a url"), "not a url");
     }
@@ -1398,7 +1403,7 @@ pub(crate) mod tests {
         assert!(is_unreachable(&http.redirect_target(&format!("http://{gone}/latest")).unwrap_err()));
         // A refusal is an answer, and so is a body that can't be read.
         assert!(!is_unreachable("GitHub refused the request (HTTP 403)"));
-        assert!(!is_unreachable(&format!("{} answered HTTP 503", host("https://github.com/storytold/photocraft/releases/latest"))));
+        assert!(!is_unreachable(&format!("{} answered HTTP 503", host("https://github.com/DanielPierre2023/add-photo/releases/latest"))));
         assert!(!is_unreachable("unreadable answer from GitHub (the answer is larger than 4194304 bytes)"));
     }
 
@@ -1412,9 +1417,9 @@ pub(crate) mod tests {
             std::fs::File::options().write(true).open(&p).unwrap().set_modified(old).unwrap();
             p
         };
-        let keep = make("photocraft-0.5.0-macos-universal.dmg.150000.part");
-        let legacy = make("photocraft-0.5.0-macos-universal.part");
-        let finished = make("photocraft-0.5.0-macos-universal.dmg");
+        let keep = make("add-photo-0.5.0-macos-universal.dmg.150000.part");
+        let legacy = make("add-photo-0.5.0-macos-universal.part");
+        let finished = make("add-photo-0.5.0-macos-universal.dmg");
         let fresh = dir.path().join("x.part");
         std::fs::write(&fresh, b"x").unwrap();
         clean_downloads(dir.path(), DAYS_30, DAYS_7);
@@ -1791,17 +1796,17 @@ pub(crate) mod tests {
         enc.finish().unwrap()
     }
 
-    /// Live: a real Craft App release asset (`cargo test -p artcraft-launcher-native -- --ignored`).
+    /// Live: a real Craft App release asset (`cargo test -p add-launcher-native -- --ignored`).
     #[test]
     #[ignore = "needs network access"]
     fn downloads_a_real_release_asset() {
         let http = Http::new().unwrap();
-        let Fetched::Body { text, .. } = http.get_api("https://api.github.com/repos/storytold/wordcraft/releases/latest", None).unwrap() else {
+        let Fetched::Body { text, .. } = http.get_api("https://api.github.com/repos/DanielPierre2023/add-word/releases/latest", None).unwrap() else {
             panic!("no release")
         };
-        let release = artcraft_launcher_core::release::parse_github_release(&text, "storytold/wordcraft").unwrap();
+        let release = add_launcher_core::release::parse_github_release(&text, "DanielPierre2023/add-word").unwrap();
         let sums_url = &release.sums_asset().unwrap().url;
-        let sums = artcraft_launcher_core::release::parse_sha256sums(&http.get_text(sums_url).unwrap().unwrap());
+        let sums = add_launcher_core::release::parse_sha256sums(&http.get_text(sums_url).unwrap().unwrap());
         let asset = release.assets.iter().find(|a| a.name.ends_with("freebsd-x86_64.tar.gz")).unwrap();
         let sha = asset.sha256.clone().or_else(|| sums.iter().find(|(_, n)| *n == asset.name).map(|(h, _)| h.clone())).unwrap();
         let dir = tempfile::tempdir().unwrap();
@@ -1813,7 +1818,7 @@ pub(crate) mod tests {
     /// Answers one request with `head` (status line and headers) and an empty body.
     fn answer_once(head: String) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!("http://{}/repos/storytold/photocraft/releases/latest", listener.local_addr().unwrap());
+        let url = format!("http://{}/repos/DanielPierre2023/add-photo/releases/latest", listener.local_addr().unwrap());
         std::thread::spawn(move || {
             let Ok((mut stream, _)) = listener.accept() else { return };
             let mut reader = BufReader::new(stream.try_clone().unwrap());
@@ -1867,7 +1872,7 @@ pub(crate) mod tests {
 
     #[test]
     fn partial_files_are_named_after_the_file_and_size() {
-        assert_eq!(part_path(Path::new("/d/photocraft.dmg"), 9), Path::new("/d/photocraft.dmg.9.part"));
+        assert_eq!(part_path(Path::new("/d/add-photo.dmg"), 9), Path::new("/d/add-photo.dmg.9.part"));
     }
 
     #[test]

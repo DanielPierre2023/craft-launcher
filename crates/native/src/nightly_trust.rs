@@ -20,7 +20,7 @@ pub(crate) struct LinuxSigner<'a> {
 /// Flatpak images. Provenance: Infra, who hold the key, handed over the public key and the
 /// primary fingerprint below on 2026-11-23, and the same key is the `GPGKey` in getartcraft.com's
 /// artcraft-oci.flatpakrepo, published independently of any release. (A copy also ships with
-/// PhotoCraft releases, but that copy is vouched for only by its own signature, so it is not
+/// ADD Photo releases, but that copy is vouched for only by its own signature, so it is not
 /// evidence.) Signatures come from its signing subkey 568DC1F68F8FAECC797F3C7B006DAF6BB0EF334E;
 /// the pin is the primary, as `VALIDSIG` reports it.
 #[cfg(target_os = "linux")]
@@ -45,9 +45,9 @@ pub(crate) struct WindowsPublisher<'a> {
 }
 
 /// The Azure Trusted Signing (Microsoft ID Verified) identity every app's Windows Nightly is
-/// signed under, read from PhotoCraft v0.23.1's stable photocraft.exe (provenance in
+/// signed under, read from ADD Photo v0.23.1's stable add-photo.exe (provenance in
 /// docs/nightly-signing.md). Infra confirmed all apps use this one identity, so it is not
-/// PhotoCraft's alone. Its leaf lasts three days and is renewed for each signing run, under
+/// ADD Photo's alone. Its leaf lasts three days and is renewed for each signing run, under
 /// rotating issuing CAs, so the pin is the verified subject, the identity's own EKU and the
 /// identity root. A timestamped signature stays valid after its leaf expires. Compiled into
 /// tests on every platform, so CI checks it everywhere; only Windows uses it to admit anything.
@@ -66,14 +66,14 @@ pub(crate) const CODE_SIGNING_EKU: &str = "1.3.6.1.5.5.7.3.3";
 /// Whether new Nightly payloads for `os` can be authenticated here: its reviewed trust input is
 /// set. On macOS that is the Nightly team pin alone; each app's stable team is checked when its
 /// own row is admitted.
-pub(crate) fn configured_for(os: artcraft_launcher_core::Os) -> bool {
+pub(crate) fn configured_for(os: add_launcher_core::Os) -> bool {
     match os {
         #[cfg(windows)]
-        artcraft_launcher_core::Os::Windows => WINDOWS_PUBLISHER.is_some(),
+        add_launcher_core::Os::Windows => WINDOWS_PUBLISHER.is_some(),
         #[cfg(target_os = "linux")]
-        artcraft_launcher_core::Os::Linux => LINUX_SIGNER.is_some(),
+        add_launcher_core::Os::Linux => LINUX_SIGNER.is_some(),
         #[cfg(target_os = "macos")]
-        artcraft_launcher_core::Os::MacOs => MAC_TEAM.is_some(),
+        add_launcher_core::Os::MacOs => MAC_TEAM.is_some(),
         _ => false,
     }
 }

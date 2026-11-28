@@ -6,14 +6,14 @@ Facts about the code that `AGENTS.md` summarises.
 
 ```text
 crates/
-  core      artcraft-launcher-core      pure and wasm-safe: the app catalog, versions, GitHub
+  core      add-launcher-core      pure and wasm-safe: the app catalog, versions, GitHub
                                         release parsing, picking the right asset per platform
-  native    artcraft-launcher-native    desktop only: HTTP, detecting installed apps, download,
+  native    add-launcher-native    desktop only: HTTP, detecting installed apps, download,
                                         verify and install
-  ui-egui   artcraft-launcher-ui-egui   the shared egui UI (desktop and web)
+  ui-egui   add-launcher-ui-egui   the shared egui UI (desktop and web)
 apps/
-  artcraft-launcher                     desktop shell (eframe): window, tray icon, notifications
-  artcraft-launcher-web                 the same UI in the browser (trunk; catalog and downloads only)
+  add-launcher                     desktop shell (eframe): window, tray icon, notifications
+  add-launcher-web                 the same UI in the browser (trunk; catalog and downloads only)
 xtask/                                  cargo xtask ci | wasm | version | ico
 packaging/                              macOS, Windows, Linux, FreeBSD and web packaging scripts
 assets/app-icon/                        the launcher's own icon (master SVG, renders, tray icons)
@@ -23,7 +23,7 @@ assets/fonts/                           Archivo, Inter, Geist Mono (OFL-1.1): ge
 
 `core` depends on no other workspace crate and builds for `wasm32-unknown-unknown`. `native` uses `core`. `ui-egui` uses `core`, and `native` only behind `cfg(not(target_arch = "wasm32"))` or through a trait the desktop shell implements. Windows, tray icons and notifications are opened only in the apps. File-system, process and OS code is `cfg(not(target_arch = "wasm32"))`.
 
-The product name in user-facing text is ArtCraft Launcher, and the suite is the Craft App Suite. Machine names stay lowercase: crates and binaries (`artcraft-launcher`, `artcraft-launcher-*`), file names, and the app id `ai.storyteller.artcraft-launcher`.
+The product name in user-facing text is ADD Launcher, and the suite is the ADD apps. Machine names stay lowercase: crates and binaries (`add-launcher`, `add-launcher-*`), file names, and the app id `com.addindividualsolutions.add-launcher`.
 
 ## Errors and tests
 
@@ -38,10 +38,10 @@ Animations follow the OS: with Windows' "Animation effects" off, macOS' "Reduce 
 
 ## Languages
 
-Every user-facing string goes through `crates/ui-egui/src/i18n`: `tl!("…")` for literals, `fmt` for `{placeholders}`, `tn` for counts. English in the code is the lookup key. Catalogs are the `*.tsv` files there. Product and app names (ArtCraft Launcher, Craft App Suite, PhotoCraft, ...) stay in English.
+Every user-facing string goes through `crates/ui-egui/src/i18n`: `tl!("…")` for literals, `fmt` for `{placeholders}`, `tn` for counts. English in the code is the lookup key. Catalogs are the `*.tsv` files there. Product and app names (ADD Launcher, ADD Apps, ADD Photo, ...) stay in English.
 
 A CJK language is drawn with the system's own CJK font (`crates/ui-egui/src/cjk_font.rs`, desktop only; English where there is none). Georgian borrows the system's Georgian font the same way.
 
 ## Icons and brand assets
 
-`ATTRIBUTION.md` has a row per bundled asset: path, title, author, source, licence. The ArtCraft name, logo and "A" mark in `docs/brand/` (the header logo and the tray icon) are trademarks, not MIT/Apache (`docs/brand/LICENSE-brand.txt`). The app icon and the tray icon are renders of the supplied "A" mark. `packaging/icons.sh` (needs `resvg`; runs on any OS) regenerates them. `assets/app-icons/` is copied from each app's repo (`assets/app-icon/hicolor/128x128/apps/ai.storyteller.<app>.png`).
+`ATTRIBUTION.md` has a row per bundled asset: path, title, author, source, licence. The app, tray and header icon is the ADD mark (`assets/app-icon/add-launcher.svg`, ADD Individual Solutions Ltd); `packaging/icons.sh` (needs `resvg`; runs on any OS) renders it into `assets/app-icon/` and `assets/brand/`. Every app in `crates/core/catalog.toml` shows the ADD mark from `crates/core/assets/app-icons/`.

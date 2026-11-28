@@ -1,31 +1,31 @@
 {
   "apps": {
-    "anicraft": {
+    "add-ani": {
       "default_branch": "main",
-      "display_name": "AniCraft",
+      "display_name": "ADD Ani",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "anicraft-bin",
-          "entrypoint": "anicraft"
+          "binary": "add-ani-bin",
+          "entrypoint": "add-ani"
         },
         "macos-aarch64": {
-          "binary": "AniCraft Nightly.app/Contents/MacOS/AniCraft",
-          "entrypoint": "AniCraft Nightly.app/Contents/MacOS/AniCraft"
+          "binary": "ADD Ani Nightly.app/Contents/MacOS/ADD Ani",
+          "entrypoint": "ADD Ani Nightly.app/Contents/MacOS/ADD Ani"
         },
         "windows-x86_64": {
-          "binary": "anicraft.exe",
-          "entrypoint": "anicraft.exe"
+          "binary": "add-ani.exe",
+          "entrypoint": "add-ani.exe"
         }
       },
       "env_prefix": "ANICRAFT",
-      "note": "AniCraft nightly-v1 Windows x86_64 GUI ZIP (anicraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (anicraft) with anicraft-bin beside it, and macOS aarch64 notarized app ZIP (AniCraft Nightly.app), published together in one release.",
-      "repository": "storytold/anicraft",
+      "note": "ADD Ani nightly-v1 Windows x86_64 GUI ZIP (add-ani.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-ani) with add-ani-bin beside it, and macOS aarch64 notarized app ZIP (ADD Ani Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-ani",
       "targets": [
         {
-          "asset_pattern": "anicraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-ani-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.anicraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-ani.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -36,10 +36,10 @@
           }
         },
         {
-          "asset_pattern": "anicraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-ani-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.anicraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-ani.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -50,10 +50,10 @@
           }
         },
         {
-          "asset_pattern": "anicraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-ani-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.anicraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-ani.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -68,35 +68,35 @@
     "artcraft": {
       "default_branch": "main",
       "note": "Public Studio uses custom OS publish workflows, not the shared Rust release caller; adapter remains separate/unimplemented.",
-      "repository": "storytold/artcraft",
+      "repository": "DanielPierre2023/artcraft",
       "targets": []
     },
-    "cadcraft": {
+    "add-cad": {
       "default_branch": "main",
-      "display_name": "CADCraft",
+      "display_name": "ADD CAD",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "cadcraft-bin",
-          "entrypoint": "cadcraft"
+          "binary": "add-cad-bin",
+          "entrypoint": "add-cad"
         },
         "macos-aarch64": {
-          "binary": "CADCraft Nightly.app/Contents/MacOS/CADCraft",
-          "entrypoint": "CADCraft Nightly.app/Contents/MacOS/CADCraft"
+          "binary": "ADD CAD Nightly.app/Contents/MacOS/ADD CAD",
+          "entrypoint": "ADD CAD Nightly.app/Contents/MacOS/ADD CAD"
         },
         "windows-x86_64": {
-          "binary": "cadcraft.exe",
-          "entrypoint": "cadcraft.exe"
+          "binary": "add-cad.exe",
+          "entrypoint": "add-cad.exe"
         }
       },
       "env_prefix": "CADCRAFT",
-      "note": "CADCraft nightly-v1 Windows x86_64 GUI ZIP (cadcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (cadcraft) with cadcraft-bin beside it, and macOS aarch64 notarized app ZIP (CADCraft Nightly.app), published together in one release.",
-      "repository": "storytold/cadcraft",
+      "note": "ADD CAD nightly-v1 Windows x86_64 GUI ZIP (add-cad.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-cad) with add-cad-bin beside it, and macOS aarch64 notarized app ZIP (ADD CAD Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-cad",
       "targets": [
         {
-          "asset_pattern": "cadcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-cad-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.cadcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-cad.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -107,10 +107,10 @@
           }
         },
         {
-          "asset_pattern": "cadcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-cad-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.cadcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-cad.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -121,10 +121,10 @@
           }
         },
         {
-          "asset_pattern": "cadcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-cad-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.cadcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-cad.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -136,44 +136,44 @@
         }
       ]
     },
-    "craft-anything": {
+    "add-craft": {
       "default_branch": "main",
       "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
-      "repository": "storytold/craft-anything",
+      "repository": "DanielPierre2023/craft-anything",
       "targets": []
     },
     "craft-launcher": {
       "default_branch": "main",
       "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
-      "repository": "storytold/craft-launcher",
+      "repository": "DanielPierre2023/craft-launcher",
       "targets": []
     },
-    "deckcraft": {
+    "add-deck": {
       "default_branch": "main",
-      "display_name": "DeckCraft",
+      "display_name": "ADD Deck",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "deckcraft-bin",
-          "entrypoint": "deckcraft"
+          "binary": "add-deck-bin",
+          "entrypoint": "add-deck"
         },
         "macos-aarch64": {
-          "binary": "DeckCraft Nightly.app/Contents/MacOS/DeckCraft",
-          "entrypoint": "DeckCraft Nightly.app/Contents/MacOS/DeckCraft"
+          "binary": "ADD Deck Nightly.app/Contents/MacOS/ADD Deck",
+          "entrypoint": "ADD Deck Nightly.app/Contents/MacOS/ADD Deck"
         },
         "windows-x86_64": {
-          "binary": "deckcraft.exe",
-          "entrypoint": "deckcraft.exe"
+          "binary": "add-deck.exe",
+          "entrypoint": "add-deck.exe"
         }
       },
       "env_prefix": "DECKCRAFT",
-      "note": "DeckCraft nightly-v1 Windows x86_64 GUI ZIP (deckcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (deckcraft) with deckcraft-bin beside it, and macOS aarch64 notarized app ZIP (DeckCraft Nightly.app), published together in one release.",
-      "repository": "storytold/deckcraft",
+      "note": "ADD Deck nightly-v1 Windows x86_64 GUI ZIP (add-deck.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-deck) with add-deck-bin beside it, and macOS aarch64 notarized app ZIP (ADD Deck Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-deck",
       "targets": [
         {
-          "asset_pattern": "deckcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-deck-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.deckcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-deck.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -184,10 +184,10 @@
           }
         },
         {
-          "asset_pattern": "deckcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-deck-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.deckcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-deck.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -198,10 +198,10 @@
           }
         },
         {
-          "asset_pattern": "deckcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-deck-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.deckcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-deck.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -213,32 +213,32 @@
         }
       ]
     },
-    "designcraft": {
+    "add-design": {
       "default_branch": "main",
-      "display_name": "DesignCraft",
+      "display_name": "ADD Design",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "designcraft-bin",
-          "entrypoint": "designcraft"
+          "binary": "add-design-bin",
+          "entrypoint": "add-design"
         },
         "macos-aarch64": {
-          "binary": "DesignCraft Nightly.app/Contents/MacOS/DesignCraft",
-          "entrypoint": "DesignCraft Nightly.app/Contents/MacOS/DesignCraft"
+          "binary": "ADD Design Nightly.app/Contents/MacOS/ADD Design",
+          "entrypoint": "ADD Design Nightly.app/Contents/MacOS/ADD Design"
         },
         "windows-x86_64": {
-          "binary": "designcraft.exe",
-          "entrypoint": "designcraft.exe"
+          "binary": "add-design.exe",
+          "entrypoint": "add-design.exe"
         }
       },
       "env_prefix": "DESIGNCRAFT",
-      "note": "DesignCraft nightly-v1 Windows x86_64 GUI ZIP (designcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (designcraft) with designcraft-bin beside it, and macOS aarch64 notarized app ZIP (DesignCraft Nightly.app), published together in one release.",
-      "repository": "storytold/designcraft",
+      "note": "ADD Design nightly-v1 Windows x86_64 GUI ZIP (add-design.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-design) with add-design-bin beside it, and macOS aarch64 notarized app ZIP (ADD Design Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-design",
       "targets": [
         {
-          "asset_pattern": "designcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-design-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.designcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-design.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -249,10 +249,10 @@
           }
         },
         {
-          "asset_pattern": "designcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-design-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.designcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-design.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -263,10 +263,10 @@
           }
         },
         {
-          "asset_pattern": "designcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-design-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.designcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-design.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -278,32 +278,32 @@
         }
       ]
     },
-    "effectcraft": {
+    "add-effect": {
       "default_branch": "main",
-      "display_name": "EffectCraft",
+      "display_name": "ADD Effect",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "effectcraft-bin",
-          "entrypoint": "effectcraft"
+          "binary": "add-effect-bin",
+          "entrypoint": "add-effect"
         },
         "macos-aarch64": {
-          "binary": "EffectCraft Nightly.app/Contents/MacOS/EffectCraft",
-          "entrypoint": "EffectCraft Nightly.app/Contents/MacOS/EffectCraft"
+          "binary": "ADD Effect Nightly.app/Contents/MacOS/ADD Effect",
+          "entrypoint": "ADD Effect Nightly.app/Contents/MacOS/ADD Effect"
         },
         "windows-x86_64": {
-          "binary": "effectcraft.exe",
-          "entrypoint": "effectcraft.exe"
+          "binary": "add-effect.exe",
+          "entrypoint": "add-effect.exe"
         }
       },
       "env_prefix": "EFFECTCRAFT",
-      "note": "EffectCraft nightly-v1 Windows x86_64 GUI ZIP (effectcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (effectcraft) with effectcraft-bin beside it, and macOS aarch64 notarized app ZIP (EffectCraft Nightly.app), published together in one release.",
-      "repository": "storytold/effectcraft",
+      "note": "ADD Effect nightly-v1 Windows x86_64 GUI ZIP (add-effect.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-effect) with add-effect-bin beside it, and macOS aarch64 notarized app ZIP (ADD Effect Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-effect",
       "targets": [
         {
-          "asset_pattern": "effectcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-effect-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.effectcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-effect.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -314,10 +314,10 @@
           }
         },
         {
-          "asset_pattern": "effectcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-effect-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.effectcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-effect.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -328,10 +328,10 @@
           }
         },
         {
-          "asset_pattern": "effectcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-effect-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.effectcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-effect.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -343,32 +343,32 @@
         }
       ]
     },
-    "figcraft": {
+    "add-fig": {
       "default_branch": "main",
-      "display_name": "FigCraft",
+      "display_name": "ADD Fig",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "figcraft-bin",
-          "entrypoint": "figcraft"
+          "binary": "add-fig-bin",
+          "entrypoint": "add-fig"
         },
         "macos-aarch64": {
-          "binary": "FigCraft Nightly.app/Contents/MacOS/FigCraft",
-          "entrypoint": "FigCraft Nightly.app/Contents/MacOS/FigCraft"
+          "binary": "ADD Fig Nightly.app/Contents/MacOS/ADD Fig",
+          "entrypoint": "ADD Fig Nightly.app/Contents/MacOS/ADD Fig"
         },
         "windows-x86_64": {
-          "binary": "figcraft.exe",
-          "entrypoint": "figcraft.exe"
+          "binary": "add-fig.exe",
+          "entrypoint": "add-fig.exe"
         }
       },
       "env_prefix": "FIGCRAFT",
-      "note": "FigCraft nightly-v1 Windows x86_64 GUI ZIP (figcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (figcraft) with figcraft-bin beside it, and macOS aarch64 notarized app ZIP (FigCraft Nightly.app), published together in one release.",
-      "repository": "storytold/figcraft",
+      "note": "ADD Fig nightly-v1 Windows x86_64 GUI ZIP (add-fig.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-fig) with add-fig-bin beside it, and macOS aarch64 notarized app ZIP (ADD Fig Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-fig",
       "targets": [
         {
-          "asset_pattern": "figcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-fig-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.figcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-fig.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -379,10 +379,10 @@
           }
         },
         {
-          "asset_pattern": "figcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-fig-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.figcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-fig.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -393,10 +393,10 @@
           }
         },
         {
-          "asset_pattern": "figcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-fig-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.figcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-fig.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -408,32 +408,32 @@
         }
       ]
     },
-    "filmcraft": {
+    "add-film": {
       "default_branch": "main",
-      "display_name": "FilmCraft",
+      "display_name": "ADD Film",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "filmcraft-bin",
-          "entrypoint": "filmcraft"
+          "binary": "add-film-bin",
+          "entrypoint": "add-film"
         },
         "macos-aarch64": {
-          "binary": "FilmCraft Nightly.app/Contents/MacOS/FilmCraft",
-          "entrypoint": "FilmCraft Nightly.app/Contents/MacOS/FilmCraft"
+          "binary": "ADD Film Nightly.app/Contents/MacOS/ADD Film",
+          "entrypoint": "ADD Film Nightly.app/Contents/MacOS/ADD Film"
         },
         "windows-x86_64": {
-          "binary": "filmcraft.exe",
-          "entrypoint": "filmcraft.exe"
+          "binary": "add-film.exe",
+          "entrypoint": "add-film.exe"
         }
       },
       "env_prefix": "FILMCRAFT",
-      "note": "FilmCraft nightly-v1 Windows x86_64 GUI ZIP (filmcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (filmcraft) with filmcraft-bin beside it, and macOS aarch64 notarized app ZIP (FilmCraft Nightly.app), published together in one release.",
-      "repository": "storytold/filmcraft",
+      "note": "ADD Film nightly-v1 Windows x86_64 GUI ZIP (add-film.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-film) with add-film-bin beside it, and macOS aarch64 notarized app ZIP (ADD Film Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-film",
       "targets": [
         {
-          "asset_pattern": "filmcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-film-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.filmcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-film.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -444,10 +444,10 @@
           }
         },
         {
-          "asset_pattern": "filmcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-film-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.filmcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-film.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -458,10 +458,10 @@
           }
         },
         {
-          "asset_pattern": "filmcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-film-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.filmcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-film.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -473,32 +473,32 @@
         }
       ]
     },
-    "gridcraft": {
+    "add-grid": {
       "default_branch": "main",
-      "display_name": "GridCraft",
+      "display_name": "ADD Grid",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "gridcraft-bin",
-          "entrypoint": "gridcraft"
+          "binary": "add-grid-bin",
+          "entrypoint": "add-grid"
         },
         "macos-aarch64": {
-          "binary": "GridCraft Nightly.app/Contents/MacOS/GridCraft",
-          "entrypoint": "GridCraft Nightly.app/Contents/MacOS/GridCraft"
+          "binary": "ADD Grid Nightly.app/Contents/MacOS/ADD Grid",
+          "entrypoint": "ADD Grid Nightly.app/Contents/MacOS/ADD Grid"
         },
         "windows-x86_64": {
-          "binary": "gridcraft.exe",
-          "entrypoint": "gridcraft.exe"
+          "binary": "add-grid.exe",
+          "entrypoint": "add-grid.exe"
         }
       },
       "env_prefix": "GRIDCRAFT",
-      "note": "GridCraft nightly-v1 Windows x86_64 GUI ZIP (gridcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (gridcraft) with gridcraft-bin beside it, and macOS aarch64 notarized app ZIP (GridCraft Nightly.app), published together in one release.",
-      "repository": "storytold/gridcraft",
+      "note": "ADD Grid nightly-v1 Windows x86_64 GUI ZIP (add-grid.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-grid) with add-grid-bin beside it, and macOS aarch64 notarized app ZIP (ADD Grid Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-grid",
       "targets": [
         {
-          "asset_pattern": "gridcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-grid-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.gridcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-grid.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -509,10 +509,10 @@
           }
         },
         {
-          "asset_pattern": "gridcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-grid-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.gridcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-grid.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -523,10 +523,10 @@
           }
         },
         {
-          "asset_pattern": "gridcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-grid-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.gridcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-grid.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -538,32 +538,32 @@
         }
       ]
     },
-    "lightcraft": {
+    "add-light": {
       "default_branch": "main",
-      "display_name": "LightCraft",
+      "display_name": "ADD Light",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "lightcraft-bin",
-          "entrypoint": "lightcraft"
+          "binary": "add-light-bin",
+          "entrypoint": "add-light"
         },
         "macos-aarch64": {
-          "binary": "LightCraft Nightly.app/Contents/MacOS/LightCraft",
-          "entrypoint": "LightCraft Nightly.app/Contents/MacOS/LightCraft"
+          "binary": "ADD Light Nightly.app/Contents/MacOS/ADD Light",
+          "entrypoint": "ADD Light Nightly.app/Contents/MacOS/ADD Light"
         },
         "windows-x86_64": {
-          "binary": "lightcraft.exe",
-          "entrypoint": "lightcraft.exe"
+          "binary": "add-light.exe",
+          "entrypoint": "add-light.exe"
         }
       },
       "env_prefix": "LIGHTCRAFT",
-      "note": "LightCraft nightly-v1 Windows x86_64 GUI ZIP (lightcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (lightcraft) with lightcraft-bin beside it, and macOS aarch64 notarized app ZIP (LightCraft Nightly.app), published together in one release.",
-      "repository": "storytold/lightcraft",
+      "note": "ADD Light nightly-v1 Windows x86_64 GUI ZIP (add-light.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-light) with add-light-bin beside it, and macOS aarch64 notarized app ZIP (ADD Light Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-light",
       "targets": [
         {
-          "asset_pattern": "lightcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-light-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.lightcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-light.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -574,10 +574,10 @@
           }
         },
         {
-          "asset_pattern": "lightcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-light-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.lightcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-light.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -588,10 +588,10 @@
           }
         },
         {
-          "asset_pattern": "lightcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-light-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.lightcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-light.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -603,32 +603,32 @@
         }
       ]
     },
-    "materialcraft": {
+    "add-material": {
       "default_branch": "main",
-      "display_name": "MaterialCraft",
+      "display_name": "ADD Material",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "materialcraft-bin",
-          "entrypoint": "materialcraft"
+          "binary": "add-material-bin",
+          "entrypoint": "add-material"
         },
         "macos-aarch64": {
-          "binary": "MaterialCraft Nightly.app/Contents/MacOS/MaterialCraft",
-          "entrypoint": "MaterialCraft Nightly.app/Contents/MacOS/MaterialCraft"
+          "binary": "ADD Material Nightly.app/Contents/MacOS/ADD Material",
+          "entrypoint": "ADD Material Nightly.app/Contents/MacOS/ADD Material"
         },
         "windows-x86_64": {
-          "binary": "materialcraft.exe",
-          "entrypoint": "materialcraft.exe"
+          "binary": "add-material.exe",
+          "entrypoint": "add-material.exe"
         }
       },
       "env_prefix": "MATERIALCRAFT",
-      "note": "MaterialCraft nightly-v1 Windows x86_64 GUI ZIP (materialcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (materialcraft) with materialcraft-bin beside it, and macOS aarch64 notarized app ZIP (MaterialCraft Nightly.app), published together in one release.",
-      "repository": "storytold/materialcraft",
+      "note": "ADD Material nightly-v1 Windows x86_64 GUI ZIP (add-material.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-material) with add-material-bin beside it, and macOS aarch64 notarized app ZIP (ADD Material Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-material",
       "targets": [
         {
-          "asset_pattern": "materialcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-material-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.materialcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-material.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -639,10 +639,10 @@
           }
         },
         {
-          "asset_pattern": "materialcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-material-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.materialcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-material.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -653,10 +653,10 @@
           }
         },
         {
-          "asset_pattern": "materialcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-material-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.materialcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-material.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -668,38 +668,38 @@
         }
       ]
     },
-    "pdfcraft": {
+    "add-pdf": {
       "default_branch": "main",
       "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
-      "repository": "storytold/pdfcraft",
+      "repository": "DanielPierre2023/add-pdf",
       "targets": []
     },
-    "photocraft": {
+    "add-photo": {
       "default_branch": "main",
-      "display_name": "PhotoCraft",
+      "display_name": "ADD Photo",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "photocraft",
-          "entrypoint": "photocraft"
+          "binary": "add-photo",
+          "entrypoint": "add-photo"
         },
         "macos-aarch64": {
-          "binary": "PhotoCraft Nightly.app/Contents/MacOS/PhotoCraft",
-          "entrypoint": "PhotoCraft Nightly.app/Contents/MacOS/PhotoCraft"
+          "binary": "ADD Photo Nightly.app/Contents/MacOS/ADD Photo",
+          "entrypoint": "ADD Photo Nightly.app/Contents/MacOS/ADD Photo"
         },
         "windows-x86_64": {
-          "binary": "photocraft.exe",
-          "entrypoint": "photocraft.exe"
+          "binary": "add-photo.exe",
+          "entrypoint": "add-photo.exe"
         }
       },
       "env_prefix": "PHOTOCRAFT",
       "note": "Photo nightly-v1 Windows x86_64 GUI ZIP, Linux x86_64 GUI tar.gz (OpenPGP detached .asc, stable key) and macOS aarch64 notarized app ZIP, published together in one release. Production signing and publication stay off until the app caller opts in.",
-      "repository": "storytold/photocraft",
+      "repository": "DanielPierre2023/add-photo",
       "targets": [
         {
-          "asset_pattern": "photocraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-photo-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.photocraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-photo.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -710,10 +710,10 @@
           }
         },
         {
-          "asset_pattern": "photocraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-photo-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.photocraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-photo.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -724,10 +724,10 @@
           }
         },
         {
-          "asset_pattern": "photocraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-photo-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.photocraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-photo.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -739,32 +739,32 @@
         }
       ]
     },
-    "soundcraft": {
+    "add-sound": {
       "default_branch": "main",
-      "display_name": "SoundCraft",
+      "display_name": "ADD Sound",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "soundcraft-bin",
-          "entrypoint": "soundcraft"
+          "binary": "add-sound-bin",
+          "entrypoint": "add-sound"
         },
         "macos-aarch64": {
-          "binary": "SoundCraft Nightly.app/Contents/MacOS/SoundCraft",
-          "entrypoint": "SoundCraft Nightly.app/Contents/MacOS/SoundCraft"
+          "binary": "ADD Sound Nightly.app/Contents/MacOS/ADD Sound",
+          "entrypoint": "ADD Sound Nightly.app/Contents/MacOS/ADD Sound"
         },
         "windows-x86_64": {
-          "binary": "soundcraft.exe",
-          "entrypoint": "soundcraft.exe"
+          "binary": "add-sound.exe",
+          "entrypoint": "add-sound.exe"
         }
       },
       "env_prefix": "SOUNDCRAFT",
-      "note": "SoundCraft nightly-v1 Windows x86_64 GUI ZIP (soundcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (soundcraft) with soundcraft-bin beside it, and macOS aarch64 notarized app ZIP (SoundCraft Nightly.app), published together in one release.",
-      "repository": "storytold/soundcraft",
+      "note": "ADD Sound nightly-v1 Windows x86_64 GUI ZIP (add-sound.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-sound) with add-sound-bin beside it, and macOS aarch64 notarized app ZIP (ADD Sound Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-sound",
       "targets": [
         {
-          "asset_pattern": "soundcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-sound-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.soundcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-sound.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -775,10 +775,10 @@
           }
         },
         {
-          "asset_pattern": "soundcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-sound-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.soundcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-sound.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -789,10 +789,10 @@
           }
         },
         {
-          "asset_pattern": "soundcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-sound-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.soundcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-sound.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -804,32 +804,32 @@
         }
       ]
     },
-    "texturecraft": {
+    "add-texture": {
       "default_branch": "main",
-      "display_name": "TextureCraft",
+      "display_name": "ADD Texture",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "texturecraft-bin",
-          "entrypoint": "texturecraft"
+          "binary": "add-texture-bin",
+          "entrypoint": "add-texture"
         },
         "macos-aarch64": {
-          "binary": "TextureCraft Nightly.app/Contents/MacOS/TextureCraft",
-          "entrypoint": "TextureCraft Nightly.app/Contents/MacOS/TextureCraft"
+          "binary": "ADD Texture Nightly.app/Contents/MacOS/ADD Texture",
+          "entrypoint": "ADD Texture Nightly.app/Contents/MacOS/ADD Texture"
         },
         "windows-x86_64": {
-          "binary": "texturecraft.exe",
-          "entrypoint": "texturecraft.exe"
+          "binary": "add-texture.exe",
+          "entrypoint": "add-texture.exe"
         }
       },
       "env_prefix": "TEXTURECRAFT",
-      "note": "TextureCraft nightly-v1 Windows x86_64 GUI ZIP (texturecraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (texturecraft) with texturecraft-bin beside it, and macOS aarch64 notarized app ZIP (TextureCraft Nightly.app), published together in one release.",
-      "repository": "storytold/texturecraft",
+      "note": "ADD Texture nightly-v1 Windows x86_64 GUI ZIP (add-texture.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-texture) with add-texture-bin beside it, and macOS aarch64 notarized app ZIP (ADD Texture Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-texture",
       "targets": [
         {
-          "asset_pattern": "texturecraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-texture-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.texturecraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-texture.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -840,10 +840,10 @@
           }
         },
         {
-          "asset_pattern": "texturecraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-texture-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.texturecraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-texture.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -854,10 +854,10 @@
           }
         },
         {
-          "asset_pattern": "texturecraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-texture-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.texturecraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-texture.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -869,32 +869,32 @@
         }
       ]
     },
-    "vectorcraft": {
+    "add-vector": {
       "default_branch": "main",
-      "display_name": "VectorCraft",
+      "display_name": "ADD Vector",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "vectorcraft-bin",
-          "entrypoint": "vectorcraft"
+          "binary": "add-vector-bin",
+          "entrypoint": "add-vector"
         },
         "macos-aarch64": {
-          "binary": "VectorCraft Nightly.app/Contents/MacOS/VectorCraft",
-          "entrypoint": "VectorCraft Nightly.app/Contents/MacOS/VectorCraft"
+          "binary": "ADD Vector Nightly.app/Contents/MacOS/ADD Vector",
+          "entrypoint": "ADD Vector Nightly.app/Contents/MacOS/ADD Vector"
         },
         "windows-x86_64": {
-          "binary": "vectorcraft.exe",
-          "entrypoint": "vectorcraft.exe"
+          "binary": "add-vector.exe",
+          "entrypoint": "add-vector.exe"
         }
       },
       "env_prefix": "VECTORCRAFT",
-      "note": "VectorCraft nightly-v1 Windows x86_64 GUI ZIP (vectorcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (vectorcraft) with vectorcraft-bin beside it, and macOS aarch64 notarized app ZIP (VectorCraft Nightly.app), published together in one release.",
-      "repository": "storytold/vectorcraft",
+      "note": "ADD Vector nightly-v1 Windows x86_64 GUI ZIP (add-vector.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-vector) with add-vector-bin beside it, and macOS aarch64 notarized app ZIP (ADD Vector Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-vector",
       "targets": [
         {
-          "asset_pattern": "vectorcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-vector-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.vectorcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-vector.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -905,10 +905,10 @@
           }
         },
         {
-          "asset_pattern": "vectorcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-vector-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.vectorcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-vector.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -919,10 +919,10 @@
           }
         },
         {
-          "asset_pattern": "vectorcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-vector-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.vectorcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-vector.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -934,32 +934,32 @@
         }
       ]
     },
-    "wordcraft": {
+    "add-word": {
       "default_branch": "main",
-      "display_name": "WordCraft",
+      "display_name": "ADD Word",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "wordcraft-bin",
-          "entrypoint": "wordcraft"
+          "binary": "add-word-bin",
+          "entrypoint": "add-word"
         },
         "macos-aarch64": {
-          "binary": "WordCraft Nightly.app/Contents/MacOS/WordCraft",
-          "entrypoint": "WordCraft Nightly.app/Contents/MacOS/WordCraft"
+          "binary": "ADD Word Nightly.app/Contents/MacOS/ADD Word",
+          "entrypoint": "ADD Word Nightly.app/Contents/MacOS/ADD Word"
         },
         "windows-x86_64": {
-          "binary": "wordcraft.exe",
-          "entrypoint": "wordcraft.exe"
+          "binary": "add-word.exe",
+          "entrypoint": "add-word.exe"
         }
       },
       "env_prefix": "WORDCRAFT",
-      "note": "WordCraft nightly-v1 Windows x86_64 GUI ZIP (wordcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (wordcraft) with wordcraft-bin beside it, and macOS aarch64 notarized app ZIP (WordCraft Nightly.app), published together in one release.",
-      "repository": "storytold/wordcraft",
+      "note": "ADD Word nightly-v1 Windows x86_64 GUI ZIP (add-word.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-word) with add-word-bin beside it, and macOS aarch64 notarized app ZIP (ADD Word Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-word",
       "targets": [
         {
-          "asset_pattern": "wordcraft-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-word-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.wordcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-word.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -970,10 +970,10 @@
           }
         },
         {
-          "asset_pattern": "wordcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-word-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.wordcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-word.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -984,10 +984,10 @@
           }
         },
         {
-          "asset_pattern": "wordcraft-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-word-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "ai.storyteller.wordcraft.nightly",
+            "package_identity": "com.addindividualsolutions.add-word.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },

@@ -1,7 +1,7 @@
 //! Finding Craft Apps that are already installed, however they got there.
 //!
 //! - macOS: `<App>.app` in `/Applications` or `~/Applications`, read from its `Info.plist`.
-//! - Windows: the Windows Installer's uninstall entries (`Learning Machines LLC`), and portable
+//! - Windows: the Windows Installer's uninstall entries (`ADD Individual Solutions Ltd`), and portable
 //!   copies the launcher unpacked.
 //! - Linux: AppImages in `~/Applications` (where the launcher and AppImageLauncher put them),
 //!   `~/AppImages` (Gear Lever) and `~/.local/bin`, Debian/RPM packages, Flatpaks, and tarball
@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use artcraft_launcher_core::{CraftApp, InstallSource, Installed, version};
+use add_launcher_core::{CraftApp, InstallSource, Installed, version};
 
 use crate::manifest::Manifest;
 
@@ -59,7 +59,7 @@ pub(crate) fn from_manifest(app: &CraftApp, manifest: &Manifest) -> Option<Insta
     }
     // On macOS the bundle itself is the truth (the app may have updated itself).
     #[cfg(target_os = "macos")]
-    if rec.kind == artcraft_launcher_core::PackageKind::Dmg {
+    if rec.kind == add_launcher_core::PackageKind::Dmg {
         return macos::read_bundle(app, &rec.path);
     }
     Some(Installed {
@@ -109,8 +109,8 @@ pub(crate) fn record_describes(found: Option<&Installed>, recorded: Option<&crat
 
 /// Whether a file name is an AppImage of the app with asset stems `stems`, and the version its
 /// name gives. Matches only the names a release AppImage ends up with: the release's own
-/// (`photocraft-0.6.0-linux-x86_64.AppImage`) and the bare app name Gear Lever renames it to
-/// (`photocraft.appimage`, version unknown). The extension's case doesn't matter.
+/// (`add-photo-0.6.0-linux-x86_64.AppImage`) and the bare app name Gear Lever renames it to
+/// (`add-photo.appimage`, version unknown). The extension's case doesn't matter.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn appimage_version(name: &str, stems: &[&str]) -> Option<Option<String>> {
     let split = name.len().checked_sub(".appimage".len())?;
@@ -121,14 +121,14 @@ pub(crate) fn appimage_version(name: &str, stems: &[&str]) -> Option<Option<Stri
     if stems.iter().any(|s| base.eq_ignore_ascii_case(s)) {
         return Some(None);
     }
-    let parsed = artcraft_launcher_core::platform::parse_asset_name(&format!("{base}.AppImage"), stems)?;
-    (parsed.kind == artcraft_launcher_core::PackageKind::AppImage && parsed.token.starts_with("linux-")).then_some(Some(parsed.version))
+    let parsed = add_launcher_core::platform::parse_asset_name(&format!("{base}.AppImage"), stems)?;
+    (parsed.kind == add_launcher_core::PackageKind::AppImage && parsed.token.starts_with("linux-")).then_some(Some(parsed.version))
 }
 
 /// Who our Windows Installer packages name as their publisher. A community app's names its own
 /// ([`CraftApp::msi_publisher`]).
 #[cfg_attr(not(windows), allow(dead_code))]
-const PUBLISHER: &str = "Learning Machines LLC";
+const PUBLISHER: &str = "ADD Individual Solutions Ltd";
 
 /// Whether an uninstall entry's `DisplayName` and `Publisher` are `app`'s, under any name its
 /// installers have registered.
@@ -152,10 +152,10 @@ fn exe_candidates(app: &CraftApp, location: Option<&Path>, program_files: &[Path
 /// installs to `ArtCraft\Launcher`, the apps to `ArtCraft\<App>`.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn suite_folders(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
-    if app.id != artcraft_launcher_core::catalog::LAUNCHER_ID {
+    if app.id != add_launcher_core::catalog::LAUNCHER_ID {
         return Vec::new();
     }
-    roots.iter().map(|root| root.join("ArtCraft").join("Launcher")).collect()
+    roots.iter().map(|root| root.join("ADD").join("Launcher")).collect()
 }
 
 /// The registry keys an MSI records its install folder in (value `InstallDir`). The launcher's package
@@ -163,14 +163,14 @@ fn suite_folders(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
 #[cfg_attr(not(windows), allow(dead_code))]
 fn install_dir_keys(app: &CraftApp) -> Vec<String> {
     let mut keys = vec![format!(r"SOFTWARE\{}", app.name)];
-    if app.id == artcraft_launcher_core::catalog::LAUNCHER_ID {
+    if app.id == add_launcher_core::catalog::LAUNCHER_ID {
         keys.push(format!(r"SOFTWARE\{PUBLISHER}\{}", app.name));
     }
     keys
 }
 
-/// Version from `<app> --version` output. Binaries print the machine id (`photocraft 0.7.0`),
-/// the display name (`SoundCraft 0.5.0`), or a former id (`printcraft 0.2.1` for PdfCraft).
+/// Version from `<app> --version` output. Binaries print the machine id (`add-photo 0.7.0`),
+/// the display name (`ADD Sound 0.5.0`), or a former id (`printcraft 0.2.1` for ADD PDF).
 #[cfg_attr(not(any(target_os = "linux", target_os = "freebsd")), allow(dead_code))]
 fn parse_cli_version(line: &str, app: &CraftApp) -> Option<version::Version> {
     let line = line.trim();
@@ -226,7 +226,7 @@ pub mod macos {
     pub fn read_bundle(app: &CraftApp, path: &Path) -> Option<Installed> {
         let plist = plist::Value::from_file(path.join("Contents/Info.plist")).ok()?;
         let dict = plist.as_dictionary()?;
-        // Its current bundle id or an older one (SolidCraft was ai.storyteller.solidcraft).
+        // Its current bundle id or an older one (SolidCraft was com.addindividualsolutions.solidcraft).
         let id = dict.get("CFBundleIdentifier")?.as_string()?;
         if !app.bundle_ids().any(|b| b == id) {
             return None;
@@ -275,7 +275,7 @@ pub mod windows {
 
     /// Reads the ProductVersion string from a program's VERSIONINFO, in the first language that
     /// has one, without running the program or any other process.
-    pub fn executable_version(path: &std::path::Path) -> Option<artcraft_launcher_core::version::Version> {
+    pub fn executable_version(path: &std::path::Path) -> Option<add_launcher_core::version::Version> {
         let path = dunce::canonicalize(path).ok()?;
         let info = winsafe::HVERSIONINFO::GetFileVersionInfo(path.to_str()?).ok()?;
         let listed = info.langs_and_cps().map(<[_]>::to_vec).unwrap_or_default();
@@ -295,7 +295,7 @@ pub mod windows {
     /// An MSI install found in the registry.
     pub struct MsiInstall {
         pub product_code: String,
-        pub version: Option<artcraft_launcher_core::version::Version>,
+        pub version: Option<add_launcher_core::version::Version>,
         pub exe: Option<PathBuf>,
         /// The context of the uninstall record that named it: the machine's records are per-machine,
         /// the current account's own are per-user.
@@ -415,7 +415,7 @@ pub mod windows {
     /// disk.
     fn candidates_in_roots(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
         let mut out: Vec<PathBuf> = suite_folders(app, roots).iter().flat_map(|dir| exe_candidates(app, Some(dir), &[])).collect();
-        let mut dirs: Vec<PathBuf> = roots.iter().map(|root| root.join("ArtCraft")).collect();
+        let mut dirs: Vec<PathBuf> = roots.iter().map(|root| root.join("ADD")).collect();
         dirs.extend(roots.iter().cloned());
         out.extend(exe_candidates(app, None, &dirs));
         out
@@ -499,7 +499,7 @@ pub mod linux {
     /// pacman, Flatpak). Read once per detection pass.
     pub fn packages() -> Vec<Package> {
         let ours = |name: &str| {
-            artcraft_launcher_core::hosted_catalog::apps().iter().any(|a| {
+            add_launcher_core::hosted_catalog::apps().iter().any(|a| {
                 [InstallSource::Deb, InstallSource::Rpm, InstallSource::Pacman, InstallSource::Flatpak]
                     .iter()
                     .any(|m| crate::packages::candidate_names(a, *m).iter().any(|n| n == name))
@@ -546,7 +546,7 @@ pub mod linux {
                 }
                 // Bundles built from a release tarball often list no version: ask Flatpak directly.
                 for (id, version, _, installation) in flatpaks.iter_mut().filter(|(id, v, _, _)| {
-                    v.is_empty() && artcraft_launcher_core::hosted_catalog::apps().iter().any(|a| a.bundle_ids().any(|b| b == *id))
+                    v.is_empty() && add_launcher_core::hosted_catalog::apps().iter().any(|a| a.bundle_ids().any(|b| b == *id))
                 }) {
                     let scope_arg = packages::flatpak_scope(if scope.is_empty() { installation.as_deref() } else { Some("user") });
                     let info_args = ["info", &scope_arg, &arch, id];
@@ -812,10 +812,10 @@ mod linux_tests {
 
     #[test]
     fn renamed_appimage_reports_its_cli_version_and_offers_the_update() {
-        use artcraft_launcher_core::status::{AppStatus, Latest, status};
-        let app = CraftApp::by_id("photocraft").unwrap();
-        let installed = linux::appimage_install(app, PathBuf::from("/tmp/My Apps/photocraft.appimage"), None, |_, app| {
-            parse_cli_version("photocraft 0.7.0 (792616159, 2026-10-11)", app)
+        use add_launcher_core::status::{AppStatus, Latest, status};
+        let app = CraftApp::by_id("add-photo").unwrap();
+        let installed = linux::appimage_install(app, PathBuf::from("/tmp/My Apps/add-photo.appimage"), None, |_, app| {
+            parse_cli_version("add-photo 0.7.0 (792616159, 2026-10-11)", app)
         });
         let latest = version::parse("0.9.0").unwrap();
         assert_eq!(installed.version.as_ref().unwrap().to_string(), "0.7.0");
@@ -824,12 +824,12 @@ mod linux_tests {
 
     #[test]
     fn known_appimage_versions_skip_the_probe_and_failed_probes_stay_unknown() {
-        let app = CraftApp::by_id("photocraft").unwrap();
-        let known = linux::appimage_install(app, PathBuf::from("photocraft-0.7.0-linux-x86_64.AppImage"), version::parse("0.7.0"), |_, _| {
+        let app = CraftApp::by_id("add-photo").unwrap();
+        let known = linux::appimage_install(app, PathBuf::from("add-photo-0.7.0-linux-x86_64.AppImage"), version::parse("0.7.0"), |_, _| {
             panic!("release filename already gives the version")
         });
         assert_eq!(known.version.unwrap().to_string(), "0.7.0");
-        let unknown = linux::appimage_install(app, PathBuf::from("photocraft.appimage"), None, |_, _| None);
+        let unknown = linux::appimage_install(app, PathBuf::from("add-photo.appimage"), None, |_, _| None);
         assert!(unknown.version.is_none());
         assert_eq!(unknown.source, InstallSource::AppImage);
     }
@@ -847,17 +847,17 @@ mod linux_tests {
     #[test]
     fn ours_filter_matches_rpm_packages() {
         let ours = |name: &str| {
-            artcraft_launcher_core::hosted_catalog::apps().iter().any(|a| {
+            add_launcher_core::hosted_catalog::apps().iter().any(|a| {
                 [InstallSource::Deb, InstallSource::Rpm, InstallSource::Pacman, InstallSource::Flatpak]
                     .iter()
                     .any(|m| crate::packages::candidate_names(a, *m).iter().any(|n| n == name))
             })
         };
-        assert!(ours("photocraft"));
-        assert!(ours("ai.storyteller.photocraft"));
+        assert!(ours("add-photo"));
+        assert!(ours("com.addindividualsolutions.add-photo"));
         assert!(ours("io.tangencylabs.solidcraft"));
-        assert!(ours("ai.storyteller.solidcraft"));
-        assert!(ours("ai.storyteller.solvecraft"));
+        assert!(ours("com.addindividualsolutions.solidcraft"));
+        assert!(ours("com.addindividualsolutions.solvecraft"));
         assert!(!ours("unrelated-package"));
     }
 
@@ -884,10 +884,10 @@ mod linux_tests {
 
     #[test]
     fn reads_binary_version_from_cli() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let temp_dir = tempfile::tempdir().unwrap();
-        let bin = temp_dir.path().join("photocraft");
-        std::fs::write(&bin, "#!/bin/sh\necho 'photocraft 0.6.0 (0c72d9542, 2026-10-10)'\n").unwrap();
+        let bin = temp_dir.path().join("add-photo");
+        std::fs::write(&bin, "#!/bin/sh\necho 'add-photo 0.6.0 (0c72d9542, 2026-10-10)'\n").unwrap();
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
         let ver = binary_version_of_new_script(&bin, photo);
@@ -904,8 +904,8 @@ mod linux_tests {
             std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
             bin
         };
-        let sound = write("soundcraft", "#!/bin/sh\necho 'SoundCraft 0.5.0'\n");
-        assert_eq!(binary_version_of_new_script(&sound, CraftApp::by_id("soundcraft").unwrap()).unwrap().to_string(), "0.5.0");
+        let sound = write("add-sound", "#!/bin/sh\necho 'ADD Sound 0.5.0'\n");
+        assert_eq!(binary_version_of_new_script(&sound, CraftApp::by_id("add-sound").unwrap()).unwrap().to_string(), "0.5.0");
         let pdf = write("pdfcraft", "#!/bin/sh\necho 'printcraft 0.2.1'\n");
         assert_eq!(binary_version_of_new_script(&pdf, CraftApp::by_id("pdfcraft").unwrap()).unwrap().to_string(), "0.2.1");
     }
@@ -913,7 +913,7 @@ mod linux_tests {
 
 #[cfg(test)]
 mod tests {
-    use artcraft_launcher_core::SUITE;
+    use add_launcher_core::SUITE;
 
     use super::*;
 
@@ -994,7 +994,7 @@ mod tests {
     #[test]
     fn a_file_without_version_info_has_no_version() {
         let dir = tempfile::tempdir().unwrap();
-        let text = dir.path().join("photocraft.exe");
+        let text = dir.path().join("add-photo.exe");
         std::fs::write(&text, "not a program").unwrap();
         assert_eq!(windows::executable_version(&text), None);
         assert_eq!(windows::executable_version(&dir.path().join("missing.exe")), None);
@@ -1019,7 +1019,7 @@ mod tests {
     #[test]
     fn a_version_without_a_translation_entry_is_found() {
         let dir = tempfile::tempdir().unwrap();
-        let exe = dir.path().join("photocraft.exe");
+        let exe = dir.path().join("add-photo.exe");
         std::fs::write(&exe, resource_only_program("1.2.3")).unwrap();
         assert_eq!(windows::executable_version(&exe), version::parse("1.2.3"));
     }
@@ -1128,7 +1128,7 @@ mod tests {
             "pdfcraft-0.3.0-linux-x86_64.deb",
             "pdfcraft-0.3.0-windows-x64.AppImage",
             "pdfcraft-cli-0.3.0-linux-x86_64.AppImage",
-            "photocraft-0.6.0-linux-x86_64.AppImage",
+            "add-photo-0.6.0-linux-x86_64.AppImage",
             "mypdfcraft.AppImage",
             "pdfcraft-latest.AppImage",
             ".appimage",
@@ -1140,65 +1140,65 @@ mod tests {
 
     #[test]
     fn parse_cli_version_accepts_id_display_name_and_former_id() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let sound = CraftApp::by_id("soundcraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
+        let sound = CraftApp::by_id("add-sound").unwrap();
         let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert_eq!(parse_cli_version("photocraft 0.7.0 (dev build)", photo).unwrap().to_string(), "0.7.0");
-        assert_eq!(parse_cli_version("SoundCraft 0.5.0", sound).unwrap().to_string(), "0.5.0");
+        assert_eq!(parse_cli_version("add-photo 0.7.0 (dev build)", photo).unwrap().to_string(), "0.7.0");
+        assert_eq!(parse_cli_version("ADD Sound 0.5.0", sound).unwrap().to_string(), "0.5.0");
         assert_eq!(parse_cli_version("printcraft 0.2.1", pdf).unwrap().to_string(), "0.2.1");
         assert_eq!(parse_cli_version("PdfCraft 0.6.0", pdf).unwrap().to_string(), "0.6.0");
-        assert!(strip_cli_prefix("photocraft-cli 1.0.0", "photocraft").is_none());
+        assert!(strip_cli_prefix("add-photo-cli 1.0.0", "add-photo").is_none());
     }
 
     #[cfg(target_os = "linux")]
     #[test]
     fn finds_appimages_in_every_folder_newest_first() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let root = tempfile::tempdir().unwrap();
         let (apps, gear, bin) = (root.path().join("Applications"), root.path().join("AppImages"), root.path().join("bin"));
         for d in [&apps, &gear, &bin] {
             std::fs::create_dir_all(d).unwrap();
         }
-        std::fs::write(apps.join("photocraft-0.5.0-linux-x86_64.AppImage"), b"").unwrap();
-        std::fs::write(apps.join("wordcraft-0.3.0-linux-x86_64.AppImage"), b"").unwrap();
-        std::fs::write(gear.join("photocraft.appimage"), b"").unwrap();
-        std::fs::write(bin.join("photocraft-0.6.0-linux-x86_64.AppImage"), b"").unwrap();
-        std::fs::create_dir(bin.join("photocraft.AppImage")).unwrap();
+        std::fs::write(apps.join("add-photo-0.5.0-linux-x86_64.AppImage"), b"").unwrap();
+        std::fs::write(apps.join("add-word-0.3.0-linux-x86_64.AppImage"), b"").unwrap();
+        std::fs::write(gear.join("add-photo.appimage"), b"").unwrap();
+        std::fs::write(bin.join("add-photo-0.6.0-linux-x86_64.AppImage"), b"").unwrap();
+        std::fs::create_dir(bin.join("add-photo.AppImage")).unwrap();
         let found = linux::appimages_in(app, &[apps.clone(), gear.clone(), bin.clone(), root.path().join("missing")]);
         let names: Vec<_> = found.iter().map(|(p, v)| (p.clone(), v.as_ref().map(ToString::to_string))).collect();
         assert_eq!(
             names,
             [
-                (bin.join("photocraft-0.6.0-linux-x86_64.AppImage"), Some("0.6.0".to_string())),
-                (apps.join("photocraft-0.5.0-linux-x86_64.AppImage"), Some("0.5.0".to_string())),
-                (gear.join("photocraft.appimage"), None),
+                (bin.join("add-photo-0.6.0-linux-x86_64.AppImage"), Some("0.6.0".to_string())),
+                (apps.join("add-photo-0.5.0-linux-x86_64.AppImage"), Some("0.5.0".to_string())),
+                (gear.join("add-photo.appimage"), None),
             ]
         );
     }
 
-    const LEARNING_MACHINES: &str = "Learning Machines LLC";
+    const LEARNING_MACHINES: &str = "ADD Individual Solutions Ltd";
 
     fn roots() -> Vec<PathBuf> {
         vec![PathBuf::from(r"C:\Program Files"), PathBuf::from(r"C:\Program Files (x86)")]
     }
 
     #[test]
-    fn pdfcraft_matches_its_former_printcraft_installer_name() {
+    fn add_pdf_matches_its_former_printcraft_installer_name() {
         let pdf = CraftApp::by_id("pdfcraft").unwrap();
         assert!(is_installer_entry(pdf, "PrintCraft", LEARNING_MACHINES), "a PrintCraft entry from {LEARNING_MACHINES} should be PdfCraft's");
     }
 
     #[test]
-    fn pdfcraft_still_matches_its_own_installer_name() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert!(is_installer_entry(pdf, "PdfCraft", LEARNING_MACHINES));
+    fn add_pdf_still_matches_its_own_installer_name() {
+        let pdf = CraftApp::by_id("add-pdf").unwrap();
+        assert!(is_installer_entry(pdf, "ADD PDF", LEARNING_MACHINES));
     }
 
     #[test]
     fn printcraft_entries_match_nothing_else() {
         let pdf = CraftApp::by_id("pdfcraft").unwrap();
         assert!(!is_installer_entry(pdf, "PrintCraft", "Some Other Publisher"));
-        assert!(!is_installer_entry(pdf, "PhotoCraft", LEARNING_MACHINES));
+        assert!(!is_installer_entry(pdf, "ADD Photo", LEARNING_MACHINES));
         for a in SUITE.iter().filter(|a| a.id != "pdfcraft") {
             assert!(!is_installer_entry(a, "PrintCraft", LEARNING_MACHINES), "PrintCraft matched {}", a.name);
         }
@@ -1209,11 +1209,11 @@ mod tests {
         let sc = CraftApp::by_id("solidcraft").unwrap();
         assert!(is_installer_entry(sc, "SolidCraft", "SolidCraft contributors"));
         assert!(!is_installer_entry(sc, "SolidCraft", LEARNING_MACHINES));
-        assert!(!is_installer_entry(CraftApp::by_id("cadcraft").unwrap(), "CADCraft", "SolidCraft contributors"));
+        assert!(!is_installer_entry(CraftApp::by_id("add-cad").unwrap(), "ADD CAD", "SolidCraft contributors"));
     }
 
     #[test]
-    fn pdfcraft_exe_is_sought_under_every_name_it_has_shipped_as() {
+    fn add_pdf_exe_is_sought_under_every_name_it_has_shipped_as() {
         let pdf = CraftApp::by_id("pdfcraft").unwrap();
         let location = PathBuf::from(r"D:\Apps\PrintCraft");
         let roots = roots();
@@ -1250,11 +1250,11 @@ mod tests {
     #[test]
     fn an_exe_in_the_suite_folder_of_any_root_is_found() {
         let dir = tempfile::tempdir().unwrap();
-        let deck = CraftApp::by_id("deckcraft").unwrap();
-        let folder = dir.path().join("ArtCraft").join("DeckCraft");
+        let deck = CraftApp::by_id("add-deck").unwrap();
+        let folder = dir.path().join("ADD").join("ADD Deck");
         std::fs::create_dir_all(&folder).unwrap();
-        std::fs::write(folder.join("deckcraft.exe"), "x").unwrap();
-        assert_eq!(windows::exe_in_roots(deck, vec![dir.path().to_path_buf()]), Some(folder.join("deckcraft.exe")));
+        std::fs::write(folder.join("add-deck.exe"), "x").unwrap();
+        assert_eq!(windows::exe_in_roots(deck, vec![dir.path().to_path_buf()]), Some(folder.join("add-deck.exe")));
         assert_eq!(windows::exe_in_roots(deck, vec![dir.path().join("elsewhere")]), None);
     }
 
@@ -1264,12 +1264,12 @@ mod tests {
     #[test]
     fn an_exe_in_a_custom_recorded_folder_is_found() {
         let dir = tempfile::tempdir().unwrap();
-        let deck = CraftApp::by_id("deckcraft").unwrap();
+        let deck = CraftApp::by_id("add-deck").unwrap();
         let custom = dir.path().join("My Slides");
         std::fs::create_dir_all(&custom).unwrap();
         assert_eq!(windows::exe_in_folder(deck, &custom), None);
-        std::fs::write(custom.join("deckcraft.exe"), "x").unwrap();
-        assert_eq!(windows::exe_in_folder(deck, &custom), Some(custom.join("deckcraft.exe")));
+        std::fs::write(custom.join("add-deck.exe"), "x").unwrap();
+        assert_eq!(windows::exe_in_folder(deck, &custom), Some(custom.join("add-deck.exe")));
     }
 
     /// With two copies in different scopes, the one that is the record's version is chosen, wherever it
@@ -1278,8 +1278,8 @@ mod tests {
     #[test]
     fn the_copy_with_the_records_version_is_the_one_opened() {
         let v = |s: &str| version::parse(s);
-        let old = PathBuf::from(r"D:\Old\deckcraft.exe");
-        let new = PathBuf::from(r"C:\Users\a\AppData\Local\Programs\ArtCraft\DeckCraft\deckcraft.exe");
+        let old = PathBuf::from(r"D:\Old\add-deck.exe");
+        let new = PathBuf::from(r"C:\Users\a\AppData\Local\Programs\ArtCraft\ADD Deck\add-deck.exe");
         let version_of = |p: &std::path::Path| if p == old { v("0.11.1") } else { v("0.12.0") };
         let both = vec![old.clone(), new.clone()];
         assert_eq!(windows::pick_candidate(both.clone(), v("0.12.0").as_ref(), version_of), Some(new.clone()));
@@ -1295,9 +1295,9 @@ mod tests {
     #[test]
     fn every_root_is_searched_for_a_version_match() {
         let dir = tempfile::tempdir().unwrap();
-        let deck = CraftApp::by_id("deckcraft").unwrap();
+        let deck = CraftApp::by_id("add-deck").unwrap();
         let (a, b) = (dir.path().join("a"), dir.path().join("b"));
-        let exes: Vec<PathBuf> = [&a, &b].iter().map(|r| r.join("ArtCraft").join("DeckCraft").join("deckcraft.exe")).collect();
+        let exes: Vec<PathBuf> = [&a, &b].iter().map(|r| r.join("ADD").join("ADD Deck").join("add-deck.exe")).collect();
         for exe in &exes {
             std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
             std::fs::write(exe, "x").unwrap();
@@ -1308,21 +1308,21 @@ mod tests {
     }
 
     #[test]
-    fn the_launcher_msi_installs_to_artcraft_launcher_and_the_apps_do_not() {
+    fn the_launcher_msi_installs_to_add_launcher_and_the_apps_do_not() {
         let roots = roots();
-        let want: Vec<PathBuf> = roots.iter().map(|root| root.join("ArtCraft").join("Launcher")).collect();
-        assert_eq!(suite_folders(&artcraft_launcher_core::catalog::LAUNCHER, &roots), want);
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let want: Vec<PathBuf> = roots.iter().map(|root| root.join("ADD").join("Launcher")).collect();
+        assert_eq!(suite_folders(&add_launcher_core::catalog::LAUNCHER, &roots), want);
+        let photo = CraftApp::by_id("add-photo").unwrap();
         assert!(suite_folders(photo, &roots).is_empty());
     }
 
     #[test]
     fn the_launcher_records_its_folder_under_the_publisher_key() {
         assert_eq!(
-            install_dir_keys(&artcraft_launcher_core::catalog::LAUNCHER),
-            [r"SOFTWARE\ArtCraft Launcher".to_string(), format!(r"SOFTWARE\{LEARNING_MACHINES}\ArtCraft Launcher")]
+            install_dir_keys(&add_launcher_core::catalog::LAUNCHER),
+            [r"SOFTWARE\ADD Launcher".to_string(), format!(r"SOFTWARE\{LEARNING_MACHINES}\ADD Launcher")]
         );
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        assert_eq!(install_dir_keys(photo), [r"SOFTWARE\PhotoCraft".to_string()]);
+        let photo = CraftApp::by_id("add-photo").unwrap();
+        assert_eq!(install_dir_keys(photo), [r"SOFTWARE\ADD Photo".to_string()]);
     }
 }

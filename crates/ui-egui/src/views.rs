@@ -1,12 +1,12 @@
 //! The header, toolbar, footer, the grid of cards and the table, laid out like the apps page on
 //! getartcraft.com: hairline cells, mono labels and square controls.
 
-use artcraft_launcher_core::catalog::AppKind;
-use artcraft_launcher_core::details::AppDetails;
-use artcraft_launcher_core::platform::pick_asset;
-use artcraft_launcher_core::protocol::{Command, JobPhase};
-use artcraft_launcher_core::status::AppStatus;
-use artcraft_launcher_core::{PackageKind, time};
+use add_launcher_core::catalog::AppKind;
+use add_launcher_core::details::AppDetails;
+use add_launcher_core::platform::pick_asset;
+use add_launcher_core::protocol::{Command, JobPhase};
+use add_launcher_core::status::AppStatus;
+use add_launcher_core::{PackageKind, time};
 use egui::{Color32, CornerRadius, FontId, Rect, RichText, Sense, Stroke, Ui, vec2};
 
 use crate::app::{Dialog, LauncherUi, Page, TitleBar};
@@ -16,9 +16,9 @@ use crate::settings::{Filter, SortKey, ViewMode};
 use crate::theme::{self, Tokens, rgb, tint};
 use crate::widgets::{self, Kind};
 
-/// The byline that says who makes an app: "by ArtCraft" or "by <publisher>". Official apps take
+/// The byline that says who makes an app: "by <publisher>". Official apps take
 /// the accent colour, community apps the muted one.
-fn kind_badge(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, t: &Tokens) {
+fn kind_badge(ui: &mut Ui, app: &add_launcher_core::CraftApp, t: &Tokens) {
     let text = fmt(tl!("by {name}"), &[("name", app.publisher)]);
     let color = match app.kind {
         AppKind::Official => t.accent_ink,
@@ -138,7 +138,7 @@ fn update_split<'a>(ui: &Ui, place: Place, main_w: f32, open: &'a str, update: &
 /// Why a newer release noted beside an installed copy isn't offered as an update: `newer` from
 /// [`LauncherUi::out_of_reach`].
 fn out_of_reach_tip(newer: Option<String>) -> Option<String> {
-    Some(fmt(tl!("{latest} is out, but ArtCraft Launcher can't install it over this copy."), &[("latest", &newer?)]))
+    Some(fmt(tl!("{latest} is out, but ADD Launcher can't install it over this copy."), &[("latest", &newer?)]))
 }
 
 /// The width of the main button: what's left of `width` beside the square `⋯` menu.
@@ -190,16 +190,14 @@ impl LauncherUi {
             if bar == TitleBar::MacOs {
                 ui.add_space(TRAFFIC_LIGHTS_W);
             }
-            // The ArtCraft wordmark exactly as supplied, in its own cell.
+            // The ADD mark, in its own cell.
             let (cell, _) = ui.allocate_exact_size(vec2(if compact_brand { h } else { logo.x + 40.0 }, h), Sense::hover());
             if compact_brand {
                 egui::Image::new(crate::icons::artcraft_mark())
-                    .alt_text(tl!("ArtCraft"))
+                    .alt_text(tl!("ADD"))
                     .paint_at(ui, Rect::from_center_size(cell.center(), vec2(28.0, 28.0)));
             } else {
-                egui::Image::new(crate::icons::artcraft_logo(t.dark))
-                    .alt_text(tl!("ArtCraft"))
-                    .paint_at(ui, Rect::from_center_size(cell.center(), logo));
+                egui::Image::new(crate::icons::artcraft_logo(t.dark)).alt_text(tl!("ADD")).paint_at(ui, Rect::from_center_size(cell.center(), logo));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if bar == TitleBar::Custom {
@@ -216,10 +214,10 @@ impl LauncherUi {
                 }
                 // The controls reserve their actual widths before the secondary text gets space.
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    if ui.available_width() >= 17.0 + widgets::hud_galley(ui, tl!("Craft App Suite"), t.muted).size().x {
+                    if ui.available_width() >= 17.0 + widgets::hud_galley(ui, tl!("ADD Apps"), t.muted).size().x {
                         widgets::rule(ui, h);
                         ui.add_space(16.0);
-                        widgets::hud(ui, tl!("Craft App Suite"), t.muted);
+                        widgets::hud(ui, tl!("ADD Apps"), t.muted);
                     }
                 });
             });
@@ -244,9 +242,9 @@ impl LauncherUi {
         }
     }
 
-    /// A banner over the toolbar when a newer ArtCraft Launcher release is known: either the
+    /// A banner over the toolbar when a newer ADD Launcher release is known: either the
     /// update-in-place controls, or a plain link when this build can't update itself.
-    fn launcher_update_banner(&mut self, ui: &mut Ui, t: &Tokens, r: &artcraft_launcher_core::Release) {
+    fn launcher_update_banner(&mut self, ui: &mut Ui, t: &Tokens, r: &add_launcher_core::Release) {
         egui::Frame::new()
             .fill(tint(t.accent, if t.dark { 0.10 } else { 0.07 }))
             .stroke(Stroke::new(1.0, tint(t.accent, 0.6)))
@@ -256,7 +254,7 @@ impl LauncherUi {
                     widgets::tag(ui, tl!("Update"), t.accent, Color32::WHITE);
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new(fmt(tl!("ArtCraft Launcher {version} is available."), &[("version", &r.version_label())]))
+                        RichText::new(fmt(tl!("ADD Launcher {version} is available."), &[("version", &r.version_label())]))
                             .family(theme::medium())
                             .color(t.ink_strong),
                     );
@@ -267,7 +265,7 @@ impl LauncherUi {
 
     /// The banner's right side: the download's progress and cancel while it runs, otherwise the
     /// update (or download) buttons plus the release link.
-    fn banner_actions(&mut self, ui: &mut Ui, t: &Tokens, r: &artcraft_launcher_core::Release) {
+    fn banner_actions(&mut self, ui: &mut Ui, t: &Tokens, r: &add_launcher_core::Release) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if let Some(phase) = self.launcher_job {
                 let (fraction, caption) = match phase {
@@ -287,7 +285,7 @@ impl LauncherUi {
                         .on_hover_text(tl!("Stop waiting; the update can be started again later"))
                         .clicked()
                 {
-                    self.act_command(Command::Cancel { app: artcraft_launcher_core::catalog::LAUNCHER_ID.to_string() });
+                    self.act_command(Command::Cancel { app: add_launcher_core::catalog::LAUNCHER_ID.to_string() });
                 }
                 widgets::progress(ui, fraction, &caption, t.accent, 220.0);
                 return;
@@ -465,24 +463,24 @@ impl LauncherUi {
             let short = fmt(tl!("Next check at {time}"), &[("time", &time)]);
             (format!("· {full}"), format!("· {short}"))
         });
-        use artcraft_launcher_core::catalog::{GITHUB_URL, SOCIAL, WEBSITE_URL};
+        use add_launcher_core::catalog::{GITHUB_URL, SOCIAL, WEBSITE_URL};
         // Every link is an icon, reading Website, GitHub, Discord, then the social accounts.
         let named =
             |name: &'static str, label: &str, url: &'static str| widgets::IconLink { name, label: label.to_string(), tip: label.to_string(), url };
-        let mut links = vec![
-            named("Website", tl!("Website"), WEBSITE_URL),
-            named("GitHub", tl!("GitHub"), GITHUB_URL),
-            widgets::IconLink {
+        let mut links = vec![named("Website", tl!("Website"), WEBSITE_URL), named("GitHub", tl!("GitHub"), GITHUB_URL)];
+        // Discord only when there is a community chat to join (ADD has none yet).
+        if add_launcher_core::catalog::DISCORD.is_some() {
+            links.push(widgets::IconLink {
                 name: "Discord",
                 label: tl!("Discord").to_string(),
-                tip: tl!("Join the ArtCraft community on Discord").to_string(),
+                tip: tl!("Join the ADD community on Discord").to_string(),
                 url: self.discord_url,
-            },
-        ];
+            });
+        }
         links.extend(SOCIAL.iter().map(|(name, url)| widgets::IconLink {
             name,
             label: (*name).to_string(),
-            tip: fmt(tl!("ArtCraft on {name}"), &[("name", name)]),
+            tip: fmt(tl!("ADD on {name}"), &[("name", name)]),
             url,
         }));
         let icon = 13.0;
@@ -1027,8 +1025,8 @@ impl LauncherUi {
             };
         }
         // Once the pinned version is the installed one, the normal statuses (Open) take over again.
-        if let Some(artcraft_launcher_core::protocol::VersionTrack::Pinned(tag)) = self.settings.versions.get(entry.app.id)
-            && entry.installed.as_ref().and_then(|i| i.version.as_ref()) != artcraft_launcher_core::version::parse(tag).as_ref()
+        if let Some(add_launcher_core::protocol::VersionTrack::Pinned(tag)) = self.settings.versions.get(entry.app.id)
+            && entry.installed.as_ref().and_then(|i| i.version.as_ref()) != add_launcher_core::version::parse(tag).as_ref()
         {
             // Checked by the backend, and an install of it would go ahead here.
             let checked = self.version_installs(entry, tag) == Some(true)
@@ -1574,9 +1572,9 @@ enum PinDropAxis {
     Vertical,
 }
 
-/// The pages the toolbar's toggle offers, in order: the Craft App Suite, then Fonts (desktop only).
+/// The pages the toolbar's toggle offers, in order: the ADD apps, then Fonts (desktop only).
 fn pages() -> Vec<(Page, widgets::Cell<'static>)> {
-    let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Craft App Suite"), count: None })];
+    let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("ADD Apps"), count: None })];
     if cfg!(not(target_arch = "wasm32")) {
         pages.push((Page::Fonts, widgets::Cell { label: tl!("Fonts"), tip: tl!("Fonts for every Craft app"), count: None }));
     }
@@ -1630,23 +1628,23 @@ pub(crate) fn version_line(e: &AppEntry, status: &AppStatus) -> String {
 /// The launcher's own download for this platform. `flatpak` is whether this copy runs as a
 /// Flatpak; such a copy's download stays the `.flatpak` bundle — offering it an AppImage (or a
 /// `.deb`) would point at replacing the sandboxed install with a different one.
-pub(crate) fn launcher_download(r: &artcraft_launcher_core::Release, p: artcraft_launcher_core::Platform, flatpak: bool) -> Option<String> {
+pub(crate) fn launcher_download(r: &add_launcher_core::Release, p: add_launcher_core::Platform, flatpak: bool) -> Option<String> {
     launcher_asset(r, p, flatpak).map(|a| a.url.clone())
 }
 
 /// The asset behind [`launcher_download`].
 pub(crate) fn launcher_asset(
-    r: &artcraft_launcher_core::Release,
-    p: artcraft_launcher_core::Platform,
+    r: &add_launcher_core::Release,
+    p: add_launcher_core::Platform,
     flatpak: bool,
-) -> Option<&artcraft_launcher_core::release::Asset> {
-    use artcraft_launcher_core::PackageKind;
+) -> Option<&add_launcher_core::release::Asset> {
+    use add_launcher_core::PackageKind;
     let kinds: &[PackageKind] = match p.os {
-        artcraft_launcher_core::Os::Linux if flatpak => &[PackageKind::Flatpak],
-        artcraft_launcher_core::Os::Linux => &[PackageKind::AppImage, PackageKind::Deb],
+        add_launcher_core::Os::Linux if flatpak => &[PackageKind::Flatpak],
+        add_launcher_core::Os::Linux => &[PackageKind::AppImage, PackageKind::Deb],
         _ => p.default_kinds(),
     };
-    pick_asset(r, &[artcraft_launcher_core::catalog::LAUNCHER_ID], p, kinds).map(|(a, _)| a)
+    pick_asset(r, &[add_launcher_core::catalog::LAUNCHER_ID], p, kinds).map(|(a, _)| a)
 }
 
 /// A column of single-line texts, one per font and `gap` apart, centred across the row it is in.
@@ -1669,17 +1667,17 @@ fn lines_height(ui: &Ui, fonts: &[&FontId], gap: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use artcraft_launcher_core::catalog::LAUNCHER_ID;
-    use artcraft_launcher_core::{Arch, Asset, Platform, Release};
+    use add_launcher_core::catalog::LAUNCHER_ID;
+    use add_launcher_core::{Arch, Asset, Platform, Release};
 
     fn release() -> Release {
         let asset = |name: &str| Asset { name: name.into(), size: 0, url: format!("https://dl.example/{name}"), sha256: None };
         Release {
             tag: "v0.4.1".into(),
             version: None,
-            name: "ArtCraft Launcher v0.4.1".into(),
+            name: "ADD Launcher v0.4.1".into(),
             published_at: None,
-            html_url: "https://github.com/storytold/craft-launcher/releases/tag/v0.4.1".into(),
+            html_url: "https://github.com/DanielPierre2023/craft-launcher/releases/tag/v0.4.1".into(),
             notes: String::new(),
             prerelease: false,
             assets: vec![
@@ -1691,7 +1689,7 @@ mod tests {
     }
 
     fn platform() -> Platform {
-        Platform { os: artcraft_launcher_core::Os::Linux, arch: Arch::X64 }
+        Platform { os: add_launcher_core::Os::Linux, arch: Arch::X64 }
     }
 
     #[test]

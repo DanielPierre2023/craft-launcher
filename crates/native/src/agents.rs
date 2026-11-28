@@ -12,13 +12,13 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use artcraft_launcher_core::protocol::{McpAgents, McpClient, McpClientState};
+use add_launcher_core::protocol::{McpAgents, McpClient, McpClientState};
 use serde_json::{Map, Value, json};
 
-use artcraft_launcher_core::CraftApp;
+use add_launcher_core::CraftApp;
 
 /// The key our entry has in a client's `mcpServers`.
-pub use artcraft_launcher_core::mcp_config::SERVER_KEY;
+pub use add_launcher_core::mcp_config::SERVER_KEY;
 /// The app list and its folder override, from `craft-ai-agents` (the one place that reads and
 /// writes them, for the launcher, the gateway and every app).
 pub use craft_ai_agents::{APPS_FILE, DIR_ENV};
@@ -210,9 +210,9 @@ pub fn unregister(config: &Path, gateway: &Path) -> Result<(), String> {
 /// An installed Craft app, with the CLI beside it that serves MCP (`<app>-cli mcp`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InstalledApp {
-    /// The app id (`wordcraft`), stable across versions.
+    /// The app id (`add-word`), stable across versions.
     pub id: String,
-    /// Display name (`WordCraft`).
+    /// Display name (`ADD Word`).
     pub name: String,
     /// The detected main executable; the CLI lives beside it.
     pub location: String,
@@ -223,8 +223,8 @@ pub struct InstalledApp {
 /// Every installed Craft app, in suite order. `detect` decides what is installed (the backend
 /// passes its own detection, which tests keep off the host); this adds the CLI each app serves
 /// MCP from.
-pub fn installed_apps(detect: impl Fn(&CraftApp) -> Option<artcraft_launcher_core::Installed>) -> Vec<InstalledApp> {
-    artcraft_launcher_core::SUITE
+pub fn installed_apps(detect: impl Fn(&CraftApp) -> Option<add_launcher_core::Installed>) -> Vec<InstalledApp> {
+    add_launcher_core::SUITE
         .iter()
         .filter_map(|app| {
             let installed = detect(app)?;
@@ -254,7 +254,7 @@ fn cli_path_for(location: &str, app: &CraftApp) -> Option<PathBuf> {
 }
 
 /// Names another `craft-ai-mcp` than the one beside the launcher (development, tests).
-pub const GATEWAY_PATH_ENV: &str = "ARTCRAFT_LAUNCHER_GATEWAY_PATH";
+pub const GATEWAY_PATH_ENV: &str = "ADD_LAUNCHER_GATEWAY_PATH";
 
 /// The `craft-ai-mcp` gateway the launcher ships beside itself, or [`GATEWAY_PATH_ENV`].
 pub fn locate_gateway() -> Option<PathBuf> {

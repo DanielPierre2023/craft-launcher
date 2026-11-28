@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use artcraft_launcher_core::PackageKind;
+use add_launcher_core::PackageKind;
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::t;
@@ -87,7 +87,7 @@ impl CheckEvery {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    pub install_locations: artcraft_launcher_core::protocol::InstallLocations,
+    pub install_locations: add_launcher_core::protocol::InstallLocations,
     pub view: ViewMode,
     pub filter: Filter,
     pub sort: SortKey,
@@ -117,8 +117,8 @@ pub struct Settings {
     /// Explicit one-time consent for independent nightly copies. Disabling never removes data.
     pub nightly_enabled: bool,
     /// Version track per app. Missing entries follow stable releases.
-    pub versions: BTreeMap<String, artcraft_launcher_core::protocol::VersionTrack>,
-    pub launcher_version: artcraft_launcher_core::protocol::VersionTrack,
+    pub versions: BTreeMap<String, add_launcher_core::protocol::VersionTrack>,
+    pub launcher_version: add_launcher_core::protocol::VersionTrack,
     /// Downloads that may run at once (1 to 4; 0 for no limit).
     pub simultaneous_downloads: u8,
     /// Linux: the package format to prefer for new installs (empty: the system's own).
@@ -133,7 +133,7 @@ pub struct Settings {
     pub last_check: Option<i64>,
     /// Hide community apps from the catalog without changing their installation or update settings.
     pub hide_community_apps: bool,
-    /// Catalog ids of apps hidden from the main lists (`photocraft`, …).
+    /// Catalog ids of apps hidden from the main lists (`add-photo`, …).
     pub hidden: std::collections::BTreeSet<String>,
     /// The one-time notice that closing the window keeps the launcher in the tray has been shown.
     pub tray_hint_shown: bool,
@@ -142,7 +142,7 @@ pub struct Settings {
     /// Catalog ids pinned to the top of the grid/table, in the order the user chose.
     pub pinned: Vec<String>,
     /// Extra command-line flags each app is opened with (catalog id → the text as typed, split
-    /// by [`args::split`](artcraft_launcher_core::args::split) at launch).
+    /// by [`args::split`](add_launcher_core::args::split) at launch).
     pub launch_flags: BTreeMap<String, String>,
     /// The Fonts page's sample text and size.
     pub fonts: FontSettings,
@@ -196,10 +196,10 @@ impl Settings {
             self.filter = Filter::All;
         }
         self.versions.retain(|id, track| {
-            artcraft_launcher_core::CraftApp::by_id(id).is_none_or(|app| artcraft_launcher_core::release::ordinary_track_allowed(app, track))
+            add_launcher_core::CraftApp::by_id(id).is_none_or(|app| add_launcher_core::release::ordinary_track_allowed(app, track))
         });
-        if !artcraft_launcher_core::release::ordinary_track_allowed(&artcraft_launcher_core::catalog::LAUNCHER, &self.launcher_version) {
-            self.launcher_version = artcraft_launcher_core::protocol::VersionTrack::Stable;
+        if !add_launcher_core::release::ordinary_track_allowed(&add_launcher_core::catalog::LAUNCHER, &self.launcher_version) {
+            self.launcher_version = add_launcher_core::protocol::VersionTrack::Stable;
         }
     }
 
@@ -364,14 +364,14 @@ mod tests {
     #[test]
     fn pin_appends_once_and_unpin_removes() {
         let mut s = Settings::default();
-        s.pin_app("photocraft");
-        s.pin_app("photocraft");
-        s.pin_app("filmcraft");
-        assert_eq!(s.pinned, vec!["photocraft", "filmcraft"]);
-        s.unpin_app("photocraft");
-        assert_eq!(s.pinned, vec!["filmcraft"]);
+        s.pin_app("add-photo");
+        s.pin_app("add-photo");
+        s.pin_app("add-film");
+        assert_eq!(s.pinned, vec!["add-photo", "add-film"]);
+        s.unpin_app("add-photo");
+        assert_eq!(s.pinned, vec!["add-film"]);
         s.unpin_app("missing");
-        assert_eq!(s.pinned, vec!["filmcraft"]);
+        assert_eq!(s.pinned, vec!["add-film"]);
     }
 
     #[test]
@@ -421,22 +421,22 @@ mod tests {
     }
     #[test]
     fn shared_selection_saved_tracks_migrate_only_separate_channel_apps() {
-        use artcraft_launcher_core::protocol::VersionTrack;
+        use add_launcher_core::protocol::VersionTrack;
         for photo in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-dev.nightly.1".into())] {
             for legacy in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-dev.nightly.1".into())] {
                 let mut original = Settings { nightly_enabled: false, prereleases: true, launcher_version: legacy.clone(), ..Default::default() };
-                original.versions.insert("photocraft".into(), photo.clone());
+                original.versions.insert("add-photo".into(), photo.clone());
                 original.versions.insert("solidcraft".into(), legacy.clone());
-                original.versions.insert("filmcraft".into(), legacy.clone());
-                original.versions.insert("pdfcraft".into(), VersionTrack::Pinned("v0.7.0".into()));
-                original.launch_flags.insert("photocraft".into(), "--user-owned-flags".into());
+                original.versions.insert("add-film".into(), legacy.clone());
+                original.versions.insert("add-pdf".into(), VersionTrack::Pinned("v0.7.0".into()));
+                original.launch_flags.insert("add-photo".into(), "--user-owned-flags".into());
                 let saved = serde_json::to_vec(&original).unwrap();
                 let mut loaded: Settings = serde_json::from_slice(&saved).unwrap();
                 loaded.migrate();
                 let mut expected = original.clone();
-                // Every app with its own Nightly channel migrates now, not just PhotoCraft.
-                expected.versions.remove("photocraft");
-                expected.versions.remove("filmcraft");
+                // Every app with its own Nightly channel migrates now, not just ADD Photo.
+                expected.versions.remove("add-photo");
+                expected.versions.remove("add-film");
                 assert_eq!(
                     loaded, expected,
                     "invalid ordinary Nightly tracks of roster apps migrate; consent, Launcher, community apps, stable pins and unrelated settings survive"

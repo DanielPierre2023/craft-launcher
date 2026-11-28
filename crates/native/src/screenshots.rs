@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use artcraft_launcher_core::details::{AppDetails, MAX_SCREENSHOT_BYTES, looks_like_jpeg, screenshot_within_budget};
+use add_launcher_core::details::{AppDetails, MAX_SCREENSHOT_BYTES, looks_like_jpeg, screenshot_within_budget};
 
 use crate::http::Http;
 use crate::paths::{Paths, write_atomic};
@@ -191,7 +191,15 @@ mod tests {
     #[test]
     fn saved_pictures_need_no_network_and_a_failure_ends_the_run() {
         let paths = Paths::under(tempfile::tempdir().unwrap().path());
-        let page = AppDetails::by_id("photocraft").unwrap();
+        // ADD's pages have no pictures yet: give one four.
+        use add_launcher_core::details::Shot;
+        static SHOTS: [Shot; 4] = [
+            Shot { key: "one", caption: "" },
+            Shot { key: "two", caption: "" },
+            Shot { key: "three", caption: "" },
+            Shot { key: "four", caption: "" },
+        ];
+        let page = &AppDetails { shots: &SHOTS, ..*AppDetails::by_id("add-photo").unwrap() };
         // The second picture is saved already; the first and the others need the network, which is not there.
         let second = paths.screenshot(page.id, page.shots[1].key);
         write_atomic(&second, &jpeg()).unwrap();

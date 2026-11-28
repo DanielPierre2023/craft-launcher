@@ -1,6 +1,6 @@
-# ArtCraft Launcher
+# ADD Launcher
 
-How ArtCraft Launcher installs, updates and launches the Craft App Suite on each platform.
+How ADD Launcher installs, updates and launches the ADD apps on each platform.
 
 ## Announcements
 

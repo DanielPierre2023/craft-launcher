@@ -5,15 +5,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
-use artcraft_launcher_core::catalog::{LAUNCHER, LAUNCHER_ID};
-use artcraft_launcher_core::feed::{Feed, FeedAnswer};
-use artcraft_launcher_core::platform::{Arch, Os, Platform, pick_asset};
-use artcraft_launcher_core::protocol::{
+use add_launcher_core::catalog::{LAUNCHER, LAUNCHER_ID};
+use add_launcher_core::feed::{Feed, FeedAnswer};
+use add_launcher_core::platform::{Arch, Os, Platform, pick_asset};
+use add_launcher_core::protocol::{
     Backend, BackendOptions, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LatestRelease, Origin, PAUSED_BY_CONNECTION,
     PausedDownload, Source, VersionTrack, is_paused,
 };
-use artcraft_launcher_core::release::{Asset, Priority, Release, ReleaseQuery};
-use artcraft_launcher_core::{CraftApp, Installed, PackageKind, version};
+use add_launcher_core::release::{Asset, Priority, Release, ReleaseQuery};
+use add_launcher_core::{CraftApp, Installed, PackageKind, version};
 
 use crate::feed_throttle::{self, FeedThrottle, Outcome};
 use crate::http::{self, FeedError, Http, Stop};
@@ -129,7 +129,7 @@ enum Admission {
 
 struct Shared {
     /// Immutable: Configure cannot turn the stable backend into a nightly installer.
-    channel: artcraft_launcher_core::nightly::InstallChannel,
+    channel: add_launcher_core::nightly::InstallChannel,
     host: HostDetection,
     events: Mutex<Vec<Event>>,
     /// Held while an app's latest release or installed copy changes and its [`Event::Installable`]
@@ -166,7 +166,7 @@ struct Shared {
     /// Set while a check the user pressed reuses the last forced check's answers: it still looks
     /// past a feed that is behind GitHub, so it can't swap GitHub's newer answer for the feed's.
     reusing_forced: AtomicBool,
-    /// The newer ArtCraft Launcher release, once a check has found one, with the repo that check
+    /// The newer ADD Launcher release, once a check has found one, with the repo that check
     /// read it from (the feed's rename, if any): its download links must be that repo's.
     launcher_release: Mutex<Option<(Release, String)>>,
     /// How this launcher is installed, when it can replace itself. Worked out on the check thread
@@ -240,7 +240,7 @@ const SYSTEM_KINDS_FOR: Duration = Duration::from_secs(60);
 
 impl Shared {
     fn job_key(&self, app: &str) -> String {
-        if self.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly { format!("nightly:{app}") } else { app.to_owned() }
+        if self.channel == add_launcher_core::nightly::InstallChannel::Nightly { format!("nightly:{app}") } else { app.to_owned() }
     }
     fn reserve_job(&self, app: &str, stop: Arc<Stop>) -> Admission {
         let _reporting = self.reporting.lock().unwrap_or_else(PoisonError::into_inner);
@@ -253,7 +253,7 @@ impl Shared {
         if self.lifecycle.restarting.load(Ordering::SeqCst) {
             return Admission::Restarting;
         }
-        if self.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.channel == add_launcher_core::nightly::InstallChannel::Nightly {
             let mut revisions = self.lifecycle.revisions.lock().unwrap_or_else(PoisonError::into_inner);
             let revision = revisions.entry(key.clone()).or_default();
             *revision = revision.wrapping_add(1);
@@ -382,7 +382,7 @@ impl RefusedNightlyBackend {
         let reason = format!(
             "Developer build storage is unavailable: {reason} Existing copies and data were not opened or changed. Fix the folders and restart the launcher to try again."
         );
-        let apps = artcraft_launcher_core::hosted_catalog::apps()
+        let apps = add_launcher_core::hosted_catalog::apps()
             .iter()
             .filter(|app| app.has_separate_nightly_channel() && platform.is_none_or(|p| app.runs_on(p.os)))
             .map(|app| app.id.to_string())
@@ -400,7 +400,7 @@ impl RefusedNightlyBackend {
             self.events.push(Event::Installable { app: app.clone(), installable: false });
             self.events.push(Event::NightlyStatus {
                 app: app.clone(),
-                status: artcraft_launcher_core::protocol::NightlyStatus {
+                status: add_launcher_core::protocol::NightlyStatus {
                     attempted_at,
                     stale: true,
                     message: Some(self.reason.clone()),
@@ -453,29 +453,29 @@ impl NativeBackend {
     pub fn new(waker: impl Fn() + Send + Sync + 'static) -> Self {
         let paths = Paths::new().unwrap_or_else(|e| {
             log::error!("{e}; keeping files in the temporary folder");
-            Paths::under(&std::env::temp_dir().join("artcraft-launcher"))
+            Paths::under(&std::env::temp_dir().join("add-launcher"))
         });
-        Self::with_paths(artcraft_launcher_core::nightly::InstallChannel::Stable, waker, paths)
+        Self::with_paths(add_launcher_core::nightly::InstallChannel::Stable, waker, paths)
     }
 
-    fn with_paths(channel: artcraft_launcher_core::nightly::InstallChannel, waker: impl Fn() + Send + Sync + 'static, paths: Paths) -> Self {
+    fn with_paths(channel: add_launcher_core::nightly::InstallChannel, waker: impl Fn() + Send + Sync + 'static, paths: Paths) -> Self {
         Self::with_lifecycle(channel, waker, paths, Arc::new(ProcessLifecycle::default()))
     }
     fn with_lifecycle(
-        channel: artcraft_launcher_core::nightly::InstallChannel,
+        channel: add_launcher_core::nightly::InstallChannel,
         waker: impl Fn() + Send + Sync + 'static,
         paths: Paths,
         lifecycle: Arc<ProcessLifecycle>,
     ) -> Self {
         let waker: Waker = Arc::new(waker);
-        let limit = if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        let limit = if channel == add_launcher_core::nightly::InstallChannel::Nightly {
             crate::github_budget::DEVELOPER_BUILDS
         } else {
             crate::github_budget::STABLE
         };
         let budget = crate::github_budget::GitHubBudget::load(paths.github_budget(), limit);
         let http = match Http::new().map(|http| http.with_budget(budget)).and_then(|http| {
-            if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly { http.with_nightly_test_transport() } else { Ok(http) }
+            if channel == add_launcher_core::nightly::InstallChannel::Nightly { http.with_nightly_test_transport() } else { Ok(http) }
         }) {
             Ok(h) => Some(h),
             Err(e) => {
@@ -483,7 +483,7 @@ impl NativeBackend {
                 None
             }
         };
-        let source: Option<Arc<dyn ReleaseSource>> = if channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+        let source: Option<Arc<dyn ReleaseSource>> = if channel == add_launcher_core::nightly::InstallChannel::Stable {
             http.clone().map(|h| Arc::new(GitHubSource::new(h, paths.release_cache())) as Arc<dyn ReleaseSource>)
         } else {
             None
@@ -503,7 +503,7 @@ impl NativeBackend {
             waker,
             latest: Mutex::new(HashMap::new()),
             nightly_verified: Mutex::new(HashMap::new()),
-            nightly_state: Mutex::new(if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+            nightly_state: Mutex::new(if channel == add_launcher_core::nightly::InstallChannel::Nightly {
                 crate::nightly_lookup::State::load(&paths)
             } else {
                 crate::nightly_lookup::State::default()
@@ -530,7 +530,7 @@ impl NativeBackend {
             last_forced: Mutex::new(None),
             reusing_forced: AtomicBool::new(false),
         });
-        let pins = if channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+        let pins = if channel == add_launcher_core::nightly::InstallChannel::Stable {
             craft_update::pins::Pins::default_path()
         } else {
             None // Never prepare, rewrite or export the stable apps' global version-choice file.
@@ -543,7 +543,7 @@ impl NativeBackend {
         });
         let backend = Self { shared, paths, http, source, platform: native_platform(), pins, spawn };
         backend.replay_cache();
-        if channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if channel == add_launcher_core::nightly::InstallChannel::Nightly {
             backend.replay_nightly_status();
         }
         backend.detect_all();
@@ -568,7 +568,7 @@ impl NativeBackend {
             // rather than an empty one.
             let adapters: Vec<_> = platform
                 .map(|platform| {
-                    artcraft_launcher_core::hosted_catalog::apps()
+                    add_launcher_core::hosted_catalog::apps()
                         .iter()
                         .chain(std::iter::once(&LAUNCHER))
                         .filter(|app| app.has_separate_nightly_channel() && app.runs_on(platform.os))
@@ -608,7 +608,7 @@ impl NativeBackend {
             if valid && let Err(error) = crate::nightly_profile::clean_downloads(&paths) {
                 log::warn!("Nightly download-cache housekeeping was left unchanged: {error}");
             }
-            for app in artcraft_launcher_core::hosted_catalog::apps()
+            for app in add_launcher_core::hosted_catalog::apps()
                 .iter()
                 .chain(std::iter::once(&LAUNCHER))
                 .filter(|app| app.has_separate_nightly_channel() && platform.is_none_or(|p| app.runs_on(p.os)))
@@ -616,7 +616,7 @@ impl NativeBackend {
                 let snapshot = nightly_detection_snapshot(&shared, app);
                 let found = nightly_detection_result(app, &snapshot, &paths, platform);
                 #[cfg(test)]
-                if app.id == "photocraft" {
+                if app.id == "add-photo" {
                     let hook = shared.nightly_detection_observer.lock().unwrap_or_else(PoisonError::into_inner).take();
                     if let Some(hook) = hook {
                         hook(found.as_ref().ok().and_then(Option::as_ref).is_none());
@@ -635,14 +635,14 @@ impl NativeBackend {
     }
 
     fn replay_cache(&self) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
             return; // A stable feed or cached beta is never a nightly fallback.
         }
         let options = self.options();
         let pre = options.prereleases;
         let feed = load_feed(&self.paths);
         let now = crate::now();
-        for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
+        for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
             let answer = match feed.as_ref().map(|f| if pre { f.answer_prerelease(app, now) } else { f.answer(app, now) }) {
                 Some(FeedAnswer::Fresh(Some(r))) => Some((LatestRelease::Found(r), Origin::ArtCraftApi)),
                 Some(FeedAnswer::Fresh(None)) => Some((LatestRelease::None, Origin::ArtCraftApi)),
@@ -664,7 +664,7 @@ impl NativeBackend {
         let paths = self.paths.clone();
         let platform = self.platform;
         std::thread::spawn(move || {
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                 report_partial(app, &shared, &paths, platform);
             }
         });
@@ -676,7 +676,7 @@ impl NativeBackend {
 
     /// Scans for installed Craft Apps and paused downloads on a background thread.
     fn detect_all(&self) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
             self.detect_nightly_records();
             return;
         }
@@ -694,12 +694,12 @@ impl NativeBackend {
             http::clean_downloads(&paths.downloads(), Duration::from_secs(30 * 86_400), Duration::from_secs(7 * 86_400));
             let snapshot = shared.host.snapshot();
             let manifest = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).clone();
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                 let found = shared.host.detect(app, &manifest, &snapshot);
                 publish_detected(app, found, &shared, platform);
             }
             // Downloads paused (or cut off by quitting) in an earlier run.
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                 report_partial(app, &shared, &paths, platform);
             }
             // Local MCP state: which installed apps can be exposed + the unified bridge.
@@ -716,7 +716,7 @@ impl NativeBackend {
     /// day old, or no answer at all), at most once an hour per app unless `force`.
     fn nightly_apps(&self) -> Vec<CraftApp> {
         let Some(platform) = self.platform else { return Vec::new() };
-        artcraft_launcher_core::hosted_catalog::apps()
+        add_launcher_core::hosted_catalog::apps()
             .iter()
             .filter(|app| app.has_separate_nightly_channel() && app.runs_on(platform.os))
             .copied()
@@ -953,16 +953,16 @@ impl NativeBackend {
     }
 
     fn check(&self, force: bool) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
             self.check_nightly(force);
             return;
         }
         let (Some(source), Some(http)) = (self.source.clone(), self.http.clone()) else {
-            if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+            if self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
                 crate::hosted_catalog::load_once(None, &self.paths);
                 self.shared.emit(Event::CatalogUpdated);
             }
-            for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
+            for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
                 self.shared.emit(Event::Latest {
                     app: app.id.to_string(),
                     latest: LatestRelease::Failed("secure connections aren't available".into()),
@@ -985,22 +985,22 @@ impl NativeBackend {
         let platform = self.platform;
         let options = self.options();
         let pre = options.prereleases;
-        let mirror = if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable { local_mirror() } else { None };
+        let mirror = if self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable { local_mirror() } else { None };
         std::thread::spawn(move || {
             let busy = busy;
             shared.emit(Event::CheckStarted);
-            if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+            if shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
                 crate::hosted_catalog::load_once(Some(&http), &paths);
                 shared.emit(Event::CatalogUpdated);
             }
-            let (feed, fallback) = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+            let (feed, fallback) = if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
                 (None, Fallback { trust_feed: false, github_every: EARLY_GITHUB_EVERY })
             } else {
                 check_plan(&http, mirror.as_ref(), pre, &paths, &shared)
             };
             // Notices on their own thread: a slow notices file must never hold up release checks.
             // Stable only: the Pre-Release context has its own storage and never loads notices.
-            if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+            if shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
                 let (notice_shared, notice_http, notice_paths) = (shared.clone(), http.clone(), paths.clone());
                 std::thread::spawn(move || {
                     if let Some(n) = crate::notices::load(Some(&notice_http), &notice_paths, crate::now()) {
@@ -1010,16 +1010,16 @@ impl NativeBackend {
             }
             let now = crate::now();
             let queue = Mutex::new(
-                artcraft_launcher_core::hosted_catalog::apps()
+                add_launcher_core::hosted_catalog::apps()
                     .iter()
                     .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
                     .filter(|a| {
-                        shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
-                            || a.kind == artcraft_launcher_core::catalog::AppKind::Official
+                        shared.channel == add_launcher_core::nightly::InstallChannel::Stable
+                            || a.kind == add_launcher_core::catalog::AppKind::Official
                     })
                     .chain(std::iter::once(&LAUNCHER))
                     .filter(|app| {
-                        shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
+                        shared.channel == add_launcher_core::nightly::InstallChannel::Stable
                             || platform.is_some_and(|platform| crate::nightly_profile::for_app(app, platform).is_ok())
                     })
                     .collect::<Vec<&CraftApp>>(),
@@ -1028,7 +1028,7 @@ impl NativeBackend {
             source.save();
             {
                 let answered = shared.answered.lock().unwrap_or_else(PoisonError::into_inner);
-                if artcraft_launcher_core::hosted_catalog::apps()
+                if add_launcher_core::hosted_catalog::apps()
                     .iter()
                     .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
                     .all(|a| answered.contains(a.id))
@@ -1037,8 +1037,8 @@ impl NativeBackend {
                 }
             }
             // Nightly adapters are unavailable: do not probe stable/native package machinery.
-            if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
-                for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+            if shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
+                for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
                     report_partial(app, &shared, &paths, platform);
                 }
             }
@@ -1053,7 +1053,7 @@ impl NativeBackend {
 
     /// Admission precedes job, download and batch reservations; each worker rechecks it.
     fn refuse_unavailable_nightly_job(&self, app_id: &str, work: &Work) -> bool {
-        if self.shared.channel != artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel != add_launcher_core::nightly::InstallChannel::Nightly {
             return false;
         }
         let admitted = CraftApp::by_id(app_id).ok_or_else(|| "Unknown nightly app.".to_owned()).and_then(|app| {
@@ -1131,7 +1131,7 @@ impl NativeBackend {
         match self.shared.reserve_job(app.id, stop.clone()) {
             Admission::AlreadyActive => return None,
             Admission::Restarting => {
-                let result = Err("ArtCraft Launcher is restarting to finish its update. Try again once it's back.".into());
+                let result = Err("ADD Launcher is restarting to finish its update. Try again once it's back.".into());
                 self.shared.emit(Event::JobFinished { app: app.id.to_string(), result });
                 return None;
             }
@@ -1159,7 +1159,7 @@ impl NativeBackend {
                 let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
                 let result = if let Work::Launch(args) = &work {
                     run_nightly_launch(app, &shared, &paths, platform, &stop, args)
-                } else if uninstall && shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                } else if uninstall && shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
                     shared.emit(Event::Progress { app: app.id.to_owned(), phase: JobPhase::Removing });
                     run_nightly_remove(app, &shared, &paths, platform, &stop)
                 } else if uninstall {
@@ -1211,7 +1211,7 @@ impl NativeBackend {
                 };
                 // Look again: the result is whatever is on disk now.
                 let manifest = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).clone();
-                let found = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                let found = if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
                     manifest.apps.get(app.id).and_then(|record| crate::nightly::owned_installation(app, record, &paths, platform?).ok())
                 } else {
                     shared.host.detect(app, &manifest, &shared.host.snapshot())
@@ -1220,7 +1220,7 @@ impl NativeBackend {
                 let latest = shared.latest.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
                 let result = match (result, latest) {
                     (Err(e), Some(release))
-                        if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
+                        if shared.channel == add_launcher_core::nightly::InstallChannel::Stable
                             && !uninstall
                             && release.version.as_ref().is_some_and(|v| landed_despite(&e, existing.as_ref(), found.as_ref(), v)) =>
                     {
@@ -1244,7 +1244,7 @@ impl NativeBackend {
     /// downloads before the system installer is asked once. Apps unknown or already running a
     /// job are left out; a batch of one installs the same as a single [`Command::Install`].
     fn install_all(&self, apps: &[String]) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
             let mut seen = std::collections::HashSet::new();
             let prepared: Vec<_> = apps
                 .iter()
@@ -1310,7 +1310,7 @@ impl NativeBackend {
         let refuse = || {
             self.shared.emit(Event::JobFinished {
                 app: id.clone(),
-                result: Err("this copy of ArtCraft Launcher can't update itself; download the new version instead".into()),
+                result: Err("this copy of ADD Launcher can't update itself; download the new version instead".into()),
             });
         };
         if self.shared.self_install.get().cloned().flatten().is_none() || self.platform.is_none() {
@@ -1352,7 +1352,7 @@ impl NativeBackend {
     }
 
     fn nightly_context_with_paths(&self, paths: Result<Paths, String>) -> Option<Box<dyn Backend>> {
-        if self.shared.channel != artcraft_launcher_core::nightly::InstallChannel::Stable {
+        if self.shared.channel != add_launcher_core::nightly::InstallChannel::Stable {
             return None;
         }
         match paths.and_then(|paths| {
@@ -1366,7 +1366,7 @@ impl NativeBackend {
 
     fn nightly_with_paths(&self, paths: Paths) -> Self {
         let waker = self.shared.waker.clone();
-        Self::with_lifecycle(artcraft_launcher_core::nightly::InstallChannel::Nightly, move || waker(), paths, self.shared.lifecycle.clone())
+        Self::with_lifecycle(add_launcher_core::nightly::InstallChannel::Nightly, move || waker(), paths, self.shared.lifecycle.clone())
     }
 
     fn installed(&self, app: &str) -> Option<Installed> {
@@ -1400,10 +1400,10 @@ struct Chosen {
 fn release_matches_track(_app: &CraftApp, release: &Release, track: &VersionTrack, prereleases: bool) -> bool {
     match track {
         VersionTrack::Stable => {
-            artcraft_launcher_core::release::ordinary_release_allowed(release)
+            add_launcher_core::release::ordinary_release_allowed(release)
                 && (prereleases || (!release.prerelease && release.version.as_ref().is_some_and(version::is_stable)))
         }
-        VersionTrack::Nightly => artcraft_launcher_core::release::is_nightly(release),
+        VersionTrack::Nightly => add_launcher_core::release::is_nightly(release),
         VersionTrack::Pinned(tag) => &release.tag == tag,
     }
 }
@@ -1426,12 +1426,12 @@ enum NoWayBack {
     /// Nothing changed, and nothing will until something else does.
     Refused(String),
     /// Only this release can be put back
-    /// ([`RestorePoint::SameNumbers`](artcraft_launcher_core::rollback::RestorePoint::SameNumbers)): the person decides.
+    /// ([`RestorePoint::SameNumbers`](add_launcher_core::rollback::RestorePoint::SameNumbers)): the person decides.
     Ask(Box<Release>),
 }
 
 /// For a version chosen by name that is older than the installed copy: the release to put back if
-/// the downgrade fails ([`artcraft_launcher_core::rollback::restore_point`]), the installed
+/// the downgrade fails ([`add_launcher_core::rollback::restore_point`]), the installed
 /// version's own or, once the person agreed to it (`by_name`'s `fallback`), a pre-release with its
 /// numbers. `recorded`: the launcher's own record says which release the copy is. `None` for
 /// anything else, without asking `list`.
@@ -1444,7 +1444,7 @@ fn downgrade_previous(
     by_name: Option<&Chosen>,
     list: impl FnOnce() -> Result<Vec<Release>, String>,
 ) -> Result<Option<Release>, NoWayBack> {
-    use artcraft_launcher_core::rollback::{RestorePoint, restore_point};
+    use add_launcher_core::rollback::{RestorePoint, restore_point};
     let Some(installed) = existing.filter(|_| is_chosen_downgrade(track, chosen, existing, by_name)) else {
         return Ok(None);
     };
@@ -1470,7 +1470,7 @@ fn downgrade_previous(
 /// one). `None` for any other copy, which [`install_plan`] decides; else the copy, or why the
 /// update can't run. [`run_install`] and the UI's [`Event::Installable`] both ask this.
 fn repository_update<'a>(app: &CraftApp, existing: Option<&'a Installed>, options: &BackendOptions) -> Option<Result<&'a Installed, String>> {
-    let inst = existing.filter(|i| i.source == artcraft_launcher_core::InstallSource::Flatpak && i.externally_managed)?;
+    let inst = existing.filter(|i| i.source == add_launcher_core::InstallSource::Flatpak && i.externally_managed)?;
     Some(if !matches!(options.versions.get(app.id), None | Some(VersionTrack::Stable)) {
         Err(install::managed_elsewhere(app, inst, false).unwrap_or_else(|| "Update this app through its Flatpak repository".into()))
     } else if !cfg!(target_os = "linux") {
@@ -1668,7 +1668,7 @@ fn install_plan(
     let release = latest.ok_or("the selected release hasn't been found yet. Check for updates first.")?;
     let track = options.versions.get(app.id).unwrap_or(&VersionTrack::Stable);
     if app.has_separate_nightly_channel()
-        && (artcraft_launcher_core::release::separate_channel_nightly(&release) || artcraft_launcher_core::release::is_nightly_track(track))
+        && (add_launcher_core::release::separate_channel_nightly(&release) || add_launcher_core::release::is_nightly_track(track))
     {
         return Err("Nightly builds use the separate developer channel; the stable copy was left unchanged.".into());
     }
@@ -1680,10 +1680,7 @@ fn install_plan(
         Asking::Answer(system) => Some(system),
     };
     let (asset, kind) = planned_asset_on(app, &release, platform, options, (existing, record), system).ok_or_else(|| {
-        if platform.os == artcraft_launcher_core::Os::Linux
-            && options.install_locations.folder(app.id).is_some()
-            && existing.is_none()
-            && record.is_none()
+        if platform.os == add_launcher_core::Os::Linux && options.install_locations.folder(app.id).is_some() && existing.is_none() && record.is_none()
         {
             "this release has no AppImage for a custom install folder".to_string()
         } else {
@@ -1712,7 +1709,7 @@ fn run_install(
     place: Option<crate::downloads::Place<'static>>,
     by_name: Option<&Chosen>,
 ) -> Result<String, String> {
-    if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
         if approved.is_some() || batch.is_some() || by_name.is_some() {
             return Err("Nightly cannot use Stable replacement or shared installer-batch permission.".into());
         }
@@ -1932,7 +1929,7 @@ fn run_install(
 /// `found` that is there now, when that copy has the release's numbers. `None` when the system
 /// shows no such copy, so nothing unverified is ever recorded.
 fn installed_release(release: &Release, found: Option<&Installed>) -> Option<crate::manifest::InstalledRelease> {
-    let found = found.filter(|f| f.source == artcraft_launcher_core::InstallSource::Msi)?;
+    let found = found.filter(|f| f.source == add_launcher_core::InstallSource::Msi)?;
     let (seen, full) = (found.version.as_ref()?, release.version.as_ref()?);
     let package = found.package.clone().filter(|code| !code.is_empty())?;
     ((seen.major, seen.minor, seen.patch) == (full.major, full.minor, full.patch) && (seen.pre.is_empty() || seen == full))
@@ -2080,7 +2077,7 @@ fn restart_blocked(mut busy: Vec<&str>) -> String {
         _ => (busy.join(", "), "were", "them"),
     };
     format!(
-        "ArtCraft Launcher didn't restart to update: {names} {were} still installing. Answer or close any password prompt, \
+        "ADD Launcher didn't restart to update: {names} {were} still installing. Answer or close any password prompt, \
          let {them} finish or cancel {them}, then press Update and restart again."
     )
 }
@@ -2108,7 +2105,7 @@ fn planned_asset_on(
     system: Option<&install::SystemKinds>,
 ) -> Option<(Asset, PackageKind)> {
     let stems: Vec<&str> = app.stems().collect();
-    let custom_linux = platform.os == artcraft_launcher_core::Os::Linux
+    let custom_linux = platform.os == add_launcher_core::Os::Linux
         && !process::in_sandbox()
         && existing.is_none()
         && record.is_none()
@@ -2116,7 +2113,7 @@ fn planned_asset_on(
     let kinds = if existing.is_none() && record.is_some_and(|r| r.kind == PackageKind::PortableZip) {
         vec![PackageKind::PortableZip]
     } else if custom_linux {
-        vec![artcraft_launcher_core::PackageKind::AppImage]
+        vec![add_launcher_core::PackageKind::AppImage]
     } else {
         match system {
             Some(system) => install::choose_kinds_on(app, existing, record, &options.kinds, system),
@@ -2130,7 +2127,7 @@ fn planned_asset_on(
 /// [`install_plan`] an install makes, for the copy that is installed. Nothing is said until its
 /// release is known, or while nothing is installed (the UI only uses it for an installed copy).
 fn report_installable(app: &CraftApp, shared: &Shared, platform: Option<Platform>) {
-    let system = (shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && shared.has_copy(app)).then(|| shared.system_kinds());
+    let system = (shared.channel == add_launcher_core::nightly::InstallChannel::Stable && shared.has_copy(app)).then(|| shared.system_kinds());
     let _reporting = shared.reporting.lock().unwrap_or_else(PoisonError::into_inner);
     shared.emit_all(installable_event(app, shared, platform, system));
 }
@@ -2140,7 +2137,7 @@ fn report_installable(app: &CraftApp, shared: &Shared, platform: Option<Platform
 /// install, asked before `reporting` was taken; when a copy appeared since, the view its detection
 /// asked for is used, so nothing is probed here. The caller holds `reporting`.
 fn installable_event(app: &CraftApp, shared: &Shared, platform: Option<Platform>, system: Option<install::SystemKinds>) -> Option<Event> {
-    if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
         // UI eligibility uses only typed tokens and the owned-detection cache. Admission and
         // workers validate the filesystem separately, before any reservation or mutation.
         let enabled = shared.options.lock().unwrap_or_else(PoisonError::into_inner).nightly_enabled;
@@ -2187,11 +2184,11 @@ fn nightly_installable(app: &CraftApp, shared: &Shared, platform: Option<Platfor
 /// Records `app`'s latest release and tells the UI, with whether an install would go ahead with
 /// it, in one batch: the UI never sees the release without its answer.
 fn publish_latest(app: &CraftApp, latest: LatestRelease, from: Origin, shared: &Shared, platform: Option<Platform>) {
-    let system = (shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && shared.has_copy(app)).then(|| shared.system_kinds());
+    let system = (shared.channel == add_launcher_core::nightly::InstallChannel::Stable && shared.has_copy(app)).then(|| shared.system_kinds());
     let _reporting = shared.reporting.lock().unwrap_or_else(PoisonError::into_inner);
     if let LatestRelease::Found(r) = &latest {
         shared.store_latest(app.id, r);
-    } else if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    } else if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
         shared.nightly_verified.lock().unwrap_or_else(PoisonError::into_inner).remove(app.id);
         shared.latest.lock().unwrap_or_else(PoisonError::into_inner).remove(app.id);
     }
@@ -2202,7 +2199,7 @@ fn publish_latest(app: &CraftApp, latest: LatestRelease, from: Origin, shared: &
 /// Records what is installed of `app` (`found`) and tells the UI, with whether an install would
 /// go ahead to replace it, in one batch.
 fn publish_detected(app: &CraftApp, found: Option<Installed>, shared: &Shared, platform: Option<Platform>) {
-    let system = (shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && found.is_some()).then(|| shared.system_kinds());
+    let system = (shared.channel == add_launcher_core::nightly::InstallChannel::Stable && found.is_some()).then(|| shared.system_kinds());
     let _reporting = shared.reporting.lock().unwrap_or_else(PoisonError::into_inner);
     shared.store_detected(app.id, found.as_ref());
     let installable = installable_event(app, shared, platform, system);
@@ -2238,7 +2235,7 @@ fn planned_download(
     platform: Option<Platform>,
     options: &BackendOptions,
 ) -> Option<(std::path::PathBuf, PackageKind, u64)> {
-    if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+    if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
         let plan = nightly_install_plan(app, shared, paths, platform).ok()?;
         let asset = plan.verified.asset();
         return Some((install::download_path(paths, asset), plan.verified.adapter().kind(), asset.size));
@@ -2247,7 +2244,7 @@ fn planned_download(
     let existing = shared.installed.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
     let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
     let (asset, kind) = planned_asset(app, &release, platform?, options, existing.as_ref(), record.as_ref())?;
-    artcraft_launcher_core::release::valid_file_name(&asset.name).then(|| (install::download_path(paths, &asset), kind, asset.size))
+    add_launcher_core::release::valid_file_name(&asset.name).then(|| (install::download_path(paths, &asset), kind, asset.size))
 }
 
 /// What one check asks: which feed to poll (a local mirror trumps everything), and how much to
@@ -2296,7 +2293,7 @@ fn sweep(
                     let Some(app) = queue.lock().unwrap_or_else(PoisonError::into_inner).pop() else {
                         break;
                     };
-                    let track = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                    let track = if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
                         &VersionTrack::Nightly
                     } else if app.id == LAUNCHER_ID {
                         &options.launcher_version
@@ -2308,7 +2305,7 @@ fn sweep(
                         None if *track != VersionTrack::Stable => track_answer(app, track, feed, source.as_ref(), shared, force, now),
                         None => latest_for(app, feed, fallback, source.as_ref(), shared, options.prereleases, force, now),
                     };
-                    let latest = if shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+                    let latest = if shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
                         latest.map(|answer| match (answer, http, platform) {
                             (LatestRelease::Found(release), Some(http), Some(platform)) => match crate::nightly::verify(app, release, http, platform)
                             {
@@ -2348,7 +2345,7 @@ fn check_app(
     paths: &Paths,
     platform: Option<Platform>,
 ) {
-    if app.id == LAUNCHER_ID && shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+    if app.id == LAUNCHER_ID && shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
         launcher_update(paths, latest, repo, shared);
         return;
     }
@@ -2409,11 +2406,17 @@ struct Fallback {
 ///   apps the feed doesn't list or hasn't refreshed in a day, or once the feed has seriously
 ///   failed (several checks in a row and an hour without an answer); then hourly per app.
 fn feed_and_fallback(http: &Http, paths: &Paths, shared: &Shared) -> (Option<Feed>, Fallback) {
-    let saved = load_feed(paths);
     let loaded = shared.loaded.load(Ordering::SeqCst);
+    let url = feed_url();
+    // ADD Launcher has no release feed (only a developer's local mirror is one): every app's
+    // releases come straight from its GitHub repository, at GitHub's usual pace.
+    if !add_launcher_core::hosted_catalog::ENABLED && url == add_launcher_core::feed::FEED_URL {
+        return (None, Fallback { trust_feed: false, github_every: if loaded { GITHUB_FALLBACK_EVERY } else { EARLY_GITHUB_EVERY } });
+    }
+    let saved = load_feed(paths);
     let first_time = !loaded && saved.is_none();
     let attempts = if first_time { 1 } else { FEED_ATTEMPTS };
-    let fetched = fetch_feed(http, paths, &feed_url(), &shared.feed_throttle, attempts);
+    let fetched = fetch_feed(http, paths, &url, &shared.feed_throttle, attempts);
     let now = crate::now();
     let (fresh, answered, failures) = {
         let mut failures = shared.feed_failures.lock().unwrap_or_else(PoisonError::into_inner);
@@ -2645,8 +2648,8 @@ struct SignedFeedCache {
 fn signed_feed(url: &str, get: impl Fn(&str, usize) -> Result<Option<Vec<u8>>, FeedError>) -> Result<(Feed, SignedFeedCache), FeedError> {
     let sig_url = format!("{url}.sig");
     let catalog =
-        get(url, artcraft_launcher_core::hosted_catalog::MAX_CATALOG_BYTES)?.ok_or_else(|| FeedError::failed("hosted catalog is not published"))?;
-    let signature = get(&sig_url, artcraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES)?
+        get(url, add_launcher_core::hosted_catalog::MAX_CATALOG_BYTES)?.ok_or_else(|| FeedError::failed("hosted catalog is not published"))?;
+    let signature = get(&sig_url, add_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES)?
         .ok_or_else(|| FeedError::failed("catalog signature is not published"))?;
     let feed = Feed::parse_signed_catalog(&catalog, &signature).map_err(FeedError::failed)?;
     let saved = SignedFeedCache {
@@ -2772,7 +2775,7 @@ fn nightly_catalog_with_fetch(
     }
     crate::nightly_profile::validate_paths(paths).ok()?;
     crate::nightly_profile::validate_file(&paths.feed_cache()).ok()?;
-    match fetch_feed_with_catalog(http, paths, artcraft_launcher_core::feed::FEED_URL, throttle, 1, |url, max| {
+    match fetch_feed_with_catalog(http, paths, add_launcher_core::feed::FEED_URL, throttle, 1, |url, max| {
         if !enabled() {
             return Err(FeedError::failed("Developer build discovery was turned off."));
         }
@@ -2786,8 +2789,7 @@ fn nightly_catalog_with_fetch(
 
 fn load_signed_nightly_feed(paths: &Paths) -> Option<Feed> {
     use std::io::Read as _;
-    const MAX: usize =
-        artcraft_launcher_core::hosted_catalog::MAX_CATALOG_BYTES * 6 + artcraft_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES + 128;
+    const MAX: usize = add_launcher_core::hosted_catalog::MAX_CATALOG_BYTES * 6 + add_launcher_core::hosted_catalog::MAX_SIGNATURE_BYTES + 128;
     let mut file = std::fs::File::open(paths.feed_cache()).ok()?;
     let mut body = Vec::new();
     file.by_ref().take(MAX as u64 + 1).read_to_end(&mut body).ok()?;
@@ -2798,13 +2800,13 @@ fn load_signed_nightly_feed(paths: &Paths) -> Option<Feed> {
     Feed::parse_signed_catalog(saved.catalog.as_bytes(), saved.signature.as_bytes()).ok()
 }
 
-/// The feed's address. `ARTCRAFT_LAUNCHER_FEED_URL` points at a staging server or a local copy
+/// The feed's address. `ADD_LAUNCHER_FEED_URL` points at a staging server or a local copy
 /// (only `https://`, or plain `http://` on localhost).
 fn feed_url() -> String {
-    std::env::var("ARTCRAFT_LAUNCHER_FEED_URL")
+    std::env::var("ADD_LAUNCHER_FEED_URL")
         .ok()
         .filter(|u| feed_url_override_allowed(u, cfg!(feature = "local-mirror")))
-        .unwrap_or_else(|| artcraft_launcher_core::feed::FEED_URL.to_string())
+        .unwrap_or_else(|| add_launcher_core::feed::FEED_URL.to_string())
 }
 
 fn feed_url_override_allowed(url: &str, local_mirror: bool) -> bool {
@@ -2815,7 +2817,7 @@ fn feed_url_override_allowed(url: &str, local_mirror: bool) -> bool {
 
 use crate::http::is_loopback;
 
-/// `ARTCRAFT_LAUNCHER_DOWNLOAD_BASE`: a mirror on this machine (`cargo xtask local serve`) that
+/// `ADD_LAUNCHER_DOWNLOAD_BASE`: a mirror on this machine (`cargo xtask local serve`) that
 /// serves `release_info.json` and the builds it lists. While it's set, releases come only from
 /// there (never GitHub or ArtCraft's API), and its download links are trusted. Loopback only, so
 /// nothing but the developer's own builds can be installed this way, and only in builds with the
@@ -2824,21 +2826,19 @@ fn local_mirror() -> Option<String> {
     if !cfg!(feature = "local-mirror") {
         return None;
     }
-    let base = std::env::var("ARTCRAFT_LAUNCHER_DOWNLOAD_BASE").ok()?;
+    let base = std::env::var("ADD_LAUNCHER_DOWNLOAD_BASE").ok()?;
     let base = base.trim();
     if !is_loopback(base) || base.contains(['?', '#', '\\']) {
-        log::warn!(
-            "ignoring ARTCRAFT_LAUNCHER_DOWNLOAD_BASE={base}: only http://127.0.0.1:<port>/, http://localhost:<port>/ or http://[::1]:<port>/"
-        );
+        log::warn!("ignoring ADD_LAUNCHER_DOWNLOAD_BASE={base}: only http://127.0.0.1:<port>/, http://localhost:<port>/ or http://[::1]:<port>/");
         return None;
     }
     Some(if base.ends_with('/') { base.to_string() } else { format!("{base}/") })
 }
 
-/// The local mirror's feed: `ARTCRAFT_LAUNCHER_FEED_URL` if set, else `release_info.json` beside
+/// The local mirror's feed: `ADD_LAUNCHER_FEED_URL` if set, else `release_info.json` beside
 /// the builds. Asked every check (it's on this machine), and never saved over ArtCraft's.
 fn local_feed(http: &Http, base: &str) -> Option<Feed> {
-    let url = std::env::var("ARTCRAFT_LAUNCHER_FEED_URL").ok().filter(|u| is_loopback(u)).unwrap_or_else(|| format!("{base}release_info.json"));
+    let url = std::env::var("ADD_LAUNCHER_FEED_URL").ok().filter(|u| is_loopback(u)).unwrap_or_else(|| format!("{base}release_info.json"));
     match http.get_feed(&url) {
         Ok(body) => {
             let feed = Feed::parse(&body).map(|f| f.with_mirror(base));
@@ -2869,7 +2869,7 @@ fn mirror_chosen(app: &CraftApp, feed: Option<&Feed>, now: i64, track: &VersionT
     let (answer, origin, source) = mirror_latest(app, feed, now);
     let chosen = match (track, answer) {
         (VersionTrack::Stable, answer) => answer,
-        (VersionTrack::Nightly, Some(LatestRelease::Found(r))) if artcraft_launcher_core::release::is_nightly(&r) => Some(LatestRelease::Found(r)),
+        (VersionTrack::Nightly, Some(LatestRelease::Found(r))) if add_launcher_core::release::is_nightly(&r) => Some(LatestRelease::Found(r)),
         (VersionTrack::Pinned(tag), Some(LatestRelease::Found(r))) if &r.tag == tag => Some(LatestRelease::Found(r)),
         (_, Some(LatestRelease::Failed(why))) => Some(LatestRelease::Failed(why)),
         _ => Some(LatestRelease::None),
@@ -2918,7 +2918,7 @@ impl NativeBackend {
     /// Starts fetching the pictures of an app's details page, unless they are already on their way.
     /// An app without a page, or a name that isn't an app, is ignored.
     fn fetch_screenshots(&self, app: &str) {
-        let Some(details) = artcraft_launcher_core::details::AppDetails::by_id(app) else {
+        let Some(details) = add_launcher_core::details::AppDetails::by_id(app) else {
             return;
         };
         if !self.shared.pictures_busy.lock().unwrap_or_else(PoisonError::into_inner).insert(details.id) {
@@ -2940,21 +2940,21 @@ impl Backend for NativeBackend {
     }
 
     fn nightly_available(&self) -> bool {
-        self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly
+        self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly
             && self.platform.is_some_and(crate::nightly_profile::new_installs_available)
     }
 
     fn nightly_context(&self) -> Option<Box<dyn Backend>> {
         // An unavailable home or aliased namespace is not an ephemeral Nightly profile and
         // must never silently select the stable context or temporary storage.
-        let channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+        let channel = add_launcher_core::nightly::InstallChannel::Nightly;
         self.nightly_context_with_paths(Paths::new_resolved().map(|paths| paths.for_channel(channel)))
     }
 
     /// Carries out a command from the UI. Long work (checks, installs, removals) runs on its own
     /// thread.
     fn send(&mut self, command: Command) {
-        if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly {
+        if self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly {
             match &command {
                 Command::UpdateLauncher
                 | Command::CreateDesktopShortcut { .. }
@@ -3093,25 +3093,25 @@ impl Backend for NativeBackend {
             Command::UpdateLauncher => self.update_launcher(),
             Command::FetchScreenshots { app } => self.fetch_screenshots(&app),
             Command::DownloadOrder(order) => {
-                if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+                if self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
                     install::DOWNLOADS.set_order(order);
                 }
             }
             Command::Configure(mut options) => {
-                if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+                if self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
                     // Old settings must not make an app's own updater move its stable copy to nightly.
-                    options.versions.retain(|id, track| {
-                        CraftApp::by_id(id).is_none_or(|app| artcraft_launcher_core::release::ordinary_track_allowed(app, track))
-                    });
-                    if !artcraft_launcher_core::release::ordinary_track_allowed(&LAUNCHER, &options.launcher_version) {
+                    options
+                        .versions
+                        .retain(|id, track| CraftApp::by_id(id).is_none_or(|app| add_launcher_core::release::ordinary_track_allowed(app, track)));
+                    if !add_launcher_core::release::ordinary_track_allowed(&LAUNCHER, &options.launcher_version) {
                         options.launcher_version = VersionTrack::Stable;
                     }
                 } else {
                     options.prereleases = true;
                     options.launcher_version = VersionTrack::Nightly;
-                    options.versions = artcraft_launcher_core::hosted_catalog::apps()
+                    options.versions = add_launcher_core::hosted_catalog::apps()
                         .iter()
-                        .filter(|a| a.kind == artcraft_launcher_core::catalog::AppKind::Official)
+                        .filter(|a| a.kind == add_launcher_core::catalog::AppKind::Official)
                         .map(|a| (a.id.into(), VersionTrack::Nightly))
                         .collect();
                     options.install_locations = Default::default(); // No stable/custom destination may leak into this context.
@@ -3122,11 +3122,10 @@ impl Backend for NativeBackend {
                         || o.versions != options.versions
                         || o.launcher_version != options.launcher_version
                         || o.nightly_enabled != options.nightly_enabled;
-                    if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
+                    if self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable {
                         install::DOWNLOADS.set_limit(options.simultaneous_downloads.into());
                     }
-                    if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Nightly && o.nightly_enabled != options.nightly_enabled
-                    {
+                    if self.shared.channel == add_launcher_core::nightly::InstallChannel::Nightly && o.nightly_enabled != options.nightly_enabled {
                         self.shared.nightly_state.lock().unwrap_or_else(PoisonError::into_inner).invalidate();
                     }
                     *o = options;
@@ -3148,7 +3147,7 @@ impl Backend for NativeBackend {
                 // Another package format means another file to download.
                 self.replan();
                 if changed_pre {
-                    self.check(self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable);
+                    self.check(self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable);
                 }
             }
             cmd @ (Command::McpState | Command::McpSetAgents { .. } | Command::McpSetClient { .. } | Command::McpRestartClient { .. }) => {
@@ -3178,8 +3177,8 @@ impl Backend for NativeBackend {
         Capabilities {
             manage_apps: true,
             reveal_label,
-            self_update: self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && self.launcher_update_job().is_some(),
-            desktop_shortcuts: self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable
+            self_update: self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable && self.launcher_update_job().is_some(),
+            desktop_shortcuts: self.shared.channel == add_launcher_core::nightly::InstallChannel::Stable
                 && matches!(self.platform.map(|p| p.os), Some(Os::Windows)),
         }
     }
@@ -3252,9 +3251,9 @@ mod tests {
     use std::sync::atomic::AtomicUsize;
     use std::sync::mpsc;
 
-    use artcraft_launcher_core::InstallSource;
+    use add_launcher_core::InstallSource;
 
-    use artcraft_launcher_core::protocol::LatestRelease;
+    use add_launcher_core::protocol::LatestRelease;
 
     use super::*;
 
@@ -3301,7 +3300,7 @@ mod tests {
             let (gather, seen) = (gather.clone(), seen.clone());
             move || seen.lock().unwrap().push(gather.open())
         });
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let installed = Installed {
             version: version::parse("0.5.0"),
             source: InstallSource::Flatpak,
@@ -3331,7 +3330,7 @@ mod tests {
             None,
             None,
         );
-        assert_eq!(result, Err(artcraft_launcher_core::protocol::CANCELLED.into()));
+        assert_eq!(result, Err(add_launcher_core::protocol::CANCELLED.into()));
         let seen = seen.lock().unwrap();
         assert!(!seen.is_empty(), "the Flatpak update reports its progress");
         assert!(seen.iter().all(|&open| open), "the batch was already free when the Flatpak update began");
@@ -3351,7 +3350,7 @@ mod tests {
             let seen = seen.clone();
             move || *seen.lock().unwrap() += 1
         });
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let installed = Installed {
             version: version::parse("0.5.0"),
             source: InstallSource::Flatpak,
@@ -3366,15 +3365,15 @@ mod tests {
         let (options, stop) = (BackendOptions::default(), Stop::default());
         let paths = Paths::under(dir.path());
         let result = run_install(app, &shared, &paths, None, None, &options, Some(&installed), None, &stop, None, None, None, None, Some(&picked));
-        assert!(result.as_ref().is_err_and(|e| e.as_str() != artcraft_launcher_core::protocol::CANCELLED), "{result:?}");
+        assert!(result.as_ref().is_err_and(|e| e.as_str() != add_launcher_core::protocol::CANCELLED), "{result:?}");
         assert_eq!(*seen.lock().unwrap(), 0, "nothing started: no progress was reported");
     }
 
     /// A "Replace" answer covers the path that was shown, never a destination that changed since.
     #[test]
     fn replacing_needs_consent_for_the_exact_path_in_the_way() {
-        let shown = std::path::Path::new("/home/a/Applications/photocraft-0.5.0-linux-x86_64.AppImage");
-        let moved = std::path::Path::new("/home/a/Applications/photocraft-0.6.0-linux-x86_64.AppImage");
+        let shown = std::path::Path::new("/home/a/Applications/add-photo-0.5.0-linux-x86_64.AppImage");
+        let moved = std::path::Path::new("/home/a/Applications/add-photo-0.6.0-linux-x86_64.AppImage");
         let approved = shown.display().to_string();
         assert_eq!(replace_consent(None, None), Consent::Free);
         assert_eq!(replace_consent(None, Some(&approved)), Consent::Free, "nothing in the way: nothing to overwrite");
@@ -3408,7 +3407,7 @@ mod tests {
 
     #[test]
     fn only_a_version_chosen_by_name_below_the_installed_one_looks_for_a_package_to_put_back() {
-        let app = CraftApp::by_id("filmcraft").unwrap();
+        let app = CraftApp::by_id("add-film").unwrap();
         let installed = Installed {
             version: version::parse("0.14.0"),
             source: InstallSource::Msi,
@@ -3438,7 +3437,7 @@ mod tests {
             other => panic!("not refused: {other:?}"),
         };
         let gone = refused(downgrade_previous(app, &pinned, &tagged("0.13.0"), Some(&installed), false, None, || Ok(vec![tagged("0.13.0")])));
-        assert!(gone.contains("FilmCraft 0.14.0 isn't published any more") && gone.contains("Nothing was changed"), "{gone}");
+        assert!(gone.contains("ADD Film 0.14.0 isn't published any more") && gone.contains("Nothing was changed"), "{gone}");
         let offline = refused(downgrade_previous(app, &pinned, &tagged("0.13.0"), Some(&installed), false, None, || Err("offline".into())));
         assert!(offline.contains("(offline)") && offline.contains("nothing was changed"), "{offline}");
     }
@@ -3465,7 +3464,7 @@ mod tests {
     /// candidate to put back, whether the latest release was picked in the dialog or pinned.
     #[test]
     fn going_back_from_an_installed_release_candidate_puts_the_candidate_back() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let rc = msi_copy("0.24.0-rc.1");
         let picked = Chosen { tag: "v0.23.1".into(), fallback: None };
         let back = downgrade_previous(app, &VersionTrack::Stable, &tagged("0.23.1"), Some(&rc), false, Some(&picked), || Ok(published()));
@@ -3485,7 +3484,7 @@ mod tests {
     /// to anything but the latest release stays refused.
     #[test]
     fn a_stuck_installer_copy_goes_back_to_the_latest_release_only_once_the_person_agrees() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let stuck = msi_copy("0.24.0");
         let latest = tagged("0.23.1");
         let picked = |fallback: Option<&str>| Chosen { tag: "v0.23.1".into(), fallback: fallback.map(String::from) };
@@ -3531,7 +3530,7 @@ mod tests {
         let mut shared = shared();
         // A different registration with the previous version's numbers is still on the machine.
         shared.host = HostDetection::Stub(Arc::new(|_| Some(Installed { package: Some(LEFTOVER.into()), ..msi_copy("0.24.0") })));
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let previous = Release { prerelease: true, ..tagged("0.24.0-rc.1") };
         remember_put_back(app, &shared, &paths, &previous, &install::PutBack { product_code: CREATED.into() });
         let recorded = shared.manifest.lock().unwrap().releases.get(app.id).cloned();
@@ -3548,7 +3547,7 @@ mod tests {
     /// fallback is offered rather than refused.
     #[test]
     fn only_a_record_of_the_copy_itself_decides_what_going_back_may_put_back() {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let stuck = msi_copy("0.24.0");
         let code = stuck.package.clone().unwrap();
         let record = |tag: &str, version: &str| crate::manifest::InstalledRelease { tag: tag.into(), version: version.into(), package: code.clone() };
@@ -3623,14 +3622,14 @@ mod tests {
     #[test]
     fn an_install_cannot_use_a_stale_release_from_a_different_track() {
         let mut release = Release { tag: "v0.8.0".into(), version: version::parse("v0.8.0"), ..Default::default() };
-        assert!(!release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Nightly, false));
-        assert!(!release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Pinned("v0.7.0".into()), false));
-        assert!(release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Stable, false));
+        assert!(!release_matches_track(CraftApp::by_id("add-photo").unwrap(), &release, &VersionTrack::Nightly, false));
+        assert!(!release_matches_track(CraftApp::by_id("add-photo").unwrap(), &release, &VersionTrack::Pinned("v0.7.0".into()), false));
+        assert!(release_matches_track(CraftApp::by_id("add-photo").unwrap(), &release, &VersionTrack::Stable, false));
         release.tag = "v0.9.0-nightly.20261028".into();
         release.version = version::parse(&release.tag);
         release.prerelease = true;
-        assert!(release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Nightly, false));
-        assert!(!release_matches_track(CraftApp::by_id("photocraft").unwrap(), &release, &VersionTrack::Stable, false));
+        assert!(release_matches_track(CraftApp::by_id("add-photo").unwrap(), &release, &VersionTrack::Nightly, false));
+        assert!(!release_matches_track(CraftApp::by_id("add-photo").unwrap(), &release, &VersionTrack::Stable, false));
     }
 
     /// A Nightly is never the Stable track's copy: not for an app with its own Nightly
@@ -3682,7 +3681,7 @@ mod tests {
 
     pub(super) fn shared() -> Shared {
         Shared {
-            channel: artcraft_launcher_core::nightly::InstallChannel::Stable,
+            channel: add_launcher_core::nightly::InstallChannel::Stable,
             host: HostDetection::Stub(Arc::new(|_| None)),
             nightly_detection_observer: Mutex::new(None),
             #[cfg(test)]
@@ -3742,7 +3741,7 @@ mod tests {
 
     #[test]
     fn signed_feed_round_trips_through_offline_cache_and_rejects_tampering() {
-        use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML, CATALOG_URL, SIGNATURE_URL};
+        use add_launcher_core::hosted_catalog::{BUILD_CATALOG_SIG, BUILD_CATALOG_TOML, CATALOG_URL, SIGNATURE_URL};
         let (feed, mut saved) = signed_feed(CATALOG_URL, |url, _| match url {
             CATALOG_URL => Ok(Some(BUILD_CATALOG_TOML.to_vec())),
             SIGNATURE_URL => Ok(Some(BUILD_CATALOG_SIG.to_vec())),
@@ -3765,10 +3764,10 @@ mod tests {
     fn nightly_track_prefers_a_fresh_catalog_answer_without_requesting_github() {
         let github = CountingGitHub::default();
         let shared = shared();
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let tag = "v0.24.0-nightly.20261009.1.1";
         let mut feed = feed();
-        feed.apps.get_mut(photo.id).unwrap().nightly = Some(artcraft_launcher_core::feed::FeedRelease {
+        feed.apps.get_mut(photo.id).unwrap().nightly = Some(add_launcher_core::feed::FeedRelease {
             tag: tag.into(),
             prerelease: true,
             assets: vec![(
@@ -3788,7 +3787,7 @@ mod tests {
 
     #[test]
     fn signed_catalog_429_stops_retries_and_preserves_backoff_after_restart() {
-        use artcraft_launcher_core::hosted_catalog::{BUILD_CATALOG_TOML, CATALOG_URL};
+        use add_launcher_core::hosted_catalog::{BUILD_CATALOG_TOML, CATALOG_URL};
         for throttle_signature in [false, true] {
             let dir = tempfile::tempdir().unwrap();
             let paths = Paths::under(dir.path());
@@ -3851,7 +3850,7 @@ mod tests {
     fn feed() -> Feed {
         Feed::parse(
             r#"{"release_info": {"apps": {
-            "photocraft": {"repo": "storytold/photocraft", "latest_release": {"tag": "v0.6.0"}, "app_last_fetched": "2026-10-09T13:00:00Z"}
+            "add-photo": {"repo": "DanielPierre2023/add-photo", "latest_release": {"tag": "v0.6.0"}, "app_last_fetched": "2026-10-09T13:00:00Z"}
         }}}"#,
         )
         .unwrap()
@@ -3901,8 +3900,8 @@ mod tests {
 
     #[test]
     fn a_local_mirror_answers_for_every_app_on_its_own() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let word = CraftApp::by_id("wordcraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
+        let word = CraftApp::by_id("add-word").unwrap();
         let feed = feed().with_mirror("http://127.0.0.1:8787/");
         // Listed: found, even long after the sync.
         let (latest, _, _) = mirror_latest(photo, Some(&feed), NOW + 30 * 86_400);
@@ -3922,17 +3921,17 @@ mod tests {
     fn github_is_only_the_fallback_and_is_asked_rarely() {
         let github = CountingGitHub::default();
         let shared = shared();
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let word = CraftApp::by_id("wordcraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
+        let word = CraftApp::by_id("add-word").unwrap();
         let feed = feed();
 
-        // The feed vouches for PhotoCraft: GitHub isn't asked.
+        // The feed vouches for ADD Photo: GitHub isn't asked.
         let (latest, _, used) = latest_for(photo, Some(&feed), LOADED, &github, &shared, false, false, NOW);
         assert!(matches!(latest, Some(LatestRelease::Found(ref r)) if r.tag == "v0.6.0"));
         assert_eq!(used, Some(Source::Feed));
         assert_eq!(github.0.load(Ordering::SeqCst), 0);
 
-        // The feed doesn't list WordCraft: GitHub is asked once…
+        // The feed doesn't list ADD Word: GitHub is asked once…
         let (_, _, used) = latest_for(word, Some(&feed), LOADED, &github, &shared, false, false, NOW);
         assert_eq!(used, Some(Source::GitHubApi));
         assert_eq!(github.0.load(Ordering::SeqCst), 1);
@@ -3977,7 +3976,7 @@ mod tests {
             }
             fn save(&self) {}
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let (feed, shared) = (feed(), shared());
         let pre = Fallback { trust_feed: false, ..LOADED };
         let github = SavedRc(AtomicUsize::new(0), Mutex::new(Some("v0.6.0-rc.1")));
@@ -4024,7 +4023,7 @@ mod tests {
     /// everything has loaded: checks every 12 minutes ask about an app once in the hour (#713).
     #[test]
     fn with_pre_releases_the_check_plan_keeps_github_to_the_hourly_pace() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let (feed, plan) = remote_plan(true, (Some(feed()), LOADED));
         assert!(!plan.trust_feed, "the feed can't settle a beta or RC");
         let (github, shared) = (CountedAsks(AtomicUsize::new(0)), shared());
@@ -4038,12 +4037,12 @@ mod tests {
 
     #[test]
     fn signed_channel_aware_plan_uses_rc_and_keeps_it_on_github_failure() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let catalog = Feed::parse_catalog_toml(
             r#"generated_at = "2026-10-09T13:00:00Z"
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "add-photo"
+repo = "DanielPierre2023/add-photo"
 [apps.releases.stable]
 tag = "v0.23.1"
 [apps.releases.prerelease]
@@ -4068,7 +4067,7 @@ prerelease = true
     /// on asks again at once, not after the hour.
     #[test]
     fn turning_pre_releases_on_asks_github_again_within_the_hour() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let (feed, shared) = (feed(), shared());
         let plan = Fallback { trust_feed: false, ..LOADED };
         let github = CountedAsks(AtomicUsize::new(0));
@@ -4118,7 +4117,7 @@ prerelease = true
             fn save(&self) {}
         }
         let (github, shared) = (Lists::default(), shared());
-        let word = CraftApp::by_id("wordcraft").unwrap();
+        let word = CraftApp::by_id("add-word").unwrap();
         let asked = |at: i64, force: bool| {
             track_answer(word, &VersionTrack::Nightly, None, &github, &shared, force, at);
             github.0.load(Ordering::SeqCst)
@@ -4136,7 +4135,7 @@ prerelease = true
     fn a_pressed_nightly_check_asks_github_past_a_recent_saved_list() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("releases.json");
-        let word = CraftApp::by_id("wordcraft").unwrap();
+        let word = CraftApp::by_id("add-word").unwrap();
         let list = vec![Release { tag: "nightly-2026-11-23".into(), prerelease: true, ..Default::default() }];
         let cache = serde_json::json!({ "entries": {}, "versions": { word.repo: [crate::now() - 60, list] } });
         std::fs::write(&path, serde_json::to_vec(&cache).unwrap()).unwrap();
@@ -4182,7 +4181,7 @@ prerelease = true
             fn save(&self) {}
         }
         let (github, shared) = (Lists::default(), shared());
-        let word = CraftApp::by_id("wordcraft").unwrap();
+        let word = CraftApp::by_id("add-word").unwrap();
         track_answer(word, &VersionTrack::Nightly, None, &github, &shared, false, NOW);
         assert_eq!(*github.0.lock().unwrap(), vec![Some(0)], "a due check asks GitHub even if a list was just saved");
         track_answer(word, &VersionTrack::Nightly, None, &github, &shared, false, NOW + 60);
@@ -4217,7 +4216,7 @@ prerelease = true
             fn save(&self) {}
         }
         let (github, shared) = (Lists::default(), shared());
-        let word = CraftApp::by_id("wordcraft").unwrap();
+        let word = CraftApp::by_id("add-word").unwrap();
         latest_for(word, None, Fallback { trust_feed: false, ..LOADED }, &github, &shared, false, false, NOW);
         track_answer(word, &VersionTrack::Nightly, None, &github, &shared, false, NOW + 60);
         assert_eq!(github.0.load(Ordering::SeqCst), 1, "the nightly is asked about though the stable track just was");
@@ -4254,7 +4253,7 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let ages = Arc::new(Ages(Mutex::new(Vec::new())));
         let mut backend = backend(dir.path(), platform, Some(ages.clone()));
-        backend.send(Command::ListVersions { app: "wordcraft".into() });
+        backend.send(Command::ListVersions { app: "add-word".into() });
         let started = Instant::now();
         while !backend.poll().iter().any(|e| matches!(e, Event::Versions { .. })) {
             assert!(started.elapsed() < Duration::from_secs(20), "no version list");
@@ -4268,9 +4267,9 @@ prerelease = true
     #[test]
     fn a_reused_forced_check_keeps_the_users_priority() {
         let shared = shared();
-        assert_eq!(github_priority(CraftApp::by_id("photocraft").unwrap(), &VersionTrack::Stable, &shared, false), Priority::NotInstalled);
+        assert_eq!(github_priority(CraftApp::by_id("add-photo").unwrap(), &VersionTrack::Stable, &shared, false), Priority::NotInstalled);
         shared.reusing_forced.store(true, Ordering::SeqCst);
-        assert_eq!(github_priority(CraftApp::by_id("photocraft").unwrap(), &VersionTrack::Stable, &shared, false), Priority::User);
+        assert_eq!(github_priority(CraftApp::by_id("add-photo").unwrap(), &VersionTrack::Stable, &shared, false), Priority::User);
     }
 
     /// With pre-releases on, GitHub's turn refused (by the budget, say) with nothing saved leaves
@@ -4290,7 +4289,7 @@ prerelease = true
             }
             fn save(&self) {}
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let plan = remote_plan(true, (None, LOADED)).1;
         let (latest, _, used) = latest_for(photo, Some(&feed()), plan, &Refused, &shared(), true, false, NOW);
         assert!(matches!(latest, Some(LatestRelease::Found(ref r)) if r.tag == "v0.6.0"), "{latest:?}");
@@ -4323,7 +4322,7 @@ prerelease = true
                 Some("v0.8.0".into())
             }
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let tag = |latest: Option<LatestRelease>| match latest {
             Some(LatestRelease::Found(r)) => r.tag,
             other => format!("{other:?}"),
@@ -4362,7 +4361,7 @@ prerelease = true
                 Some("v0.7.0".into())
             }
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
+        let photo = CraftApp::by_id("add-photo").unwrap();
         let shared = shared();
         // The forced check a minute ago asked GitHub; this press reuses it.
         shared.github_asked.lock().unwrap().insert(asked_key(photo, false), NOW - 60);
@@ -4396,8 +4395,8 @@ prerelease = true
                 self.newest.map(str::to_string)
             }
         }
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        let feed = feed(); // vouches for PhotoCraft v0.6.0
+        let photo = CraftApp::by_id("add-photo").unwrap();
+        let feed = feed(); // vouches for ADD Photo v0.6.0
         let github = |newest| Ahead { newest, asked: AtomicUsize::new(0) };
 
         // GitHub names the release the feed has: Refresh takes the feed's answer, asking nothing more.
@@ -4423,9 +4422,9 @@ prerelease = true
         }
     }
 
-    const APP: &str = "photocraft";
+    const APP: &str = "add-photo";
 
-    /// A PhotoCraft release with one file per platform and format, so whichever this machine
+    /// A ADD Photo release with one file per platform and format, so whichever this machine
     /// installs is there.
     fn release(version: &str) -> Release {
         let suffixes = ["-portable.zip", ".tar.gz", ".msi", ".dmg", ".AppImage", ".deb", ".rpm", ".flatpak"];
@@ -4458,8 +4457,8 @@ prerelease = true
         assert_eq!(planned_asset(app, &release, platform, &portable_options, None, None).unwrap().1, PackageKind::PortableZip);
         let msi = Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Msi,
-            location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
+            source: add_launcher_core::InstallSource::Msi,
+            location: r"C:\Apps\ADD Photo\add-photo.exe".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -4468,8 +4467,8 @@ prerelease = true
         assert_eq!(planned_asset(app, &release, platform, &portable_options, Some(&msi), None).unwrap().1, PackageKind::Msi);
         let launcher = Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Launcher,
-            location: r"D:\Craft Apps\PhotoCraft\photocraft.exe".into(),
+            source: add_launcher_core::InstallSource::Launcher,
+            location: r"D:\Craft Apps\ADD Photo\add-photo.exe".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -4498,7 +4497,7 @@ prerelease = true
         let platform = Platform { os: Os::Linux, arch: Arch::X64 };
         let options = BackendOptions {
             kinds: vec![PackageKind::Deb],
-            install_locations: artcraft_launcher_core::protocol::InstallLocations { root: Some("/custom/apps".into()), ..Default::default() },
+            install_locations: add_launcher_core::protocol::InstallLocations { root: Some("/custom/apps".into()), ..Default::default() },
             ..Default::default()
         };
         let mut release = release("0.5.0");
@@ -4507,8 +4506,8 @@ prerelease = true
         assert!(planned_asset(app, &release, platform, &options, None, None).is_none());
         let existing = Installed {
             version: None,
-            source: artcraft_launcher_core::InstallSource::Deb,
-            location: "/usr/bin/photocraft".into(),
+            source: add_launcher_core::InstallSource::Deb,
+            location: "/usr/bin/add-photo".into(),
             package: None,
             externally_managed: false,
             origin: None,
@@ -4524,9 +4523,9 @@ prerelease = true
     #[test]
     fn a_nightly_context_cannot_start_a_stable_install_or_write_version_pins() {
         let root = tempfile::tempdir().unwrap();
-        let platform = Platform { os: Os::Windows, arch: artcraft_launcher_core::Arch::X64 };
+        let platform = Platform { os: Os::Windows, arch: add_launcher_core::Arch::X64 };
         let mut backend = backend(root.path(), platform, None);
-        Arc::get_mut(&mut backend.shared).unwrap().channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+        Arc::get_mut(&mut backend.shared).unwrap().channel = add_launcher_core::nightly::InstallChannel::Nightly;
         backend.pins = None;
         let stable_record = root.path().join("versions.json");
         std::fs::write(&stable_record, "stable choices stay here").unwrap();
@@ -4545,7 +4544,7 @@ prerelease = true
             versions: std::collections::BTreeMap::from([(APP.into(), VersionTrack::Pinned(release.tag.clone()))]),
             ..Default::default()
         };
-        let platform = Platform { os: Os::Windows, arch: artcraft_launcher_core::Arch::X64 };
+        let platform = Platform { os: Os::Windows, arch: add_launcher_core::Arch::X64 };
         let result = install_plan(app, Some(release), Some(platform), &options, (None, None), Asking::Install);
         assert!(result.is_err());
     }
@@ -4559,9 +4558,9 @@ prerelease = true
             std::fs::write(&stable_record, b"stable record stays byte exact").unwrap();
             std::fs::write(&stable_data, b"stable user data stays byte exact").unwrap();
             let mut backend = backend(root.path(), Platform { os: Os::Windows, arch: Arch::X64 }, None);
-            Arc::get_mut(&mut backend.shared).unwrap().channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+            Arc::get_mut(&mut backend.shared).unwrap().channel = add_launcher_core::nightly::InstallChannel::Nightly;
             backend.pins = None;
-            backend.paths = backend.paths.for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+            backend.paths = backend.paths.for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
             backend.shared.options.lock().unwrap().nightly_enabled = enabled;
             backend.spawn = Arc::new(|_| panic!("nightly InstallAll must not spawn, install or detect OS applications"));
             let before = backend.shared.manifest.lock().unwrap().clone();
@@ -4591,7 +4590,7 @@ prerelease = true
         for enabled in [false, true] {
             let root = tempfile::tempdir().unwrap();
             let mut backend = backend(root.path(), Platform { os: Os::Windows, arch: Arch::X64 }, None);
-            Arc::get_mut(&mut backend.shared).unwrap().channel = artcraft_launcher_core::nightly::InstallChannel::Nightly;
+            Arc::get_mut(&mut backend.shared).unwrap().channel = add_launcher_core::nightly::InstallChannel::Nightly;
             backend.pins = None;
             backend.shared.options.lock().unwrap().nightly_enabled = enabled;
             JOB_PREPARATION_EFFECTS.with(|effects| *effects.borrow_mut() = Some(Vec::new()));
@@ -4664,7 +4663,7 @@ prerelease = true
     /// A copy of [`APP`] at `version`, installed the way `source` says.
     fn copy_of(version: &str, source: InstallSource, location: &str) -> Installed {
         Installed {
-            version: artcraft_launcher_core::version::parse(version),
+            version: add_launcher_core::version::parse(version),
             source,
             location: location.into(),
             package: None,
@@ -4676,7 +4675,7 @@ prerelease = true
 
     /// `release(v)` with its version known, so it is on the stable track.
     fn stable(v: &str) -> Release {
-        Release { version: artcraft_launcher_core::version::parse(v), ..release(v) }
+        Release { version: add_launcher_core::version::parse(v), ..release(v) }
     }
 
     /// Makes the backend's view of what this system can install `available` (as if just asked),
@@ -4693,20 +4692,20 @@ prerelease = true
     #[test]
     fn installability_is_told_with_the_release_or_copy_it_depends_on() {
         let app = CraftApp::by_id(APP).unwrap();
-        let platform = Platform { os: Os::MacOs, arch: Arch::Arm64 };
+        let platform = Platform { os: Os::Windows, arch: Arch::X64 };
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
-        system_installs(&backend, vec![PackageKind::Dmg]);
+        system_installs(&backend, vec![PackageKind::Msi]);
 
         publish_latest(app, LatestRelease::Found(stable("0.5.0")), Origin::GitHub, &backend.shared, Some(platform));
         assert_eq!(told(backend.poll()), ["latest"], "nothing installed: no answer");
 
-        publish_detected(app, Some(copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app")), &backend.shared, Some(platform));
+        publish_detected(app, Some(copy_of("0.4.0", InstallSource::Launcher, r"C:\Program Files\ADD Photo")), &backend.shared, Some(platform));
         assert_eq!(told(backend.poll()), ["installable true", "detected"]);
 
-        let mut windows_only = stable("0.6.0");
-        windows_only.assets.retain(|a| a.name.contains("windows"));
-        check_app(app, Some(LatestRelease::Found(windows_only)), Origin::GitHub, app.repo, &backend.shared, &backend.paths, Some(platform));
+        let mut mac_only = stable("0.6.0");
+        mac_only.assets.retain(|a| a.name.contains("macos"));
+        check_app(app, Some(LatestRelease::Found(mac_only)), Origin::GitHub, app.repo, &backend.shared, &backend.paths, Some(platform));
         assert_eq!(told(backend.poll()), ["installable false", "latest"]);
         check_app(app, Some(LatestRelease::Found(stable("0.6.0"))), Origin::GitHub, app.repo, &backend.shared, &backend.paths, Some(platform));
         assert_eq!(told(backend.poll()), ["installable true", "latest"]);
@@ -4729,7 +4728,7 @@ prerelease = true
         let offered = |updating: bool, release: Release| {
             let dir = tempfile::tempdir().unwrap();
             let mut backend = backend(dir.path(), platform, None);
-            let install = crate::self_update::Install::Portable(dir.path().join("artcraft-launcher.exe"));
+            let install = crate::self_update::Install::Portable(dir.path().join("add-launcher.exe"));
             assert!(backend.shared.self_install.set(Some(install)).is_ok());
             assert!(backend.shared.self_updating.set(updating).is_ok());
             *backend.shared.launcher_release.lock().unwrap() = Some((release, String::new()));
@@ -4745,8 +4744,8 @@ prerelease = true
             }
             (offered, backend.launcher_kind())
         };
-        let portable = release("artcraft-launcher-0.9.0-windows-x64-portable.zip");
-        let msi_only = release("artcraft-launcher-0.9.0-windows-x64.msi");
+        let portable = release("add-launcher-0.9.0-windows-x64-portable.zip");
+        let msi_only = release("add-launcher-0.9.0-windows-x64.msi");
         assert_eq!(offered(true, portable.clone()), (true, Some(PackageKind::PortableZip)));
         assert_eq!(offered(false, portable), (false, Some(PackageKind::PortableZip)), "a copy that can't update itself (unsigned on Windows)");
         assert_eq!(offered(true, msi_only), (false, Some(PackageKind::PortableZip)), "a release without a file for this copy");
@@ -4758,12 +4757,12 @@ prerelease = true
     #[test]
     fn a_plan_report_answers_installability_with_the_current_settings() {
         let app = CraftApp::by_id(APP).unwrap();
-        let platform = Platform { os: Os::MacOs, arch: Arch::Arm64 };
+        let platform = Platform { os: Os::Windows, arch: Arch::X64 };
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
-        system_installs(&backend, vec![PackageKind::Dmg]);
+        system_installs(&backend, vec![PackageKind::Msi]);
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.6.0"));
-        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app"));
+        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, r"C:\Program Files\ADD Photo"));
         let installable = |events: Vec<Event>| told(events).into_iter().filter(|t| t.starts_with("installable")).collect::<Vec<_>>();
 
         report_partial(app, &backend.shared, &backend.paths, Some(platform));
@@ -4779,13 +4778,13 @@ prerelease = true
     #[test]
     fn an_answer_under_the_reporting_lock_never_probes_the_system() {
         let app = CraftApp::by_id(APP).unwrap();
-        let platform = Platform { os: Os::MacOs, arch: Arch::Arm64 };
+        let platform = Platform { os: Os::Windows, arch: Arch::X64 };
         let dir = tempfile::tempdir().unwrap();
         let backend = backend(dir.path(), platform, None);
         let asked = Instant::now().checked_sub(SYSTEM_KINDS_FOR * 2).unwrap_or_else(Instant::now);
-        *backend.shared.system.lock().unwrap() = Some((asked, install::SystemKinds { available: vec![PackageKind::Dmg], can_pacman: false }));
+        *backend.shared.system.lock().unwrap() = Some((asked, install::SystemKinds { available: vec![PackageKind::Msi], can_pacman: false }));
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.6.0"));
-        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app"));
+        backend.shared.installed.lock().unwrap().insert(APP.to_string(), copy_of("0.4.0", InstallSource::Launcher, r"C:\Program Files\ADD Photo"));
 
         let answer = {
             let _reporting = backend.shared.reporting.lock().unwrap();
@@ -4805,7 +4804,7 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let backend = backend(dir.path(), platform, None);
         system_installs(&backend, vec![PackageKind::Dmg]);
-        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app");
+        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/ADD Photo.app");
         publish_detected(app, Some(installed.clone()), &backend.shared, Some(platform));
         let shared = backend.shared.clone();
         let publisher = std::thread::spawn(move || {
@@ -4838,12 +4837,12 @@ prerelease = true
     #[test]
     fn installability_follows_the_current_settings() {
         let app = CraftApp::by_id(APP).unwrap();
-        let platform = Platform { os: Os::MacOs, arch: Arch::Arm64 };
+        let platform = Platform { os: Os::Windows, arch: Arch::X64 };
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
-        system_installs(&backend, vec![PackageKind::Dmg]);
+        system_installs(&backend, vec![PackageKind::Msi]);
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.6.0"));
-        let installed = copy_of("0.4.0", InstallSource::Launcher, "/Applications/PhotoCraft.app");
+        let installed = copy_of("0.4.0", InstallSource::Launcher, r"C:\Program Files\ADD Photo");
 
         publish_detected(app, Some(installed.clone()), &backend.shared, Some(platform));
         assert_eq!(told(backend.poll()), ["installable true", "detected"]);
@@ -4866,7 +4865,7 @@ prerelease = true
         // Nothing this system could download: only `flatpak update` can say yes.
         system_installs(&backend, Vec::new());
         backend.shared.latest.lock().unwrap().insert(APP.to_string(), stable("0.5.0"));
-        let flatpark = Installed { externally_managed: true, ..copy_of("0.5.0", InstallSource::Flatpak, "ai.storyteller.photocraft") };
+        let flatpark = Installed { externally_managed: true, ..copy_of("0.5.0", InstallSource::Flatpak, "com.addindividualsolutions.add-photo") };
         let options = BackendOptions::default();
         assert_eq!(repository_update(app, Some(&flatpark), &options).map(|u| u.is_ok()), Some(cfg!(target_os = "linux")));
 
@@ -4996,7 +4995,7 @@ prerelease = true
         };
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
-        let ids: Vec<&str> = artcraft_launcher_core::SUITE.iter().filter(|app| app.runs_on(platform.os)).map(|app| app.id).take(3).collect();
+        let ids: Vec<&str> = add_launcher_core::SUITE.iter().filter(|app| app.runs_on(platform.os)).map(|app| app.id).take(3).collect();
         assert_eq!(ids.len(), 3);
         type Held = Vec<Box<dyn FnOnce() + Send>>;
         let held: Arc<Mutex<Held>> = Arc::default();
@@ -5023,7 +5022,7 @@ prerelease = true
         assert!(!ids.iter().any(|id| backend.shared.jobs.lock().unwrap().contains_key(*id)), "and the jobs are free again");
     }
 
-    /// Wherever the tests run: with or without a PhotoCraft installed on the machine (here a
+    /// Wherever the tests run: with or without a ADD Photo installed on the machine (here a
     /// stubbed host Flatpak, newer than any release the backend knows), JobFinished observers see
     /// the job's final busy state and download plan.
     #[test]
@@ -5034,8 +5033,8 @@ prerelease = true
         let host_flatpak = || Installed {
             version: version::parse("99.0.0"),
             source: InstallSource::Flatpak,
-            location: "ai.storyteller.photocraft".into(),
-            package: Some("ai.storyteller.photocraft".into()),
+            location: "com.addindividualsolutions.add-photo".into(),
+            package: Some("com.addindividualsolutions.add-photo".into()),
             externally_managed: false,
             origin: None,
             installation: Some("system".into()),
@@ -5171,7 +5170,7 @@ prerelease = true
             Installed {
                 version: None,
                 source: InstallSource::Msi,
-                location: r"C:\Apps\PhotoCraft\photocraft.exe".into(),
+                location: r"C:\Apps\ADD Photo\add-photo.exe".into(),
                 package: None,
                 externally_managed: false,
                 origin: None,
@@ -5376,13 +5375,13 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let mut backend = backend(dir.path(), platform, None);
         let mut options = BackendOptions::default();
-        options.versions.insert("pdfcraft".into(), VersionTrack::Pinned("v0.13.0".into()));
+        options.versions.insert("add-pdf".into(), VersionTrack::Pinned("v0.13.0".into()));
         backend.send(Command::Configure(options));
         let pins = craft_update::pins::Pins::load(&dir.path().join("versions.json"));
-        assert_eq!(pins.track("pdfcraft"), Some(craft_update::pins::VersionTrack::Pinned("v0.13.0".into())));
+        assert_eq!(pins.track("add-pdf"), Some(craft_update::pins::VersionTrack::Pinned("v0.13.0".into())));
         backend.send(Command::Configure(BackendOptions::default()));
         let pins = craft_update::pins::Pins::load(&dir.path().join("versions.json"));
-        assert_eq!(pins.choice("pdfcraft"), craft_update::pins::Choice::Stable);
+        assert_eq!(pins.choice("add-pdf"), craft_update::pins::Choice::Stable);
     }
 
     #[test]
@@ -5459,7 +5458,7 @@ prerelease = true
         let landed_after = |error: &str| landed_despite(error, before.as_ref(), after.as_ref(), &latest);
         // An app's own failure stands, even if its new version shows up (an MSI or AppImage that
         // reported an error, a cancelled or dismissed prompt, a pause).
-        let paused = artcraft_launcher_core::protocol::PAUSED;
+        let paused = add_launcher_core::protocol::PAUSED;
         for error in [
             "the Windows Installer stopped with error 1603",
             "couldn't copy the AppImage",
@@ -5479,20 +5478,20 @@ prerelease = true
     #[test]
     fn the_launcher_gives_up_waiting_and_names_the_busy_apps() {
         let jobs = Mutex::new(HashMap::new());
-        for id in [LAUNCHER_ID, "photocraft"] {
+        for id in [LAUNCHER_ID, "add-photo"] {
             jobs.lock().unwrap().insert(id.to_string(), Arc::new(Stop::default()));
         }
         let restarting = AtomicBool::new(false);
         let error = claim_restart(&jobs, &restarting, &Stop::default(), Duration::from_millis(300), &mut || {}).unwrap_err();
-        assert!(error.contains("PhotoCraft was still installing") && error.contains("cancel it"), "{error}");
+        assert!(error.contains("ADD Photo was still installing") && error.contains("cancel it"), "{error}");
         assert!(!restarting.load(Ordering::SeqCst));
-        assert!(restart_blocked(vec!["WordCraft", "FilmCraft"]).contains("FilmCraft, WordCraft were still installing"));
+        assert!(restart_blocked(vec!["ADD Word", "ADD Film"]).contains("ADD Film, ADD Word were still installing"));
     }
 
     #[test]
     fn the_launcher_restarts_only_once_every_other_job_has_ended() {
         let jobs = Mutex::new(HashMap::new());
-        for id in [LAUNCHER_ID, "photocraft", "filmcraft"] {
+        for id in [LAUNCHER_ID, "add-photo", "add-film"] {
             jobs.lock().unwrap().insert(id.to_string(), Arc::new(Stop::default()));
         }
         let restarting = AtomicBool::new(false);
@@ -5503,10 +5502,10 @@ prerelease = true
             let claim = scope.spawn(move || claim_restart(jobs, restarting, stop, RESTART_WAIT, &mut || waiting.send(()).unwrap()));
             waits.recv().unwrap();
             // One install ends; another is still running or queued.
-            jobs.lock().unwrap().remove("photocraft");
+            jobs.lock().unwrap().remove("add-photo");
             std::thread::sleep(Duration::from_millis(250));
             assert!(!claim.is_finished() && !restarting.load(Ordering::SeqCst));
-            jobs.lock().unwrap().remove("filmcraft");
+            jobs.lock().unwrap().remove("add-film");
             assert_eq!(claim.join().unwrap(), Ok(()));
         });
         assert!(restarting.load(Ordering::SeqCst));
@@ -5521,7 +5520,7 @@ prerelease = true
     #[test]
     fn a_cancelled_launcher_update_stops_waiting_and_claims_nothing() {
         let jobs =
-            Mutex::new(HashMap::from([(LAUNCHER_ID.to_string(), Arc::new(Stop::default())), ("photocraft".to_string(), Arc::new(Stop::default()))]));
+            Mutex::new(HashMap::from([(LAUNCHER_ID.to_string(), Arc::new(Stop::default())), ("add-photo".to_string(), Arc::new(Stop::default()))]));
         let restarting = AtomicBool::new(false);
         let stop = Stop::default();
         let (waiting, waits) = mpsc::channel();
@@ -5538,15 +5537,15 @@ prerelease = true
     #[test]
     fn a_launcher_release_without_a_file_for_this_copy_is_offered_as_a_download() {
         use crate::self_update::Install;
-        // ArtCraft Launcher v0.17.0's macOS file: the disk image only.
-        let name = "artcraft-launcher-0.17.0-macos-universal.dmg";
+        // ADD Launcher v0.17.0's macOS file: the disk image only.
+        let name = "add-launcher-0.17.0-macos-universal.dmg";
         let release = Release {
             assets: vec![Asset { name: name.into(), size: 1, url: format!("https://example.invalid/{name}"), sha256: None }],
             ..Release::default()
         };
         let mac = Platform { os: Os::MacOs, arch: Arch::Arm64 };
         for (install, updates) in
-            [(Install::MacApp("/Applications/ArtCraft Launcher.app".into()), true), (Install::Standalone("/tmp/artcraft-launcher".into()), false)]
+            [(Install::MacApp("/Applications/ADD Launcher.app".into()), true), (Install::Standalone("/tmp/add-launcher".into()), false)]
         {
             let dir = tempfile::tempdir().unwrap();
             let mut backend = backend(dir.path(), mac, None);

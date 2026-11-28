@@ -2,20 +2,20 @@
 #![cfg(windows)]
 #![allow(clippy::unwrap_used)]
 
-use artcraft_launcher_core::protocol::InstallLocations;
-use artcraft_launcher_core::release::{Asset, Release};
-use artcraft_launcher_core::{CraftApp, InstallSource, Installed, PackageKind, version};
-use artcraft_launcher_native::http::{Http, Stop};
-use artcraft_launcher_native::install::{self, Job};
-use artcraft_launcher_native::paths::Paths;
+use add_launcher_core::protocol::InstallLocations;
+use add_launcher_core::release::{Asset, Release};
+use add_launcher_core::{CraftApp, InstallSource, Installed, PackageKind, version};
+use add_launcher_native::http::{Http, Stop};
+use add_launcher_native::install::{self, Job};
+use add_launcher_native::paths::Paths;
 
 #[test]
 fn uncertain_msi_updates_do_not_download_or_start_an_installer() {
-    let app = CraftApp::by_id("photocraft").unwrap();
+    let app = CraftApp::by_id("add-photo").unwrap();
     let release = Release { tag: "99.0.0".into(), version: version::parse("99.0.0"), ..Default::default() };
     // No HTTP request should reach this URL, and it cannot contact a live service if regressed.
     let asset =
-        Asset { name: "photocraft-99.0.0-windows-x64.msi".into(), url: "http://127.0.0.1:9/must-not-download.msi".into(), ..Default::default() };
+        Asset { name: "add-photo-99.0.0-windows-x64.msi".into(), url: "http://127.0.0.1:9/must-not-download.msi".into(), ..Default::default() };
     let http = Http::new().unwrap();
     let stop = Stop::default();
     let locations = InstallLocations::default();

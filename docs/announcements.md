@@ -1,3 +1,9 @@
+> [!NOTE]
+> **Switched off in ADD Launcher.** ADD has no signed catalog, announcements or Nightly builds of
+> its own, and no signing key: the launcher never fetches announcements and contacts no ArtCraft
+> service. The code and this page stay so the upstream sync keeps applying. See
+> [`ADD-LAUNCHER-PLAN.md`](ADD-LAUNCHER-PLAN.md).
+
 # Announcements and alerts
 
 The launcher shows notices only from a file on the website, signed like the hosted catalog
@@ -16,8 +22,8 @@ with no rows is valid); launchers drop them at their next successful fetch.
 
 ```toml
 [[announcements]]
-id = "anicraft-launch"            # letters, digits, - _ . (at most 80); never reuse an id
-title = "AniCraft joins the Craft App Suite"
+id = "add-ani-launch"            # letters, digits, - _ . (at most 80); never reuse an id
+title = "ADD Ani joins the ADD apps"
 body = "Plain text, no markup."
 link = "https://getartcraft.com/" # optional, https only
 published = "2026-11-21T10:00:00Z" # optional; a future date waits until then
@@ -26,7 +32,7 @@ expires = "2026-12-21T00:00:00Z"   # optional; hidden from then on
 [[alerts]]
 id = "security-2026-11"
 title = "Security update"
-body = "Update PdfCraft to 1.4.2."
+body = "Update ADD PDF to 1.4.2."
 expires = "2026-12-01T00:00:00Z"
 ```
 

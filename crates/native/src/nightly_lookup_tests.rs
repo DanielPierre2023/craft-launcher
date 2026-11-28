@@ -1,13 +1,13 @@
 use super::*;
-use artcraft_launcher_core::release::Priority;
-use artcraft_launcher_core::{Arch, Os};
+use add_launcher_core::release::Priority;
+use add_launcher_core::{Arch, Os};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::cell::Cell;
 
 const NOW: i64 = 1_795_190_400;
 fn app() -> &'static CraftApp {
-    CraftApp::by_id("photocraft").unwrap()
+    CraftApp::by_id("add-photo").unwrap()
 }
 fn platform() -> Platform {
     Platform { os: Os::Linux, arch: Arch::X64 }
@@ -24,7 +24,7 @@ fn api(page: usize) -> String {
 }
 
 /// `key()` is what the Nightly scheduling state is saved under, and it contains the adapter's
-/// Debug name. PhotoCraft's three keys read exactly as they did before the adapter became a table
+/// Debug name. ADD Photo's three keys read exactly as they did before the adapter became a table
 /// row; a changed Debug name would silently drop every existing user's saved scheduling state.
 #[test]
 fn every_app_is_verified_within_six_hours_under_the_developers_budget() {
@@ -201,22 +201,25 @@ fn invalidate_forgets_a_sweeps_deferred_snapshot() {
 fn persisted_scheduling_keys_keep_each_apps_existing_identity() {
     assert_eq!(
         key(app(), Platform { os: Os::Linux, arch: Arch::X64 }),
-        "craft-nightly/v1:storytold/photocraft:photocraft:Linux:X64:PhotoCraftLinuxV1"
+        "craft-nightly/v1:DanielPierre2023/add-photo:add-photo:Linux:X64:ADDPhotoLinuxV1"
     );
     assert_eq!(
         key(app(), Platform { os: Os::Windows, arch: Arch::X64 }),
-        "craft-nightly/v1:storytold/photocraft:photocraft:Windows:X64:PhotoCraftWindowsV1"
+        "craft-nightly/v1:DanielPierre2023/add-photo:add-photo:Windows:X64:ADDPhotoWindowsV1"
     );
     assert_eq!(
         key(app(), Platform { os: Os::MacOs, arch: Arch::Arm64 }),
-        "craft-nightly/v1:storytold/photocraft:photocraft:MacOs:Arm64:PhotoCraftMacV1"
+        "craft-nightly/v1:DanielPierre2023/add-photo:add-photo:MacOs:Arm64:ADDPhotoMacV1"
     );
-    let cad = CraftApp::by_id("cadcraft").unwrap();
-    assert_eq!(key(cad, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:storytold/cadcraft:cadcraft:Linux:X64:CADCraftLinuxV1");
-    assert_eq!(key(cad, Platform { os: Os::Windows, arch: Arch::X64 }), "craft-nightly/v1:storytold/cadcraft:cadcraft:Windows:X64:CADCraftWindowsV1");
+    let cad = CraftApp::by_id("add-cad").unwrap();
+    assert_eq!(key(cad, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:DanielPierre2023/add-cad:add-cad:Linux:X64:ADDCADLinuxV1");
+    assert_eq!(
+        key(cad, Platform { os: Os::Windows, arch: Arch::X64 }),
+        "craft-nightly/v1:DanielPierre2023/add-cad:add-cad:Windows:X64:ADDCADWindowsV1"
+    );
     // An app with no Nightly row keeps its one shared unsupported identity, as before the table.
-    let pdf = CraftApp::by_id("pdfcraft").unwrap();
-    assert_eq!(key(pdf, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:storytold/pdfcraft:pdfcraft:Linux:X64:unsupported");
+    let pdf = CraftApp::by_id("add-pdf").unwrap();
+    assert_eq!(key(pdf, Platform { os: Os::Linux, arch: Arch::X64 }), "craft-nightly/v1:DanielPierre2023/add-pdf:add-pdf:Linux:X64:unsupported");
 }
 
 /// Entirely synthetic metadata/body fixture; its payload is never downloaded or executed.
@@ -227,12 +230,12 @@ pub(crate) fn candidate(tag: &str, linux: bool) -> (Value, String, Vec<u8>) {
     } else {
         ("macos", "aarch64", "portable_zip", "macos-aarch64-nightly.zip")
     };
-    let name = format!("photocraft-{version}-{suffix}");
+    let name = format!("add-photo-{version}-{suffix}");
     let prefix = format!("https://github.com/{}/releases/download/{tag}/", app().repo);
-    let mut value = json!({"schema":"craft-nightly/v2","channel":"nightly","app":"photocraft","repository":app().repo,
+    let mut value = json!({"schema":"craft-nightly/v2","channel":"nightly","app":"add-photo","repository":app().repo,
         "tag":tag,"source_commit":"abcdefabcdefabcdefabcdefabcdefabcdefabcd","published_at":NOW,
         "artifacts":[{"target":{"os":os,"arch":arch,"format":format},"asset":{"name":name,"url":format!("{prefix}{name}"),"size":123,"sha256":"a".repeat(64)},
-            "isolation":{"package_identity":"ai.storyteller.photocraft.nightly","profile_contract":"nightly","profile_version":1,"associations":"none"}}]});
+            "isolation":{"package_identity":"com.addindividualsolutions.add-photo.nightly","profile_contract":"nightly","profile_version":1,"associations":"none"}}]});
     let signature_name = format!("{name}.asc");
     if linux {
         value["artifacts"][0]["signature"] =
@@ -261,7 +264,7 @@ fn ask(data: &BTreeMap<String, Vec<u8>>) -> Outcome {
 }
 pub(crate) fn verified(run: u64) -> VerifiedRelease {
     let (item, _, body) = candidate(&tag(run), true);
-    let release = artcraft_launcher_core::release::parse_github_release(&item.to_string(), app().repo).unwrap();
+    let release = add_launcher_core::release::parse_github_release(&item.to_string(), app().repo).unwrap();
     crate::nightly::verified_descriptor(app(), release, &body, platform()).unwrap().unwrap()
 }
 
@@ -444,7 +447,7 @@ fn fresh_off_and_off_during_a_response_make_no_followup_request_or_selection() {
 #[test]
 fn metadata_keeps_attempt_and_verified_success_distinct_without_body_or_token_cache() {
     let temp = tempfile::tempdir().unwrap();
-    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
     let key = key(app(), platform());
     let mut state = State::default();
     assert_eq!(state.begin(std::slice::from_ref(&key), &Default::default(), NOW, false, true).as_slice(), std::slice::from_ref(&key));
@@ -528,7 +531,7 @@ fn scheduling_write_refuses_shared_or_aliased_files_without_touching_stable_data
     let stable = Paths::under(&temp.path().canonicalize().unwrap());
     std::fs::create_dir_all(&stable.data).unwrap();
     std::fs::write(stable.manifest(), b"stable sentinel").unwrap();
-    let paths = stable.clone().for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+    let paths = stable.clone().for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
     std::fs::create_dir_all(&paths.data).unwrap();
     std::fs::hard_link(stable.manifest(), paths.nightly_checks()).unwrap();
     let state = State::default();
@@ -699,7 +702,7 @@ fn equal_semver_build_metadata_and_optional_v_use_the_same_lexical_identity_tie(
 #[test]
 fn malformed_existing_metadata_is_not_fresh_absence_and_requires_valid_reload() {
     let temp = tempfile::tempdir().unwrap();
-    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
     let row = key(app(), platform());
     let mut fresh = State::load(&paths);
     assert!(!fresh.begin(std::slice::from_ref(&row), &Default::default(), NOW, false, true).is_empty());
@@ -740,7 +743,7 @@ fn review_probe_ordinary_release_tags_do_not_poison_nightly_lookup() {
 
 #[test]
 fn shared_selection_core_and_native_rank_one_mixed_canonical_list_identically() {
-    use artcraft_launcher_core::protocol::VersionTrack;
+    use add_launcher_core::protocol::VersionTrack;
     let high = tag(20);
     let bare = high.strip_prefix('v').unwrap();
     let expected = format!("{bare}+aaa");
@@ -763,8 +766,8 @@ fn shared_selection_core_and_native_rank_one_mixed_canonical_list_identically() 
         if rotation == 1 {
             permutation.reverse();
         }
-        let core = artcraft_launcher_core::release::parse_github_versions(&serde_json::to_string(&permutation).unwrap(), app().repo).unwrap();
-        let selected = artcraft_launcher_core::release::choose_version(&core, &VersionTrack::Nightly).unwrap();
+        let core = add_launcher_core::release::parse_github_versions(&serde_json::to_string(&permutation).unwrap(), app().repo).unwrap();
+        let selected = add_launcher_core::release::choose_version(&core, &VersionTrack::Nightly).unwrap();
         assert_eq!(selected.tag, expected);
         // Only the winner's body exists: dominated descriptor bodies are not newly fetched.
         let data = fixtures(permutation, vec![winner_body.clone().unwrap()]);
@@ -774,13 +777,13 @@ fn shared_selection_core_and_native_rank_one_mixed_canonical_list_identically() 
 }
 #[test]
 fn shared_selection_native_missing_winning_evidence_is_not_an_ordinary_checksum_filter() {
-    use artcraft_launcher_core::protocol::VersionTrack;
+    use add_launcher_core::protocol::VersionTrack;
     let (low, url, body) = candidate(&tag(10), true);
     let (mut high, _, _) = candidate(&tag(20), true);
     high["assets"] = json!([]);
     let items = vec![low, high];
-    let core = artcraft_launcher_core::release::parse_github_versions(&serde_json::to_string(&items).unwrap(), app().repo).unwrap();
-    assert_eq!(artcraft_launcher_core::release::choose_version(&core, &VersionTrack::Nightly).unwrap().tag, tag(10));
+    let core = add_launcher_core::release::parse_github_versions(&serde_json::to_string(&items).unwrap(), app().repo).unwrap();
+    assert_eq!(add_launcher_core::release::choose_version(&core, &VersionTrack::Nightly).unwrap().tag, tag(10));
     assert!(
         matches!(ask(&fixtures(items, vec![(url, body)])), Outcome::Indeterminate(_)),
         "the native channel must not silently turn missing winning evidence into a lower verified selection"
@@ -812,10 +815,10 @@ fn signed_catalog_selects_all_due_apps_without_the_fallback_cap() {
     assert_eq!(state.begin(&keys, &BTreeSet::new(), NOW, false, true), keys);
 }
 
-pub(crate) fn catalog_fixture(tag: &str, linux: bool) -> (artcraft_launcher_core::feed::Feed, String, Vec<u8>) {
-    use artcraft_launcher_core::feed::{Feed, FeedApp, FeedRelease};
+pub(crate) fn catalog_fixture(tag: &str, linux: bool) -> (add_launcher_core::feed::Feed, String, Vec<u8>) {
+    use add_launcher_core::feed::{Feed, FeedApp, FeedRelease};
     let (item, url, body) = candidate(tag, linux);
-    let release = artcraft_launcher_core::release::parse_github_release(&item.to_string(), app().repo).unwrap();
+    let release = add_launcher_core::release::parse_github_release(&item.to_string(), app().repo).unwrap();
     let feed = Feed {
         channel_aware: true,
         last_fetched: Some(NOW),
@@ -900,22 +903,26 @@ fn catalog_without_the_current_platform_target_is_not_authoritative_absence() {
 
 #[test]
 fn catalog_uses_each_admitted_app_and_platform_row() {
-    use artcraft_launcher_core::feed::{Feed, FeedApp, FeedRelease};
+    use add_launcher_core::feed::{Feed, FeedApp, FeedRelease};
     let mut checked = 0;
-    for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|app| app.has_separate_nightly_channel()) {
+    for app in add_launcher_core::hosted_catalog::apps().iter().filter(|app| app.has_separate_nightly_channel()) {
         for (platform, os, arch, format, suffix) in [
             (Platform { os: Os::Linux, arch: Arch::X64 }, "linux", "x86_64", "tar_gz", "linux-x86_64-nightly.tar.gz"),
             (Platform { os: Os::MacOs, arch: Arch::Arm64 }, "macos", "aarch64", "portable_zip", "macos-aarch64-nightly.zip"),
             (Platform { os: Os::Windows, arch: Arch::X64 }, "windows", "x86_64", "portable_zip", "windows-x86_64-nightly.zip"),
         ] {
-            let adapter = crate::nightly_profile::admit_new(app, platform).unwrap();
+            // ADD's apps have no stable Apple team, so no Mac row is admitted for them.
+            let Ok(adapter) = crate::nightly_profile::admit_new(app, platform) else {
+                assert_eq!(platform.os, Os::MacOs, "{} {platform:?}", app.id);
+                continue;
+            };
             let tag = tag(20);
             let version = version::parse(&tag).unwrap();
             let prefix = format!("https://github.com/{}/releases/download/{tag}/", app.repo);
             let name = format!("{}-{version}-{suffix}", app.id);
             let url = format!("{prefix}{name}");
             let sha = "a".repeat(64);
-            let mut artifact = json!({"target":{"os":os,"arch":arch,"format":format}, "asset":{"name":name,"url":url,"size":123,"sha256":sha},"isolation":{"package_identity":format!("ai.storyteller.{}.nightly",app.id),"profile_contract":"nightly","profile_version":1,"associations":"none"}});
+            let mut artifact = json!({"target":{"os":os,"arch":arch,"format":format}, "asset":{"name":name,"url":url,"size":123,"sha256":sha},"isolation":{"package_identity":format!("com.addindividualsolutions.{}.nightly",app.id),"profile_contract":"nightly","profile_version":1,"associations":"none"}});
             let mut assets = vec![(name.clone(), 123, url, Some(sha))];
             if os == "linux" {
                 let signature = format!("{name}.asc");
@@ -968,7 +975,8 @@ fn catalog_uses_each_admitted_app_and_platform_row() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 3 * artcraft_launcher_core::hosted_catalog::apps().iter().filter(|app| app.has_separate_nightly_channel()).count());
+    // Linux and Windows for each app; no Mac row is admitted for ADD's apps (see above).
+    assert_eq!(checked, 2 * add_launcher_core::hosted_catalog::apps().iter().filter(|app| app.has_separate_nightly_channel()).count());
 }
 
 #[test]
@@ -1207,7 +1215,7 @@ fn generated_catalog_time_does_not_refresh_old_reconciliation() {
 #[test]
 fn queued_apps_keep_previous_attempts_across_process_exit_and_server_backoff() {
     let temp = tempfile::tempdir().unwrap();
-    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+    let paths = Paths::under(&temp.path().canonicalize().unwrap()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
     let keys = vec!["first".to_string(), "second".to_string(), "third".to_string()];
     let mut state = State::default();
     assert_eq!(state.begin(&keys, &Default::default(), NOW, false, true), keys);

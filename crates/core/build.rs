@@ -1,29 +1,42 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+//! Generates the compiled app suite from the checked-in `catalog.toml`.
+//!
+//! ADD Launcher's app list is `crates/core/catalog.toml`, reviewed like code: the build reads it
+//! and the 128 px icons it names (each checked against its SHA-256) and makes no network
+//! request. Upstream's build downloaded storytold's signed website catalog here instead.
+//!
+//! Outputs in `OUT_DIR`: `catalog.rs` (`SUITE`), `details.rs` (`DETAILS`), `app_icons.rs`,
+//! `app-icons/<id>.png`, `installer-apps.txt` (official ids, for the Windows installer artwork)
+//! and `catalog.toml`, the same list in the hosted-catalog schema `hosted_catalog` parses, so the
+//! switched-off hosted-catalog code keeps a real document to check against.
+
 use std::error::Error;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 use std::{env, fs};
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use ed25519_dalek::{Signature, VerifyingKey, pkcs8::DecodePublicKey};
 use serde::Deserialize;
 use sha2::{Digest as _, Sha256};
 
-const CATALOG_URL: &str = "https://getartcraft.com/launcher-catalog.toml";
-const SIGNATURE_URL: &str = "https://getartcraft.com/launcher-catalog.toml.sig";
-const PUBLIC_KEY_PEM: &str = include_str!("assets/launcher-catalog-public-key.pem");
+const CATALOG: &str = "catalog.toml";
 const MAX_CATALOG_BYTES: usize = 1 << 20;
-const MAX_SIGNATURE_BYTES: usize = 128;
 const MAX_ICON_BYTES: usize = 256 << 10;
+/// Where upstream's hosted catalog keeps its icons. Only written into the generated hosted-schema
+/// copy, whose policy check expects it; nothing fetches it (the hosted catalog is switched off).
+const HOSTED_ICON_BASE: &str = "https://getartcraft.com/launcher-app-icons";
+/// The test key's seed under the `test-support` feature: public, and the same bytes as
+/// `hosted_catalog::TEST_CATALOG_SEED`. Nothing a shipped build trusts is signed with it.
+const TEST_CATALOG_SEED: [u8; 32] = [42; 32];
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Manifest {
     apps: Vec<App>,
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct App {
     id: String,
     name: String,
@@ -46,32 +59,28 @@ struct App {
     site: Option<String>,
     mac_team: Option<String>,
     mac_bundle_name: Option<String>,
-    icon_url: String,
+    icon: String,
     icon_sha256: String,
+    desktop_categories: Vec<String>,
+    startup_wm_class: String,
     details: Option<Details>,
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Details {
     headline: String,
     about: String,
     platforms: String,
     #[serde(default)]
     features: Vec<Feature>,
-    #[serde(default)]
-    shots: Vec<Shot>,
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Feature {
     title: String,
     text: String,
-}
-
-#[derive(Deserialize)]
-struct Shot {
-    key: String,
-    caption: String,
 }
 
 fn optional(s: &Option<String>) -> String {
@@ -80,16 +89,6 @@ fn optional(s: &Option<String>) -> String {
 
 fn slice(items: &[String]) -> String {
     format!("&{items:?}")
-}
-
-fn verify_signature(bytes: &[u8], signature: &[u8], key: &VerifyingKey) -> Result<(), String> {
-    if bytes.len() > MAX_CATALOG_BYTES || signature.len() > MAX_SIGNATURE_BYTES {
-        return Err("catalog or signature exceeds byte limit".into());
-    }
-    let encoded = std::str::from_utf8(signature).map_err(|_| "signature is not UTF-8")?.trim();
-    let decoded = STANDARD.decode(encoded).map_err(|_| "invalid base64 signature")?;
-    let sig = Signature::from_slice(&decoded).map_err(|_| "invalid Ed25519 signature length")?;
-    key.verify_strict(bytes, &sig).map_err(|_| "catalog signature does not match the pinned key".into())
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -101,160 +100,153 @@ fn sha256_hex(bytes: &[u8]) -> String {
     out
 }
 
-fn build_agent() -> ureq::Agent {
-    let tls = ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
-    let config = ureq::Agent::config_builder()
-        .tls_config(tls)
-        .https_only(true)
-        .timeout_global(Some(Duration::from_secs(20)))
-        .max_redirects(0)
-        .user_agent("ArtCraft-Launcher-Build/1.0")
-        .build();
-    ureq::Agent::new_with_config(config)
-}
-
-fn fetch_bytes(agent: &ureq::Agent, url: &str, max_bytes: usize) -> Result<Vec<u8>, String> {
-    let mut response = agent.get(url).call().map_err(|e| format!("GET {url}: {e}"))?;
-    let mut reader = response.body_mut().as_reader();
-    let mut bytes = Vec::new();
-    let mut limited = std::io::Read::take(&mut reader, (max_bytes + 1) as u64);
-    std::io::Read::read_to_end(&mut limited, &mut bytes).map_err(|e| format!("read {url}: {e}"))?;
-    if bytes.len() > max_bytes {
-        return Err(format!("{url} exceeded {max_bytes} bytes"));
-    }
-    Ok(bytes)
-}
-
-fn cache_dir(out_dir: &Path) -> PathBuf {
-    if let Ok(explicit) = env::var("ARTCRAFT_CATALOG_CACHE_DIR")
-        && !explicit.trim().is_empty()
-    {
-        return PathBuf::from(explicit);
-    }
-    // Share the build cache across OUT_DIR hashes under Cargo's target directory.
-    let mut ancestor = out_dir.to_path_buf();
-    while let Some(parent) = ancestor.parent() {
-        if ancestor.file_name().is_some_and(|n| n == "build")
-            && let Some(profile_dir) = ancestor.parent()
-            && let Some(target_dir) = profile_dir.parent()
-        {
-            return target_dir.join("artcraft-catalog-cache");
-        }
-        ancestor = parent.to_path_buf();
-    }
-    out_dir.join("catalog-cache")
-}
-
-fn load_verified_catalog(agent: &ureq::Agent, cache: &Path, key: &VerifyingKey) -> Result<(Vec<u8>, Vec<u8>), Box<dyn Error>> {
-    let cached_toml = cache.join("launcher-catalog.toml");
-    let cached_sig = cache.join("launcher-catalog.toml.sig");
-
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
-        && !override_dir.trim().is_empty()
-    {
-        let dir = PathBuf::from(override_dir);
-        let toml = fs::read(dir.join("launcher-catalog.toml"))?;
-        let sig = fs::read(dir.join("launcher-catalog.toml.sig"))?;
-        verify_signature(&toml, &sig, key)?;
-        return Ok((toml, sig));
-    }
-
-    let remote = (|| -> Result<(Vec<u8>, Vec<u8>), String> {
-        let toml = fetch_bytes(agent, CATALOG_URL, MAX_CATALOG_BYTES)?;
-        let sig = fetch_bytes(agent, SIGNATURE_URL, MAX_SIGNATURE_BYTES)?;
-        verify_signature(&toml, &sig, key)?;
-        Ok((toml, sig))
-    })();
-
-    match remote {
-        Ok((toml, sig)) => {
-            let _ = fs::create_dir_all(cache);
-            let _ = fs::write(&cached_toml, &toml);
-            let _ = fs::write(&cached_sig, &sig);
-            Ok((toml, sig))
-        }
-        Err(remote_err) => {
-            if let (Ok(toml), Ok(sig)) = (fs::read(&cached_toml), fs::read(&cached_sig))
-                && verify_signature(&toml, &sig, key).is_ok()
-            {
-                println!("cargo:warning=Could not fetch {CATALOG_URL} ({remote_err}); using verified local cache.");
-                return Ok((toml, sig));
+/// A TOML basic string.
+fn toml_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if c.is_control() => {
+                let _ = write!(out, "\\u{:04X}", c as u32);
             }
-            Err(format!("Failed to fetch signed catalog from {CATALOG_URL} ({remote_err}) and no verified local cache exists").into())
+            c => out.push(c),
         }
     }
+    out.push('"');
+    out
 }
 
-fn load_verified_icon(agent: &ureq::Agent, cache: &Path, app: &App) -> Result<Vec<u8>, Box<dyn Error>> {
-    let icons_cache = cache.join("icons");
-    let cached_icon = icons_cache.join(format!("{}.png", app.icon_sha256));
-    if let Ok(bytes) = fs::read(&cached_icon)
-        && sha256_hex(&bytes) == app.icon_sha256
-    {
-        return Ok(bytes);
-    }
+fn toml_list(items: &[String]) -> String {
+    format!("[{}]", items.iter().map(|s| toml_str(s)).collect::<Vec<_>>().join(", "))
+}
 
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
-        && !override_dir.trim().is_empty()
-    {
-        let candidate = PathBuf::from(override_dir).join("launcher-app-icons").join(format!("{}-{}.png", app.id, app.icon_sha256));
-        if let Ok(bytes) = fs::read(&candidate)
-            && sha256_hex(&bytes) == app.icon_sha256
+/// Checks what the compiled suite relies on, so a bad edit fails the build with a reason.
+fn check(apps: &[App]) -> Result<(), String> {
+    if apps.is_empty() {
+        return Err(format!("{CATALOG} lists no apps"));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for app in apps {
+        let id = &app.id;
+        if !seen.insert(id.as_str()) {
+            return Err(format!("{CATALOG}: {id} is listed twice"));
+        }
+        if id.is_empty()
+            || !id.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+            || !id.starts_with(|c: char| c.is_ascii_lowercase())
         {
-            return Ok(bytes);
+            return Err(format!("{CATALOG}: id {id:?} must be lowercase letters, digits and hyphens"));
+        }
+        let mut parts = app.repo.split('/');
+        if !matches!((parts.next(), parts.next(), parts.next()), (Some(o), Some(r), None) if !o.is_empty() && !r.is_empty()) {
+            return Err(format!("{CATALOG}: {id}'s repo {:?} isn't owner/name", app.repo));
+        }
+        if !matches!(app.kind.as_str(), "official" | "community") {
+            return Err(format!("{CATALOG}: {id}'s kind must be official or community"));
+        }
+        if app.icon_sha256.len() != 64 || !app.icon_sha256.bytes().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()) {
+            return Err(format!("{CATALOG}: {id}'s icon_sha256 must be 64 lowercase hex digits"));
+        }
+        if app.icon.contains("..") || Path::new(&app.icon).is_absolute() {
+            return Err(format!("{CATALOG}: {id}'s icon must be a path inside crates/core"));
         }
     }
+    Ok(())
+}
 
-    let bytes = fetch_bytes(agent, &app.icon_url, MAX_ICON_BYTES)?;
-    if sha256_hex(&bytes) != app.icon_sha256 {
-        return Err(format!("icon SHA-256 mismatch for {} from {}", app.id, app.icon_url).into());
+fn load_icon(dir: &Path, app: &App) -> Result<Vec<u8>, Box<dyn Error>> {
+    let path = dir.join(&app.icon);
+    println!("cargo:rerun-if-changed={}", path.display());
+    let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if bytes.len() > MAX_ICON_BYTES || !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err(format!("{}: {}'s icon must be a PNG of at most {MAX_ICON_BYTES} bytes", path.display(), app.id).into());
     }
-    let _ = fs::create_dir_all(&icons_cache);
-    let _ = fs::write(&cached_icon, &bytes);
+    if sha256_hex(&bytes) != app.icon_sha256 {
+        return Err(format!("{}: SHA-256 doesn't match {}'s icon_sha256 in {CATALOG}", path.display(), app.id).into());
+    }
     Ok(bytes)
+}
+
+/// The app in the hosted-catalog schema (`hosted_catalog::Record`).
+fn hosted_record(out: &mut String, app: &App) -> std::fmt::Result {
+    writeln!(out, "\n[[apps]]")?;
+    for (key, value) in
+        [("id", &app.id), ("name", &app.name), ("tagline", &app.tagline), ("repo", &app.repo), ("kind", &app.kind), ("publisher", &app.publisher)]
+    {
+        writeln!(out, "{key} = {}", toml_str(value))?;
+    }
+    for (key, value) in [("color", app.color), ("ink_light", app.ink_light), ("ink_dark", app.ink_dark)] {
+        writeln!(out, "{key} = [{}, {}, {}]", value[0], value[1], value[2])?;
+    }
+    for (key, value) in [
+        ("msi_publisher", &app.msi_publisher),
+        ("bundle", &app.bundle),
+        ("site", &app.site),
+        ("mac_team", &app.mac_team),
+        ("mac_bundle_name", &app.mac_bundle_name),
+    ] {
+        if let Some(v) = value {
+            writeln!(out, "{key} = {}", toml_str(v))?;
+        }
+    }
+    for (key, value) in [
+        ("former_ids", &app.former_ids),
+        ("former_names", &app.former_names),
+        ("former_bundles", &app.former_bundles),
+        ("desktop_categories", &app.desktop_categories),
+    ] {
+        writeln!(out, "{key} = {}", toml_list(value))?;
+    }
+    writeln!(out, "startup_wm_class = {}", toml_str(&app.startup_wm_class))?;
+    writeln!(out, "icon_url = {}", toml_str(&format!("{HOSTED_ICON_BASE}/{}-{}.png", app.id, app.icon_sha256)))?;
+    writeln!(out, "icon_sha256 = {}", toml_str(&app.icon_sha256))?;
+    if let Some(d) = &app.details {
+        writeln!(
+            out,
+            "[apps.details]\nheadline = {}\nabout = {}\nplatforms = {}",
+            toml_str(&d.headline),
+            toml_str(&d.about),
+            toml_str(&d.platforms)
+        )?;
+        for f in &d.features {
+            writeln!(out, "[[apps.details.features]]\ntitle = {}\ntext = {}", toml_str(&f.title), toml_str(&f.text))?;
+        }
+    }
+    Ok(())
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    println!("cargo:rerun-if-changed=assets/launcher-catalog-public-key.pem");
-    println!("cargo:rerun-if-env-changed=ARTCRAFT_CATALOG_DIR");
-    println!("cargo:rerun-if-env-changed=ARTCRAFT_CATALOG_CACHE_DIR");
-    // The override directory's catalog, signature and icons can change under an unchanged value.
-    if let Ok(override_dir) = env::var("ARTCRAFT_CATALOG_DIR")
-        && !override_dir.trim().is_empty()
-    {
-        println!("cargo:rerun-if-changed={override_dir}");
-    }
-
+    let dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").ok_or("CARGO_MANIFEST_DIR missing")?);
     let out = PathBuf::from(env::var_os("OUT_DIR").ok_or("OUT_DIR missing")?);
-    let cache = cache_dir(&out);
-    let key = VerifyingKey::from_public_key_pem(PUBLIC_KEY_PEM)?;
-    let agent = build_agent();
+    let catalog_path = dir.join(CATALOG);
+    println!("cargo:rerun-if-changed={}", catalog_path.display());
 
-    let (catalog_bytes, sig_bytes) = load_verified_catalog(&agent, &cache, &key)?;
-    let catalog_text = std::str::from_utf8(&catalog_bytes)?;
-    let manifest: Manifest = toml::from_str(catalog_text)?;
-
-    fs::write(out.join("catalog.toml"), &catalog_bytes)?;
-    fs::write(out.join("catalog.toml.sig"), &sig_bytes)?;
+    let catalog_bytes = fs::read(&catalog_path).map_err(|e| format!("{}: {e}", catalog_path.display()))?;
+    if catalog_bytes.len() > MAX_CATALOG_BYTES {
+        return Err(format!("{CATALOG} exceeds {MAX_CATALOG_BYTES} bytes").into());
+    }
+    let manifest: Manifest = toml::from_str(std::str::from_utf8(&catalog_bytes)?).map_err(|e| format!("{CATALOG}: {e}"))?;
+    check(&manifest.apps)?;
 
     let out_icons = out.join("app-icons");
     fs::create_dir_all(&out_icons)?;
 
-    // Installer artwork uses the same verified catalog order, with no hard-coded app list.
+    // Installer artwork uses the catalog order, with no hard-coded app list.
     let installer_apps = manifest.apps.iter().filter(|app| app.kind == "official").map(|app| app.id.as_str()).collect::<Vec<_>>().join("\n");
     fs::write(out.join("installer-apps.txt"), installer_apps)?;
     let mut apps = format!("pub const SUITE: [CraftApp; {}] = [\n", manifest.apps.len());
     let count = manifest.apps.iter().filter(|a| a.details.is_some()).count();
     let mut details = format!("pub const DETAILS: [AppDetails; {count}] = [\n");
     let mut icons = String::from("fn bundled_app_icon_png(id: &str) -> Option<&'static [u8]> {\n    Some(match id {\n");
+    let mut hosted = String::from("# Generated by crates/core/build.rs from catalog.toml, in the hosted-catalog schema.\n");
+    println!("cargo:rerun-if-env-changed=CARGO_FEATURE_TEST_SUPPORT");
+    let test_support = env::var_os("CARGO_FEATURE_TEST_SUPPORT").is_some();
 
     for app in &manifest.apps {
-        let kind = match app.kind.as_str() {
-            "official" => "Official",
-            "community" => "Community",
-            _ => return Err(format!("unknown app kind for {}", app.id).into()),
-        };
-        let icon_bytes = load_verified_icon(&agent, &cache, app)?;
+        let kind = if app.kind == "official" { "Official" } else { "Community" };
+        let icon_bytes = load_icon(&dir, app)?;
         let icon_file = format!("{}.png", app.id);
         fs::write(out_icons.join(&icon_file), &icon_bytes)?;
         writeln!(icons, "        {:?} => include_bytes!(concat!(env!(\"OUT_DIR\"), \"/app-icons/{icon_file}\")),", app.id)?;
@@ -289,11 +281,28 @@ fn main() -> Result<(), Box<dyn Error>> {
             for f in &d.features {
                 write!(details, "feature({:?}, {:?}),", f.title, f.text)?;
             }
+            // No screenshots: upstream's came from an unlicensed repository. Under test-support the
+            // first two apps' pages list three, so the picture gallery code is tested.
             write!(details, "], shots: &[")?;
-            for s in &d.shots {
-                write!(details, "shot({:?}, {:?}),", s.key, s.caption)?;
+            if test_support && manifest.apps.iter().take(2).any(|a| std::ptr::eq(a, app)) {
+                for (key, caption) in [("one", "The first picture"), ("two", "The second picture"), ("three", "The third picture")] {
+                    write!(details, "Shot {{ key: {key:?}, caption: {caption:?} }},")?;
+                }
             }
             writeln!(details, "] }},")?;
+        }
+        hosted_record(&mut hosted, app)?;
+        // Under test-support, the first app carries a representative stable release, so the
+        // switched-off feed code is tested on a signed document that has one.
+        if test_support && std::ptr::eq(app, &manifest.apps[0]) {
+            let asset = format!("{}-1.0.0-windows-x64.msi", app.id);
+            writeln!(
+                hosted,
+                "[apps.releases.stable]\ntag = \"v1.0.0\"\nprerelease = false\n[[apps.releases.stable.assets]]\nname = {}\nsize_bytes = 1\ndownload_url = {}\nsha256 = {}",
+                toml_str(&asset),
+                toml_str(&format!("https://github.com/{}/releases/download/v1.0.0/{asset}", app.repo)),
+                toml_str(&"a".repeat(64))
+            )?;
         }
     }
     apps.push_str("];\n");
@@ -303,5 +312,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     fs::write(out.join("catalog.rs"), apps)?;
     fs::write(out.join("details.rs"), details)?;
     fs::write(out.join("app_icons.rs"), icons)?;
+    fs::write(out.join("catalog.toml"), &hosted)?;
+    if test_support {
+        use base64::Engine as _;
+        use ed25519_dalek::Signer as _;
+        let signature = ed25519_dalek::SigningKey::from_bytes(&TEST_CATALOG_SEED).sign(hosted.as_bytes());
+        fs::write(out.join("catalog.toml.sig"), base64::engine::general_purpose::STANDARD.encode(signature.to_bytes()))?;
+    }
     Ok(())
 }

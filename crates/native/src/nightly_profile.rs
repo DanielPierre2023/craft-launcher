@@ -5,8 +5,8 @@
 
 use std::path::{Component, Path, PathBuf};
 
-use artcraft_launcher_core::nightly::Artifact;
-use artcraft_launcher_core::{Arch, CraftApp, Os, PackageKind, Platform, Release};
+use add_launcher_core::nightly::Artifact;
+use add_launcher_core::{Arch, CraftApp, Os, PackageKind, Platform, Release};
 
 use crate::paths::Paths;
 
@@ -20,7 +20,7 @@ pub(crate) struct Capability {
     format: &'static str,
     suffix: &'static str,
     app: &'static str,
-    /// The display name its stable copy and data use (`CADCraft`).
+    /// The display name its stable copy and data use (`ADD CAD`).
     display: &'static str,
     repository: &'static str,
     package: &'static str,
@@ -41,8 +41,8 @@ pub(crate) struct Capability {
 pub(crate) struct Adapter(&'static Capability);
 
 /// `<Display><Os>V1`: the adapter's whole persisted identity. `nightly_lookup::key` puts this into
-/// the Nightly scheduling key it saves on disk, and PhotoCraft's keys have read `PhotoCraftWindowsV1`,
-/// `PhotoCraftLinuxV1` and `PhotoCraftMacV1` since before this table existed. Written by hand, not
+/// the Nightly scheduling key it saves on disk, and ADD Photo's keys have read `ADD PhotoWindowsV1`,
+/// `ADD PhotoLinuxV1` and `ADD PhotoMacV1` since before this table existed. Written by hand, not
 /// derived: a derived Debug would print the row's fields instead, so every existing user's saved
 /// Nightly scheduling state would be silently dropped by an upgrade.
 impl std::fmt::Debug for Adapter {
@@ -53,7 +53,8 @@ impl std::fmt::Debug for Adapter {
             Os::MacOs => "Mac",
             Os::FreeBsd => "FreeBSD",
         };
-        write!(formatter, "{}{os}V1", self.display())
+        // The display name without its spaces (`ADD Photo` names `ADDPhotoWindowsV1`).
+        write!(formatter, "{}{os}V1", self.display().replace(' ', ""))
     }
 }
 
@@ -69,7 +70,7 @@ impl std::fmt::Debug for Adapter {
 // not per-app data, so `row!` builds it from the app id and display name with `concat!` (still
 // compile-time constants, still visible in this file): the asset suffix, the Nightly package
 // identity, the entry point, the extra `<app>-bin` program a Linux launcher script starts, and the
-// badge and `.app` bundle a macOS payload must carry. PhotoCraft starts its Linux GUI directly, so
+// badge and `.app` bundle a macOS payload must carry. ADD Photo starts its Linux GUI directly, so
 // its Linux row is `linux-direct`. No Windows or macOS row exists for an app the registry does not
 // name on that platform.
 macro_rules! row {
@@ -84,7 +85,7 @@ macro_rules! row {
             app: $app,
             display: $display,
             repository: $repository,
-            package: concat!("ai.storyteller.", $app, ".nightly"),
+            package: concat!("com.addindividualsolutions.", $app, ".nightly"),
             profile: "nightly",
             profile_version: 1,
             entrypoint: $app,
@@ -104,7 +105,7 @@ macro_rules! row {
             app: $app,
             display: $display,
             repository: $repository,
-            package: concat!("ai.storyteller.", $app, ".nightly"),
+            package: concat!("com.addindividualsolutions.", $app, ".nightly"),
             profile: "nightly",
             profile_version: 1,
             entrypoint: $app,
@@ -124,7 +125,7 @@ macro_rules! row {
             app: $app,
             display: $display,
             repository: $repository,
-            package: concat!("ai.storyteller.", $app, ".nightly"),
+            package: concat!("com.addindividualsolutions.", $app, ".nightly"),
             profile: "nightly",
             profile_version: 1,
             entrypoint: concat!($app, ".exe"),
@@ -144,80 +145,80 @@ macro_rules! row {
             app: $app,
             display: $display,
             repository: $repository,
-            package: concat!("ai.storyteller.", $app, ".nightly"),
+            package: concat!("com.addindividualsolutions.", $app, ".nightly"),
             profile: "nightly",
             profile_version: 1,
             entrypoint: concat!($display, " Nightly.app/Contents/MacOS/", $display),
             binary: None,
             badge: Some(concat!($display, " Nightly.app/Contents/Resources/", $app, "-nightly.icns")),
-            bundle: Some((concat!($display, " Nightly.app"), concat!("ai.storyteller.", $app, ".nightly"))),
+            bundle: Some((concat!($display, " Nightly.app"), concat!("com.addindividualsolutions.", $app, ".nightly"))),
         }
     };
 }
 
 const CAPABILITIES: &[Capability] = &[
-    row!(windows "photocraft", "PhotoCraft", "storytold/photocraft"),
-    row!(linux "photocraft", "PhotoCraft", "storytold/photocraft", none),
-    row!(mac "photocraft", "PhotoCraft", "storytold/photocraft"),
-    row!(windows "anicraft", "AniCraft", "storytold/anicraft"),
-    row!(linux "anicraft", "AniCraft", "storytold/anicraft"),
-    row!(mac "anicraft", "AniCraft", "storytold/anicraft"),
-    row!(windows "cadcraft", "CADCraft", "storytold/cadcraft"),
-    row!(linux "cadcraft", "CADCraft", "storytold/cadcraft"),
-    row!(mac "cadcraft", "CADCraft", "storytold/cadcraft"),
-    row!(windows "deckcraft", "DeckCraft", "storytold/deckcraft"),
-    row!(linux "deckcraft", "DeckCraft", "storytold/deckcraft"),
-    row!(mac "deckcraft", "DeckCraft", "storytold/deckcraft"),
-    row!(windows "designcraft", "DesignCraft", "storytold/designcraft"),
-    row!(linux "designcraft", "DesignCraft", "storytold/designcraft"),
-    row!(mac "designcraft", "DesignCraft", "storytold/designcraft"),
-    row!(windows "effectcraft", "EffectCraft", "storytold/effectcraft"),
-    row!(linux "effectcraft", "EffectCraft", "storytold/effectcraft"),
-    row!(mac "effectcraft", "EffectCraft", "storytold/effectcraft"),
-    row!(windows "figcraft", "FigCraft", "storytold/figcraft"),
-    row!(linux "figcraft", "FigCraft", "storytold/figcraft"),
-    row!(mac "figcraft", "FigCraft", "storytold/figcraft"),
-    row!(windows "filmcraft", "FilmCraft", "storytold/filmcraft"),
-    row!(linux "filmcraft", "FilmCraft", "storytold/filmcraft"),
-    row!(mac "filmcraft", "FilmCraft", "storytold/filmcraft"),
-    row!(windows "gridcraft", "GridCraft", "storytold/gridcraft"),
-    row!(linux "gridcraft", "GridCraft", "storytold/gridcraft"),
-    row!(mac "gridcraft", "GridCraft", "storytold/gridcraft"),
-    row!(windows "lightcraft", "LightCraft", "storytold/lightcraft"),
-    row!(linux "lightcraft", "LightCraft", "storytold/lightcraft"),
-    row!(mac "lightcraft", "LightCraft", "storytold/lightcraft"),
-    row!(windows "materialcraft", "MaterialCraft", "storytold/materialcraft"),
-    row!(linux "materialcraft", "MaterialCraft", "storytold/materialcraft"),
-    row!(mac "materialcraft", "MaterialCraft", "storytold/materialcraft"),
-    row!(windows "soundcraft", "SoundCraft", "storytold/soundcraft"),
-    row!(linux "soundcraft", "SoundCraft", "storytold/soundcraft"),
-    row!(mac "soundcraft", "SoundCraft", "storytold/soundcraft"),
-    row!(windows "texturecraft", "TextureCraft", "storytold/texturecraft"),
-    row!(linux "texturecraft", "TextureCraft", "storytold/texturecraft"),
-    row!(mac "texturecraft", "TextureCraft", "storytold/texturecraft"),
-    row!(windows "vectorcraft", "VectorCraft", "storytold/vectorcraft"),
-    row!(linux "vectorcraft", "VectorCraft", "storytold/vectorcraft"),
-    row!(mac "vectorcraft", "VectorCraft", "storytold/vectorcraft"),
-    row!(windows "wordcraft", "WordCraft", "storytold/wordcraft"),
-    row!(linux "wordcraft", "WordCraft", "storytold/wordcraft"),
-    row!(mac "wordcraft", "WordCraft", "storytold/wordcraft"),
+    row!(windows "add-photo", "ADD Photo", "DanielPierre2023/add-photo"),
+    row!(linux "add-photo", "ADD Photo", "DanielPierre2023/add-photo", none),
+    row!(mac "add-photo", "ADD Photo", "DanielPierre2023/add-photo"),
+    row!(windows "add-ani", "ADD Ani", "DanielPierre2023/add-ani"),
+    row!(linux "add-ani", "ADD Ani", "DanielPierre2023/add-ani"),
+    row!(mac "add-ani", "ADD Ani", "DanielPierre2023/add-ani"),
+    row!(windows "add-cad", "ADD CAD", "DanielPierre2023/add-cad"),
+    row!(linux "add-cad", "ADD CAD", "DanielPierre2023/add-cad"),
+    row!(mac "add-cad", "ADD CAD", "DanielPierre2023/add-cad"),
+    row!(windows "add-deck", "ADD Deck", "DanielPierre2023/add-deck"),
+    row!(linux "add-deck", "ADD Deck", "DanielPierre2023/add-deck"),
+    row!(mac "add-deck", "ADD Deck", "DanielPierre2023/add-deck"),
+    row!(windows "add-design", "ADD Design", "DanielPierre2023/add-design"),
+    row!(linux "add-design", "ADD Design", "DanielPierre2023/add-design"),
+    row!(mac "add-design", "ADD Design", "DanielPierre2023/add-design"),
+    row!(windows "add-effect", "ADD Effect", "DanielPierre2023/add-effect"),
+    row!(linux "add-effect", "ADD Effect", "DanielPierre2023/add-effect"),
+    row!(mac "add-effect", "ADD Effect", "DanielPierre2023/add-effect"),
+    row!(windows "add-fig", "ADD Fig", "DanielPierre2023/add-fig"),
+    row!(linux "add-fig", "ADD Fig", "DanielPierre2023/add-fig"),
+    row!(mac "add-fig", "ADD Fig", "DanielPierre2023/add-fig"),
+    row!(windows "add-film", "ADD Film", "DanielPierre2023/add-film"),
+    row!(linux "add-film", "ADD Film", "DanielPierre2023/add-film"),
+    row!(mac "add-film", "ADD Film", "DanielPierre2023/add-film"),
+    row!(windows "add-grid", "ADD Grid", "DanielPierre2023/add-grid"),
+    row!(linux "add-grid", "ADD Grid", "DanielPierre2023/add-grid"),
+    row!(mac "add-grid", "ADD Grid", "DanielPierre2023/add-grid"),
+    row!(windows "add-light", "ADD Light", "DanielPierre2023/add-light"),
+    row!(linux "add-light", "ADD Light", "DanielPierre2023/add-light"),
+    row!(mac "add-light", "ADD Light", "DanielPierre2023/add-light"),
+    row!(windows "add-material", "ADD Material", "DanielPierre2023/add-material"),
+    row!(linux "add-material", "ADD Material", "DanielPierre2023/add-material"),
+    row!(mac "add-material", "ADD Material", "DanielPierre2023/add-material"),
+    row!(windows "add-sound", "ADD Sound", "DanielPierre2023/add-sound"),
+    row!(linux "add-sound", "ADD Sound", "DanielPierre2023/add-sound"),
+    row!(mac "add-sound", "ADD Sound", "DanielPierre2023/add-sound"),
+    row!(windows "add-texture", "ADD Texture", "DanielPierre2023/add-texture"),
+    row!(linux "add-texture", "ADD Texture", "DanielPierre2023/add-texture"),
+    row!(mac "add-texture", "ADD Texture", "DanielPierre2023/add-texture"),
+    row!(windows "add-vector", "ADD Vector", "DanielPierre2023/add-vector"),
+    row!(linux "add-vector", "ADD Vector", "DanielPierre2023/add-vector"),
+    row!(mac "add-vector", "ADD Vector", "DanielPierre2023/add-vector"),
+    row!(windows "add-word", "ADD Word", "DanielPierre2023/add-word"),
+    row!(linux "add-word", "ADD Word", "DanielPierre2023/add-word"),
+    row!(mac "add-word", "ADD Word", "DanielPierre2023/add-word"),
 ];
 
-/// PhotoCraft's three rows by name, for the tests that pin the identities the Launcher persisted
+/// ADD Photo's three rows by name, for the tests that pin the identities the Launcher persisted
 /// before this table existed. Test-only: production code reaches every row through `for_app`.
 #[cfg(test)]
 #[allow(non_upper_case_globals)]
 impl Adapter {
-    pub(crate) const PhotoCraftWindowsV1: Self = Self(&CAPABILITIES[0]);
-    pub(crate) const PhotoCraftLinuxV1: Self = Self(&CAPABILITIES[1]);
-    pub(crate) const PhotoCraftMacV1: Self = Self(&CAPABILITIES[2]);
+    pub(crate) const AddPhotoWindowsV1: Self = Self(&CAPABILITIES[0]);
+    pub(crate) const AddPhotoLinuxV1: Self = Self(&CAPABILITIES[1]);
+    pub(crate) const AddPhotoMacV1: Self = Self(&CAPABILITIES[2]);
 }
 
 /// A known row is not a substitute for the caller's verified descriptor or archive checks.
 pub(crate) fn adapter(app: &CraftApp, release: &Release, artifact: &Artifact, platform: Platform) -> Result<Adapter, String> {
     let version = release.version.as_ref().ok_or("The nightly has no parsed build version.")?;
     let row = CAPABILITIES.iter().find(|row| {
-        app.kind == artcraft_launcher_core::catalog::AppKind::Official
+        app.kind == add_launcher_core::catalog::AppKind::Official
             && app.id == row.app
             && app.repo == row.repository
             && platform == row.platform
@@ -249,8 +250,9 @@ fn configured_for_new_install(adapter: Adapter) -> Result<Adapter, String> {
 /// has an admitted adapter here and the platform's signing trust is configured. Retained copies
 /// are managed either way.
 pub(crate) fn new_installs_available(platform: Platform) -> bool {
-    crate::nightly_trust::configured_for(platform.os)
-        && artcraft_launcher_core::hosted_catalog::apps().iter().any(|app| app.has_separate_nightly_channel() && admit_new(app, platform).is_ok())
+    add_launcher_core::nightly::ENABLED
+        && crate::nightly_trust::configured_for(platform.os)
+        && add_launcher_core::hosted_catalog::apps().iter().any(|app| app.has_separate_nightly_channel() && admit_new(app, platform).is_ok())
 }
 
 /// The Developer ID team `app`'s macOS Nightly must be signed by, for admission and every
@@ -276,10 +278,7 @@ pub(crate) fn for_app(app: &CraftApp, platform: Platform) -> Result<Adapter, Str
     CAPABILITIES
         .iter()
         .find(|row| {
-            app.kind == artcraft_launcher_core::catalog::AppKind::Official
-                && app.id == row.app
-                && app.repo == row.repository
-                && platform == row.platform
+            app.kind == add_launcher_core::catalog::AppKind::Official && app.id == row.app && app.repo == row.repository && platform == row.platform
         })
         .map(Adapter)
         .ok_or_else(|| "No separate nightly profile is known for this app and platform.".into())
@@ -380,9 +379,9 @@ pub(crate) fn clean_downloads(paths: &Paths) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn validate_download(paths: &Paths, asset: &artcraft_launcher_core::Asset) -> Result<(), String> {
+pub(crate) fn validate_download(paths: &Paths, asset: &add_launcher_core::Asset) -> Result<(), String> {
     validate_paths(paths)?;
-    if !artcraft_launcher_core::release::valid_file_name(&asset.name) {
+    if !add_launcher_core::release::valid_file_name(&asset.name) {
         return Err("The nightly download has an unsafe filename.".into());
     }
     let destination = crate::install::download_path(paths, asset);
@@ -456,12 +455,12 @@ impl Adapter {
 
     /// The row already owns the filename, but bind it again at the install boundary. The
     /// stable asset parser intentionally does not recognize these dedicated nightly flavors.
-    pub(crate) fn bind_release(self, release: &Release, asset: &artcraft_launcher_core::Asset) -> Result<(), String> {
+    pub(crate) fn bind_release(self, release: &Release, asset: &add_launcher_core::Asset) -> Result<(), String> {
         let row = self.0;
         let version = release.version.as_ref().ok_or("The nightly has no exact version.")?;
         if version.pre.as_str().split('.').next() != Some("nightly")
             || asset.name != format!("{}-{version}-{}", row.app, row.suffix)
-            || artcraft_launcher_core::version::parse(&release.tag).as_ref() != Some(version)
+            || add_launcher_core::version::parse(&release.tag).as_ref() != Some(version)
             || asset.url != format!("https://github.com/{}/releases/download/{}/{}", row.repository, release.tag, asset.name)
         {
             return Err("The nightly payload does not match its source-owned target and exact release.".into());
@@ -495,8 +494,7 @@ impl Adapter {
         validate_paths(paths)?;
         if record.kind != self.kind()
             || record.needs_root
-            || !artcraft_launcher_core::version::parse(&record.version)
-                .is_some_and(|version| version.pre.as_str().split('.').next() == Some("nightly"))
+            || !add_launcher_core::version::parse(&record.version).is_some_and(|version| version.pre.as_str().split('.').next() == Some("nightly"))
         {
             return Err("The saved copy is not a private nightly portable installation.".into());
         }
@@ -563,33 +561,35 @@ impl Adapter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use artcraft_launcher_core::nightly::{Download, Isolation, Target};
+    use add_launcher_core::nightly::{Download, Isolation, Target};
 
     /// New Nightly installs are offered where the platform's signing trust is configured and an app
     /// has an admitted adapter: today Windows, Linux and macOS each on its own OS, since each trust
     /// input is compiled only there.
     #[test]
     fn new_installs_are_available_only_where_signing_trust_is_configured() {
-        // The reviewed Windows publisher, Linux signer and macOS team pins are configured, each on its own OS.
-        assert_eq!(new_installs_available(Platform { os: Os::Windows, arch: Arch::X64 }), cfg!(windows));
-        assert_eq!(new_installs_available(Platform { os: Os::Linux, arch: Arch::X64 }), cfg!(target_os = "linux"));
+        // The reviewed Windows publisher, Linux signer and macOS team pins are configured, each on
+        // its own OS; ADD Launcher switches new Nightly installs off everywhere on top of that.
+        let on = add_launcher_core::nightly::ENABLED;
+        assert_eq!(new_installs_available(Platform { os: Os::Windows, arch: Arch::X64 }), on && cfg!(windows));
+        assert_eq!(new_installs_available(Platform { os: Os::Linux, arch: Arch::X64 }), on && cfg!(target_os = "linux"));
         assert_eq!(
             new_installs_available(Platform { os: Os::MacOs, arch: Arch::Arm64 }),
-            cfg!(target_os = "macos") && mac_team("photocraft").is_ok()
+            on && cfg!(target_os = "macos") && mac_team("add-photo").is_ok()
         );
         // Without an admitted adapter (no Arm64 Windows or Linux Nightly yet) nothing is offered,
         // whatever trust the OS has.
         for platform in [Platform { os: Os::Windows, arch: Arch::Arm64 }, Platform { os: Os::Linux, arch: Arch::Arm64 }] {
-            assert!(admit_new(CraftApp::by_id("photocraft").unwrap(), platform).is_err(), "{platform:?}");
+            assert!(admit_new(CraftApp::by_id("add-photo").unwrap(), platform).is_err(), "{platform:?}");
             assert!(!new_installs_available(platform), "{platform:?}");
         }
     }
 
     fn fixture() -> (&'static CraftApp, Release, Artifact, Platform) {
-        let app = CraftApp::by_id("photocraft").unwrap();
+        let app = CraftApp::by_id("add-photo").unwrap();
         let release = Release {
             tag: "v1.0.0-nightly.20261120.123456.1.gabcdefabcdef".into(),
-            version: artcraft_launcher_core::version::parse("v1.0.0-nightly.20261120.123456.1.gabcdefabcdef"),
+            version: add_launcher_core::version::parse("v1.0.0-nightly.20261120.123456.1.gabcdefabcdef"),
             prerelease: true,
             ..Default::default()
         };
@@ -597,13 +597,13 @@ mod tests {
             signature: None,
             target: Target { os: "windows".into(), arch: "x86_64".into(), format: "portable_zip".into() },
             asset: Download {
-                name: format!("photocraft-{}-windows-x86_64-nightly.zip", release.version.as_ref().unwrap()),
+                name: format!("add-photo-{}-windows-x86_64-nightly.zip", release.version.as_ref().unwrap()),
                 url: "unused: caller verifies the published asset before table lookup".into(),
                 size: 1,
                 sha256: "a".repeat(64),
             },
             isolation: Isolation {
-                package_identity: "ai.storyteller.photocraft.nightly".into(),
+                package_identity: "com.addindividualsolutions.add-photo.nightly".into(),
                 profile_contract: "nightly".into(),
                 profile_version: 1,
                 associations: "none".into(),
@@ -615,7 +615,7 @@ mod tests {
     #[test]
     fn known_nightly_profile_cannot_borrow_a_different_target_package_or_contract() {
         let (app, release, good, platform) = fixture();
-        assert_eq!(adapter(app, &release, &good, platform), Ok(Adapter::PhotoCraftWindowsV1));
+        assert_eq!(adapter(app, &release, &good, platform), Ok(Adapter::AddPhotoWindowsV1));
         let mut changes = Vec::new();
         let mut other = good.clone();
         other.target.os = "linux".into();
@@ -627,7 +627,7 @@ mod tests {
         other.target.format = "msi".into();
         changes.push(other);
         let mut other = good.clone();
-        other.isolation.package_identity = "ai.storyteller.photocraft".into();
+        other.isolation.package_identity = "com.addindividualsolutions.add-photo".into();
         changes.push(other);
         let mut other = good.clone();
         other.isolation.profile_contract = "--new-instance".into();
@@ -639,42 +639,38 @@ mod tests {
         other.isolation.associations = "stable".into();
         changes.push(other);
         let mut other = good.clone();
-        other.asset.name = "photocraft-windows-x86_64.zip".into();
+        other.asset.name = "add-photo-windows-x86_64.zip".into();
         changes.push(other);
         for artifact in changes {
             assert!(adapter(app, &release, &artifact, platform).is_err());
         }
-        assert!(adapter(CraftApp::by_id("filmcraft").unwrap(), &release, &good, platform).is_err());
+        assert!(adapter(CraftApp::by_id("add-film").unwrap(), &release, &good, platform).is_err());
         assert!(adapter(app, &release, &good, Platform { os: Os::Linux, arch: Arch::X64 }).is_err());
     }
 
     #[test]
     fn staged_unix_rows_cannot_borrow_each_others_payload_or_community_identity() {
         let (app, release, mut artifact, _) = fixture();
-        for (platform, os, arch, format, suffix, expected) in [
-            (Platform { os: Os::Linux, arch: Arch::X64 }, "linux", "x86_64", "tar_gz", "linux-x86_64-nightly.tar.gz", Adapter::PhotoCraftLinuxV1),
-            (
-                Platform { os: Os::MacOs, arch: Arch::Arm64 },
-                "macos",
-                "aarch64",
-                "portable_zip",
-                "macos-aarch64-nightly.zip",
-                Adapter::PhotoCraftMacV1,
-            ),
-        ] {
-            artifact.target = Target { os: os.into(), arch: arch.into(), format: format.into() };
-            artifact.asset.name = format!("photocraft-{}-{suffix}", release.version.as_ref().unwrap());
+        // ADD Photo has no stable Apple team, so its Mac row admits nothing (see
+        // mac_admission_needs_the_nightly_pin_and_the_stable_signing_team).
+        artifact.target = Target { os: "macos".into(), arch: "aarch64".into(), format: "portable_zip".into() };
+        artifact.asset.name = format!("add-photo-{}-macos-aarch64-nightly.zip", release.version.as_ref().unwrap());
+        assert!(adapter(app, &release, &artifact, Platform { os: Os::MacOs, arch: Arch::Arm64 }).is_err());
+        {
+            let (platform, expected) = (Platform { os: Os::Linux, arch: Arch::X64 }, Adapter::AddPhotoLinuxV1);
+            artifact.target = Target { os: "linux".into(), arch: "x86_64".into(), format: "tar_gz".into() };
+            artifact.asset.name = format!("add-photo-{}-linux-x86_64-nightly.tar.gz", release.version.as_ref().unwrap());
             assert_eq!(adapter(app, &release, &artifact, platform), Ok(expected));
-            let community = CraftApp { kind: artcraft_launcher_core::catalog::AppKind::Community, ..*app };
+            let community = CraftApp { kind: add_launcher_core::catalog::AppKind::Community, ..*app };
             assert!(adapter(&community, &release, &artifact, platform).is_err());
-            let asset = artcraft_launcher_core::Asset {
+            let asset = add_launcher_core::Asset {
                 name: artifact.asset.name.clone(),
                 url: format!("https://github.com/{}/releases/download/{}/{}", app.repo, release.tag, artifact.asset.name),
                 ..Default::default()
             };
             assert!(expected.bind_release(&release, &asset).is_ok());
             let mut changed = asset.clone();
-            changed.name = "photocraft-stable.tar.gz".into();
+            changed.name = "add-photo-stable.tar.gz".into();
             assert!(expected.bind_release(&release, &changed).is_err());
             artifact.target.format = "dmg".into();
             assert!(adapter(app, &release, &artifact, platform).is_err());
@@ -683,24 +679,26 @@ mod tests {
 
     #[test]
     fn mac_admission_needs_the_nightly_pin_and_the_stable_signing_team() {
-        let stable = CraftApp::by_id("photocraft").unwrap().mac_team;
+        // An app with a signed macOS build stands in for one ADD doesn't have yet.
+        let stable = CraftApp::by_id("signedcraft").unwrap().mac_team;
         assert!(stable.is_some());
         assert!(pinned_mac_team(None, stable).is_err(), "catalog signing metadata alone does not configure the Nightly");
         assert!(pinned_mac_team(Some("OTHERTEAM1"), stable).is_err(), "a pin that drifts from stable's team is refused");
         assert!(pinned_mac_team(stable, None).is_err());
         assert_eq!(pinned_mac_team(stable, stable), Ok(stable.unwrap()));
-        assert_eq!(mac_team("photocraft"), Ok(stable.unwrap()), "the shipped pin is the stable PhotoCraft team");
+        // ADD Photo has no stable Apple team, so the shipped pin admits no Mac Nightly of it.
+        assert!(mac_team("add-photo").is_err(), "a Mac Nightly needs the stable app's signing team");
     }
 
     #[test]
     fn nightly_launch_options_are_typed_and_file_options_cannot_change_the_profile() {
         let root = tempfile::tempdir().unwrap();
-        let paths = Paths::under(root.path()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+        let paths = Paths::under(root.path()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
         let files = vec!["a file.pcf".into(), "--profile-root".into(), "--launch-profile".into(), "--".into(), "色.pcf".into()];
-        let args = Adapter::PhotoCraftWindowsV1.launch_arguments(&paths, &files).unwrap();
+        let args = Adapter::AddPhotoWindowsV1.launch_arguments(&paths, &files).unwrap();
         assert_eq!(
             &args[..5],
-            &["--launch-profile", "nightly-v1", "--profile-root", paths.data.join("profiles").join("photocraft").to_str().unwrap(), "--"]
+            &["--launch-profile", "nightly-v1", "--profile-root", paths.data.join("profiles").join("add-photo").to_str().unwrap(), "--"]
         );
         assert_eq!(&args[5..], files);
         assert!(!root.path().join("data").exists(), "building an argv performs no filesystem access");
@@ -709,11 +707,11 @@ mod tests {
     #[test]
     fn nightly_profile_is_not_beneath_programs_and_has_no_tag_lifetime() {
         let root = tempfile::tempdir().unwrap();
-        let paths = Paths::under(root.path()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
-        let profile = Adapter::PhotoCraftWindowsV1.profile_root(&paths).unwrap();
+        let paths = Paths::under(root.path()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
+        let profile = Adapter::AddPhotoWindowsV1.profile_root(&paths).unwrap();
         assert!(!profile.starts_with(paths.apps()));
         assert!(profile.starts_with(&paths.data));
-        assert!(Adapter::PhotoCraftWindowsV1.profile_root(&Paths::under(std::path::Path::new("relative"))).is_err());
+        assert!(Adapter::AddPhotoWindowsV1.profile_root(&Paths::under(std::path::Path::new("relative"))).is_err());
     }
 
     #[cfg(unix)]
@@ -721,7 +719,7 @@ mod tests {
     fn nightly_state_and_actual_resume_files_cannot_borrow_a_stable_hardlink() {
         let root = tempfile::tempdir().unwrap();
         let stable = Paths::under(&root.path().canonicalize().unwrap());
-        let paths = stable.clone().for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+        let paths = stable.clone().for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
         std::fs::create_dir_all(&paths.data).unwrap();
         std::fs::create_dir_all(paths.downloads()).unwrap();
         let sentinel = stable.data.join("stable-sentinel");
@@ -730,7 +728,7 @@ mod tests {
         std::fs::hard_link(&sentinel, paths.manifest()).unwrap();
         assert!(validate_paths(&paths).is_err());
         std::fs::remove_file(paths.manifest()).unwrap();
-        let asset = artcraft_launcher_core::Asset { name: fixture().2.asset.name, size: 123, ..Default::default() };
+        let asset = add_launcher_core::Asset { name: fixture().2.asset.name, size: 123, ..Default::default() };
         let destination = crate::install::download_path(&paths, &asset);
         let partial = crate::http::part_path(&destination, asset.size);
         std::fs::hard_link(&sentinel, &partial).unwrap();
@@ -751,7 +749,7 @@ mod tests {
         std::fs::create_dir_all(outside.join("v1")).unwrap();
         std::fs::create_dir_all(&stable.data).unwrap();
         std::os::unix::fs::symlink(&outside, stable.data.join("pre-release")).unwrap();
-        let paths = stable.for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+        let paths = stable.for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
         assert!(validate_paths(&paths).is_err());
         assert!(!outside.join("v1/installed.json").exists());
     }
@@ -760,9 +758,9 @@ mod tests {
     fn nightly_cache_aging_keeps_profiles_and_reuses_the_existing_download_age_policy() {
         use std::time::{Duration, SystemTime};
         let root = tempfile::tempdir().unwrap();
-        let paths = Paths::under(&root.path().canonicalize().unwrap()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
+        let paths = Paths::under(&root.path().canonicalize().unwrap()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
         std::fs::create_dir_all(paths.downloads()).unwrap();
-        let profile = Adapter::PhotoCraftWindowsV1.profile_root(&paths).unwrap();
+        let profile = Adapter::AddPhotoWindowsV1.profile_root(&paths).unwrap();
         std::fs::create_dir_all(&profile).unwrap();
         let sentinel = profile.join("preferences.json");
         std::fs::write(&sentinel, b"user preferences").unwrap();
@@ -791,11 +789,11 @@ mod tests {
 
     #[test]
     fn nightly_zip_flavor_accepts_only_the_flat_gui_and_declared_notices() {
-        let adapter = Adapter::PhotoCraftWindowsV1;
-        let gui = PathBuf::from("photocraft.exe");
+        let adapter = Adapter::AddPhotoWindowsV1;
+        let gui = PathBuf::from("add-photo.exe");
         let good = vec![gui.clone(), "LICENSE-MIT".into(), "OFL-Noto.txt".into()];
         assert!(adapter.validate_layout(&good, &good).is_ok());
-        for unwanted in ["portable.txt", "photocraft-cli.exe", "helper.dll", "data/preferences.json", "nested"] {
+        for unwanted in ["portable.txt", "add-photo-cli.exe", "helper.dll", "data/preferences.json", "nested"] {
             let mut entries = good.clone();
             entries.push(unwanted.into());
             assert!(adapter.validate_layout(&good, &entries).is_err(), "{unwanted}");
@@ -839,7 +837,7 @@ mod tests {
                 let prefix = format!("{id}-{{version}}-");
                 let suffix = pattern.strip_prefix(prefix.as_str()).expect("an asset pattern names its app and version").to_string();
                 // The row's extra program is the registry's `binary` only where it isn't the
-                // entrypoint: PhotoCraft's rows name its one GUI program in both fields. A missing
+                // entrypoint: ADD Photo's rows name its one GUI program in both fields. A missing
                 // or non-string `binary` is a malformed registry row, not the same as "no program".
                 let listed = &app["entrypoints"][format!("{os}-{arch}")];
                 let entrypoint = listed["entrypoint"].as_str().expect("a registry entrypoint names its entrypoint").to_string();
@@ -896,7 +894,7 @@ mod tests {
             };
             assert_eq!(row.badge.map(str::to_string), expected_badge, "{} on {} carries its reviewed badge", row.app, row.os);
             let expected_bundle =
-                (row.os == "macos").then(|| (format!("{} Nightly.app", row.display), format!("ai.storyteller.{}.nightly", row.app)));
+                (row.os == "macos").then(|| (format!("{} Nightly.app", row.display), format!("com.addindividualsolutions.{}.nightly", row.app)));
             assert_eq!(
                 row.bundle.map(|(folder, id)| (folder.to_string(), id.to_string())),
                 expected_bundle,
@@ -930,27 +928,27 @@ mod tests {
         assert!(matched.iter().all(|matched| *matched), "every registry target is in the table");
     }
 
-    /// The persisted Nightly scheduling key contains `{adapter:?}`: PhotoCraft's three names may
+    /// The persisted Nightly scheduling key contains `{adapter:?}`: ADD Photo's three names may
     /// never change, and no two rows may share one.
     #[test]
     fn adapter_debug_names_stay_the_persisted_lookup_identities() {
-        assert_eq!(format!("{:?}", Adapter::PhotoCraftWindowsV1), "PhotoCraftWindowsV1");
-        assert_eq!(format!("{:?}", Adapter::PhotoCraftLinuxV1), "PhotoCraftLinuxV1");
-        assert_eq!(format!("{:?}", Adapter::PhotoCraftMacV1), "PhotoCraftMacV1");
+        assert_eq!(format!("{:?}", Adapter::AddPhotoWindowsV1), "ADDPhotoWindowsV1");
+        assert_eq!(format!("{:?}", Adapter::AddPhotoLinuxV1), "ADDPhotoLinuxV1");
+        assert_eq!(format!("{:?}", Adapter::AddPhotoMacV1), "ADDPhotoMacV1");
         let names = CAPABILITIES.iter().map(|row| format!("{:?}", Adapter(row))).collect::<std::collections::BTreeSet<_>>();
         assert_eq!(names.len(), CAPABILITIES.len(), "every row has its own lookup identity");
         for row in CAPABILITIES {
             let name = format!("{:?}", Adapter(row));
-            assert!(name.starts_with(row.display) && name.ends_with("V1"), "{name}");
+            assert!(name.starts_with(&row.display.replace(' ', "")) && name.ends_with("V1"), "{name}");
             assert!(!name.contains(['{', ':', ' ', ',']), "a derived Debug would print the row's fields: {name}");
         }
     }
 
-    fn cadcraft_fixture() -> (&'static CraftApp, Release, Artifact, Platform) {
-        let app = CraftApp::by_id("cadcraft").unwrap();
+    fn add_cad_fixture() -> (&'static CraftApp, Release, Artifact, Platform) {
+        let app = CraftApp::by_id("add-cad").unwrap();
         let release = Release {
             tag: "v1.0.0-nightly.20261120.123456.1.gabcdefabcdef".into(),
-            version: artcraft_launcher_core::version::parse("v1.0.0-nightly.20261120.123456.1.gabcdefabcdef"),
+            version: add_launcher_core::version::parse("v1.0.0-nightly.20261120.123456.1.gabcdefabcdef"),
             prerelease: true,
             ..Default::default()
         };
@@ -958,13 +956,13 @@ mod tests {
             signature: None,
             target: Target { os: "linux".into(), arch: "x86_64".into(), format: "tar_gz".into() },
             asset: Download {
-                name: format!("cadcraft-{}-linux-x86_64-nightly.tar.gz", release.version.as_ref().unwrap()),
+                name: format!("add-cad-{}-linux-x86_64-nightly.tar.gz", release.version.as_ref().unwrap()),
                 url: "unused: caller verifies the published asset before table lookup".into(),
                 size: 1,
                 sha256: "a".repeat(64),
             },
             isolation: Isolation {
-                package_identity: "ai.storyteller.cadcraft.nightly".into(),
+                package_identity: "com.addindividualsolutions.add-cad.nightly".into(),
                 profile_contract: "nightly".into(),
                 profile_version: 1,
                 associations: "none".into(),
@@ -977,30 +975,30 @@ mod tests {
     /// format stands in, and the same payload under another app is refused.
     #[test]
     fn a_generic_app_is_admitted_only_with_its_own_payload_and_profile() {
-        let (app, release, good, platform) = cadcraft_fixture();
+        let (app, release, good, platform) = add_cad_fixture();
         let row = adapter(app, &release, &good, platform).unwrap();
         assert_eq!(Some(row), for_app(app, platform).ok());
-        assert_eq!(row.app(), "cadcraft");
-        assert_eq!(row.display(), "CADCraft");
+        assert_eq!(row.app(), "add-cad");
+        assert_eq!(row.display(), "ADD CAD");
         assert_eq!(row.os(), Os::Linux);
         assert_eq!(row.kind(), PackageKind::TarGz);
-        assert_eq!(row.executable(), Path::new("cadcraft"));
-        assert_eq!(row.binary(), Some(Path::new("cadcraft-bin")));
-        assert_eq!(row.badge(), Some(Path::new("cadcraft-nightly.png")));
+        assert_eq!(row.executable(), Path::new("add-cad"));
+        assert_eq!(row.binary(), Some(Path::new("add-cad-bin")));
+        assert_eq!(row.badge(), Some(Path::new("add-cad-nightly.png")));
         assert_eq!(row.bundle(), None);
         let version = release.version.as_ref().unwrap();
         let mut changes = Vec::new();
         for name in [
-            format!("anicraft-{version}-linux-x86_64-nightly.tar.gz"),
-            format!("photocraft-{version}-linux-x86_64-nightly.tar.gz"),
-            format!("cadcraft-{version}-linux-x86_64.zip"),
+            format!("add-ani-{version}-linux-x86_64-nightly.tar.gz"),
+            format!("add-photo-{version}-linux-x86_64-nightly.tar.gz"),
+            format!("add-cad-{version}-linux-x86_64.zip"),
         ] {
             let mut other = good.clone();
             other.asset.name = name;
             changes.push(other);
         }
         let mut other = good.clone();
-        other.isolation.package_identity = "ai.storyteller.anicraft.nightly".into();
+        other.isolation.package_identity = "com.addindividualsolutions.add-ani.nightly".into();
         changes.push(other);
         let mut other = good.clone();
         other.isolation.profile_contract = "stable".into();
@@ -1020,9 +1018,9 @@ mod tests {
         for artifact in changes {
             assert!(adapter(app, &release, &artifact, platform).is_err(), "{:?}", artifact.asset.name);
         }
-        let photocraft = CraftApp::by_id("photocraft").unwrap();
-        assert!(adapter(photocraft, &release, &good, platform).is_err(), "PhotoCraft cannot install CADCraft's payload");
-        let community = CraftApp { kind: artcraft_launcher_core::catalog::AppKind::Community, ..*app };
+        let add_photo = CraftApp::by_id("add-photo").unwrap();
+        assert!(adapter(add_photo, &release, &good, platform).is_err(), "ADD Photo cannot install ADD CAD's payload");
+        let community = CraftApp { kind: add_launcher_core::catalog::AppKind::Community, ..*app };
         assert!(adapter(&community, &release, &good, platform).is_err(), "a community build is not the official app");
     }
 
@@ -1030,13 +1028,13 @@ mod tests {
     #[test]
     fn a_generic_app_launches_with_its_own_profile_root_and_literal_arguments() {
         let root = tempfile::tempdir().unwrap();
-        let paths = Paths::under(root.path()).for_channel(artcraft_launcher_core::nightly::InstallChannel::Nightly);
-        let adapter = for_app(CraftApp::by_id("cadcraft").unwrap(), Platform { os: Os::Linux, arch: Arch::X64 }).unwrap();
+        let paths = Paths::under(root.path()).for_channel(add_launcher_core::nightly::InstallChannel::Nightly);
+        let adapter = for_app(CraftApp::by_id("add-cad").unwrap(), Platform { os: Os::Linux, arch: Arch::X64 }).unwrap();
         let files = vec!["drawing.dxf".into(), "--profile-root".into(), "--".into()];
         let args = adapter.launch_arguments(&paths, &files).unwrap();
         assert_eq!(
             &args[..5],
-            &["--launch-profile", "nightly-v1", "--profile-root", paths.data.join("profiles").join("cadcraft").to_str().unwrap(), "--"]
+            &["--launch-profile", "nightly-v1", "--profile-root", paths.data.join("profiles").join("add-cad").to_str().unwrap(), "--"]
         );
         assert_eq!(&args[5..], files.as_slice());
         for row in CAPABILITIES {

@@ -1,9 +1,9 @@
 //! Published-release selector. A choice changes the release used by future checks, not a running install.
-use artcraft_launcher_core::catalog::{CraftApp, LAUNCHER, LAUNCHER_ID};
-use artcraft_launcher_core::platform::pick_asset;
-use artcraft_launcher_core::protocol::VersionTrack;
-use artcraft_launcher_core::release::{Asset, Release, choose_version, is_nightly};
-use artcraft_launcher_core::{Os, version};
+use add_launcher_core::catalog::{CraftApp, LAUNCHER, LAUNCHER_ID};
+use add_launcher_core::platform::pick_asset;
+use add_launcher_core::protocol::VersionTrack;
+use add_launcher_core::release::{Asset, Release, choose_version, is_nightly};
+use add_launcher_core::{Os, version};
 use egui::{RichText, Ui};
 
 use crate::app::LauncherUi;
@@ -219,19 +219,19 @@ impl LauncherUi {
     /// have). The button can't explain on click, so its hover does.
     pub(crate) fn version_refusal(&self, entry: &crate::model::AppEntry, tag: &str) -> Option<String> {
         (entry.installed.is_some() && self.version_installs(entry, tag) == Some(false))
-            .then(|| crate::fmt(tl!("ArtCraft Launcher can't install version {version} over this copy."), &[("version", tag)]))
+            .then(|| crate::fmt(tl!("ADD Launcher can't install version {version} over this copy."), &[("version", tag)]))
             .or_else(|| self.no_way_back(entry, tag))
     }
 
     /// Why going back from a Windows Installer copy to `tag` won't start, from the published list
     /// the UI has: no release can be put back if it fails
-    /// ([`restore_point`](artcraft_launcher_core::rollback::restore_point), the backend's rule).
+    /// ([`restore_point`](add_launcher_core::rollback::restore_point), the backend's rule).
     /// `None` when that isn't known yet, or when going back would start or ask first.
     /// A system package (Debian, RPM, pacman) never goes back: the backend has no way to put the
     /// installed version back if it fails.
     fn no_way_back(&self, entry: &crate::model::AppEntry, tag: &str) -> Option<String> {
-        use artcraft_launcher_core::InstallSource::{Deb, Msi, Pacman, Rpm};
-        use artcraft_launcher_core::rollback::{RestorePoint, restore_point};
+        use add_launcher_core::InstallSource::{Deb, Msi, Pacman, Rpm};
+        use add_launcher_core::rollback::{RestorePoint, restore_point};
         let installed = entry.installed.as_ref()?;
         let have = installed.version.as_ref()?;
         let older = |chosen: &version::Version| version::is_newer(have, chosen);
@@ -308,7 +308,7 @@ impl LauncherUi {
                             ui.label(tl!("No release published yet"));
                         }
                         for r in releases {
-                            if (app.has_separate_nightly_channel() && artcraft_launcher_core::release::separate_channel_nightly(r))
+                            if (app.has_separate_nightly_channel() && add_launcher_core::release::separate_channel_nightly(r))
                                 || !self.has_version_download(app, r)
                             {
                                 continue;
@@ -511,19 +511,19 @@ mod tests {
         assert_eq!(behind(&VersionTrack::Nightly, &installed("0.16.0"), &releases), None);
     }
     #[derive(Clone)]
-    struct PickerRecorder(std::rc::Rc<std::cell::RefCell<Vec<artcraft_launcher_core::protocol::Command>>>);
-    impl artcraft_launcher_core::protocol::Backend for PickerRecorder {
-        fn send(&mut self, command: artcraft_launcher_core::protocol::Command) {
+    struct PickerRecorder(std::rc::Rc<std::cell::RefCell<Vec<add_launcher_core::protocol::Command>>>);
+    impl add_launcher_core::protocol::Backend for PickerRecorder {
+        fn send(&mut self, command: add_launcher_core::protocol::Command) {
             self.0.borrow_mut().push(command);
         }
-        fn poll(&mut self) -> Vec<artcraft_launcher_core::protocol::Event> {
+        fn poll(&mut self) -> Vec<add_launcher_core::protocol::Event> {
             Vec::new()
         }
-        fn capabilities(&self) -> artcraft_launcher_core::protocol::Capabilities {
-            artcraft_launcher_core::protocol::Capabilities { manage_apps: true, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
+        fn capabilities(&self) -> add_launcher_core::protocol::Capabilities {
+            add_launcher_core::protocol::Capabilities { manage_apps: true, reveal_label: "Show", self_update: false, desktop_shortcuts: false }
         }
-        fn platform(&self) -> Option<artcraft_launcher_core::Platform> {
-            Some(artcraft_launcher_core::Platform { os: artcraft_launcher_core::Os::Windows, arch: artcraft_launcher_core::Arch::X64 })
+        fn platform(&self) -> Option<add_launcher_core::Platform> {
+            Some(add_launcher_core::Platform { os: add_launcher_core::Os::Windows, arch: add_launcher_core::Arch::X64 })
         }
         fn now(&self) -> i64 {
             1000
@@ -533,7 +533,7 @@ mod tests {
         let parsed = version::parse(tag).unwrap();
         let name = format!("{}-{parsed}-windows-x64-portable.zip", app.id);
         let prefix = format!("https://github.com/{}/releases/download/{tag}/", app.repo);
-        artcraft_launcher_core::release::parse_github_release(
+        add_launcher_core::release::parse_github_release(
             &serde_json::json!({"tag_name":tag,"prerelease":nightly,"assets":[
                 {"name":name,"size":123,"browser_download_url":format!("{prefix}{name}")},
                 {"name":"SHA256SUMS.txt","size":100,"browser_download_url":format!("{prefix}SHA256SUMS.txt")}
@@ -573,7 +573,7 @@ mod tests {
     fn shared_selection_legacy_picker_really_follows_and_pins_main_supported_nightlies() {
         use egui_kittest::kittest::Queryable;
         // Apps without their own Nightly channel keep main's ordinary picker behaviour.
-        for id in ["solidcraft", "pdfcraft"] {
+        for id in ["solidcraft", "add-pdf"] {
             assert!(!CraftApp::by_id(id).unwrap().has_separate_nightly_channel(), "{id} must stay an app without its own Nightly channel");
             let (mut harness, sent) = picker(id, VersionTrack::Stable);
             harness.get_by_value("v0.9.0 (latest release)").click();
@@ -581,7 +581,9 @@ mod tests {
             harness.get_by_label("Nightly").click();
             harness.run_steps(3);
             assert_eq!(harness.state().as_ref().unwrap().settings.versions.get(id), Some(&VersionTrack::Nightly));
-            assert!(sent.0.borrow().iter().any(|c|matches!(c,artcraft_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&VersionTrack::Nightly))));
+            assert!(sent.0.borrow().iter().any(
+                |c| matches!(c,add_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&VersionTrack::Nightly))
+            ));
             harness.get_by_value("Nightly").click();
             harness.run_steps(3);
             harness.get_by_label("v1.0.0-dev.nightly.1").click();
@@ -592,7 +594,7 @@ mod tests {
                 sent.0
                     .borrow()
                     .iter()
-                    .any(|c| matches!(c,artcraft_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&pin)))
+                    .any(|c| matches!(c,add_launcher_core::protocol::Command::Configure(options) if options.versions.get(id)==Some(&pin)))
             );
         }
     }
@@ -600,8 +602,8 @@ mod tests {
     fn shared_selection_saved_photo_nightly_is_reconciled_before_the_ordinary_picker_draws() {
         use egui_kittest::kittest::Queryable;
         for saved in [VersionTrack::Nightly, VersionTrack::Pinned("v1.0.0-dev.nightly.1".into())] {
-            let (mut harness, _) = picker("photocraft", saved);
-            assert!(!harness.state().as_ref().unwrap().settings.versions.contains_key("photocraft"));
+            let (mut harness, _) = picker("add-photo", saved);
+            assert!(!harness.state().as_ref().unwrap().settings.versions.contains_key("add-photo"));
             harness.get_by_value("v0.9.0 (latest release)").click();
             harness.run_steps(3);
             assert!(harness.query_by_label("Nightly").is_none());

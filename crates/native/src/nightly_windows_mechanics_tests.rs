@@ -1,16 +1,16 @@
-//! Nonexecuted synthetic mechanics fixtures, not signed PhotoCraft or platform acceptance.
+//! Nonexecuted synthetic mechanics fixtures, not signed ADD Photo or platform acceptance.
 #![allow(clippy::unwrap_used)] // Fixture setup/assertions fail immediately; production lint is unchanged.
 use crate::manifest::{Manifest, Record};
 use crate::nightly_fs::Dir;
 use crate::nightly_profile::Adapter;
 use crate::nightly_transaction::{self, Checkpoint, Lease};
 use crate::paths::Paths;
-use artcraft_launcher_core::PackageKind;
-use artcraft_launcher_core::nightly::InstallChannel;
+use add_launcher_core::PackageKind;
+use add_launcher_core::nightly::InstallChannel;
 use std::path::Path;
 
-const APP: &str = "photocraft";
-const ADAPTER: Adapter = Adapter::PhotoCraftWindowsV1;
+const APP: &str = "add-photo";
+const ADAPTER: Adapter = Adapter::AddPhotoWindowsV1;
 
 fn fixture() -> (tempfile::TempDir, Paths, Record) {
     let temp = tempfile::tempdir().unwrap();
@@ -18,15 +18,15 @@ fn fixture() -> (tempfile::TempDir, Paths, Record) {
     let root = paths.apps().join(APP);
     std::fs::create_dir_all(&root).unwrap();
     // Required source-owned filenames, but intentionally not executable/PE or signed bytes.
-    std::fs::write(root.join("photocraft.exe"), b"synthetic nonexecutable mechanics fixture").unwrap();
+    std::fs::write(root.join("add-photo.exe"), b"synthetic nonexecutable mechanics fixture").unwrap();
     std::fs::write(root.join("NOTICE"), b"synthetic owned notice").unwrap();
     std::fs::write(root.join("foreign.txt"), b"unrecorded program-root data").unwrap();
     let profile = ADAPTER.profile_root(&paths).unwrap();
     std::fs::create_dir_all(&profile).unwrap();
     std::fs::write(profile.join("preferences"), b"persistent profile data").unwrap();
     let record = Record {
-        path: root.join("photocraft.exe"),
-        files: vec![root.join("photocraft.exe"), root.join("NOTICE")],
+        path: root.join("add-photo.exe"),
+        files: vec![root.join("add-photo.exe"), root.join("NOTICE")],
         version: "synthetic mechanics-only fixture; not a qualified app version".into(),
         kind: PackageKind::PortableZip,
         installed_at: 1,
@@ -43,10 +43,10 @@ fn retained(paths: &Paths) {
 }
 fn removed(paths: &Paths) {
     assert!(!Manifest::load(&paths.manifest()).apps.contains_key(APP));
-    assert!(!paths.apps().join(APP).join("photocraft.exe").exists());
+    assert!(!paths.apps().join(APP).join("add-photo.exe").exists());
     assert!(!paths.apps().join(APP).join("NOTICE").exists());
-    assert!(!paths.apps().join(".nightly-photocraft-preparation-v1").exists());
-    assert!(!paths.data.join(".nightly-photocraft-journal-v1.jsonl").exists());
+    assert!(!paths.apps().join(".nightly-add-photo-preparation-v1").exists());
+    assert!(!paths.data.join(".nightly-add-photo-journal-v1.jsonl").exists());
     retained(paths);
 }
 fn commit_removal(lease: &Lease, record: &Record) -> Result<(), String> {
@@ -113,7 +113,7 @@ fn observed_junction_is_refused_without_writing_through_it() {
 fn common_removal_partial_error_restores_owned_files_then_retries_and_cleans() {
     let (_temp, paths, record) = fixture();
     let root = Dir::open(&paths.apps().join(APP)).unwrap();
-    let before = root.info(Path::new("photocraft.exe")).unwrap().unwrap().0;
+    let before = root.info(Path::new("add-photo.exe")).unwrap().unwrap().0;
     let lease = Lease::acquire(&paths, ADAPTER).unwrap();
     let mut moves = 0;
     let result = nightly_transaction::remove(&lease, &record, &mut || panic!("partial mutation must not commit"), &mut |point| {
@@ -127,7 +127,7 @@ fn common_removal_partial_error_restores_owned_files_then_retries_and_cleans() {
     });
     assert!(result.is_err());
     assert_eq!(moves, 2);
-    assert_eq!(root.info(Path::new("photocraft.exe")).unwrap().unwrap().0, before);
+    assert_eq!(root.info(Path::new("add-photo.exe")).unwrap().unwrap().0, before);
     drop(root); // Release the observation-only no-delete handle before the real removal retry.
     assert_eq!(std::fs::read(&record.path).unwrap(), b"synthetic nonexecutable mechanics fixture");
     assert_eq!(std::fs::read(paths.apps().join(APP).join("NOTICE")).unwrap(), b"synthetic owned notice");
@@ -189,11 +189,11 @@ fn removal_accepts_the_record_the_portable_installer_produces_with_ordinary_path
     // Ordinary drive-letter Paths, as the launcher builds them; the installer canonicalizes.
     let paths = Paths::under(temp.path()).for_channel(InstallChannel::Nightly);
     assert!(!paths.apps().to_string_lossy().starts_with(r"\\?\"));
-    let app = artcraft_launcher_core::CraftApp::by_id(APP).unwrap();
+    let app = add_launcher_core::CraftApp::by_id(APP).unwrap();
     let file = crate::portable::tests::archive(
         temp.path(),
         "synthetic-nightly.zip",
-        &[("photocraft.exe", b"synthetic nonexecutable mechanics fixture"), ("NOTICE", b"synthetic owned notice")],
+        &[("add-photo.exe", b"synthetic nonexecutable mechanics fixture"), ("NOTICE", b"synthetic owned notice")],
     );
     let record = crate::portable::install_checked(
         crate::portable::Package {
@@ -217,6 +217,6 @@ fn removal_accepts_the_record_the_portable_installer_produces_with_ordinary_path
     let lease = Lease::acquire(&paths, ADAPTER).unwrap();
     commit_removal(&lease, &record).unwrap();
     assert!(!Manifest::load(&paths.manifest()).apps.contains_key(APP));
-    assert!(!paths.apps().join(APP).join("photocraft.exe").exists());
+    assert!(!paths.apps().join(APP).join("add-photo.exe").exists());
     assert!(!paths.apps().join(APP).join("NOTICE").exists());
 }

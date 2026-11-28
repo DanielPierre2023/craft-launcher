@@ -16,8 +16,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Mutex, PoisonError};
 
-use artcraft_launcher_core::protocol::{LatestRelease, Source};
-use artcraft_launcher_core::release::{self, Release, ReleaseQuery};
+use add_launcher_core::protocol::{LatestRelease, Source};
+use add_launcher_core::release::{self, Release, ReleaseQuery};
 use serde::{Deserialize, Serialize};
 
 use crate::http::{Fetched, Http};
@@ -44,17 +44,17 @@ pub trait ReleaseSource: Send + Sync {
     }
     /// The release `track` follows: the latest stable one, or the chosen nightly or exact version
     /// from [`versions`](Self::versions), with no fallback to another.
-    fn chosen(&self, query: &ReleaseQuery, track: &artcraft_launcher_core::protocol::VersionTrack) -> Answer {
+    fn chosen(&self, query: &ReleaseQuery, track: &add_launcher_core::protocol::VersionTrack) -> Answer {
         self.chosen_within(query, track, VERSIONS_FRESH)
     }
     /// [`chosen`](Self::chosen), with a version list no older than `max_age` seconds (0: a check
     /// the user pressed asks GitHub now).
-    fn chosen_within(&self, query: &ReleaseQuery, track: &artcraft_launcher_core::protocol::VersionTrack, max_age: i64) -> Answer {
-        if *track == artcraft_launcher_core::protocol::VersionTrack::Stable {
+    fn chosen_within(&self, query: &ReleaseQuery, track: &add_launcher_core::protocol::VersionTrack, max_age: i64) -> Answer {
+        if *track == add_launcher_core::protocol::VersionTrack::Stable {
             return self.latest(query, false);
         }
         // A pinned version never changes: once it is saved, GitHub isn't asked about it again.
-        if let artcraft_launcher_core::protocol::VersionTrack::Pinned(_) = track
+        if let add_launcher_core::protocol::VersionTrack::Pinned(_) = track
             && let Some(saved @ LatestRelease::Found(_)) = self.saved_choice(query, track)
         {
             return Answer { latest: saved, source: Source::Cache };
@@ -67,7 +67,7 @@ pub trait ReleaseSource: Send + Sync {
     }
     /// The release `track` follows in the version list saved last time, however old, without
     /// asking GitHub. `None` when no list is saved.
-    fn saved_choice(&self, _query: &ReleaseQuery, _track: &artcraft_launcher_core::protocol::VersionTrack) -> Option<LatestRelease> {
+    fn saved_choice(&self, _query: &ReleaseQuery, _track: &add_launcher_core::protocol::VersionTrack) -> Option<LatestRelease> {
         None
     }
     /// The last answer saved for the query's repo, for an instant first paint.
@@ -483,7 +483,7 @@ impl GitHubSource {
         Ok(list)
     }
 
-    fn saved_choice_in(&self, query: &ReleaseQuery, track: &artcraft_launcher_core::protocol::VersionTrack) -> Option<LatestRelease> {
+    fn saved_choice_in(&self, query: &ReleaseQuery, track: &add_launcher_core::protocol::VersionTrack) -> Option<LatestRelease> {
         let cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
         let (_, list) = cache.versions.get(&query.repo)?;
         Some(release::choose_version_for(list, track, query.separate_nightly).map_or(LatestRelease::None, LatestRelease::Found))
@@ -538,7 +538,7 @@ impl ReleaseSource for GitHubSource {
         with_former(query, |q| self.cached_in(q, prereleases), |c| matches!(c, None | Some(LatestRelease::None)))
     }
 
-    fn saved_choice(&self, query: &ReleaseQuery, track: &artcraft_launcher_core::protocol::VersionTrack) -> Option<LatestRelease> {
+    fn saved_choice(&self, query: &ReleaseQuery, track: &add_launcher_core::protocol::VersionTrack) -> Option<LatestRelease> {
         with_former(query, |q| self.saved_choice_in(q, track), |c| matches!(c, None | Some(LatestRelease::None)))
     }
 
@@ -580,12 +580,12 @@ mod tests {
     use super::*;
     use std::cell::Cell;
 
-    /// PhotoCraft's own repo has the separate channel; any other repo in these tests does not.
+    /// ADD Photo's own repo has the separate channel; any other repo in these tests does not.
     fn q(repo: &str) -> ReleaseQuery {
         ReleaseQuery { repo: repo.into(), separate_nightly: repo == REPO, former_repo: None, priority: Default::default() }
     }
 
-    const REPO: &str = "storytold/photocraft";
+    const REPO: &str = "DanielPierre2023/add-photo";
     /// What a blocked `api.github.com` leaves behind, and what github.com then says in turn.
     const NO_API: &str = "couldn't reach GitHub (io: connection refused)";
     const NO_PAGES: &str = "couldn't reach github.com (io: connection refused)";
@@ -689,13 +689,13 @@ mod tests {
         // github.com sends a repo without releases to its release list. A sign-in page from a
         // captive portal or a filtering proxy must not be read the same way: the saved answer is
         // better than a confident "Coming soon" on every card.
-        assert!(is_release_list("https://github.com/storytold/photocraft/releases", REPO));
-        assert!(is_release_list("https://github.com/storytold/photocraft/releases/", REPO));
+        assert!(is_release_list("https://github.com/DanielPierre2023/add-photo/releases", REPO));
+        assert!(is_release_list("https://github.com/DanielPierre2023/add-photo/releases/", REPO));
         for elsewhere in [
-            "https://github.com/storytold/photocraft/releases/tag/v0.6.0",
-            "https://github.com/storytold/photocraft/releases/latest",
-            "https://github.com/storytold/photocraft",
-            "https://github.com/someone-else/photocraft/releases",
+            "https://github.com/DanielPierre2023/add-photo/releases/tag/v0.6.0",
+            "https://github.com/DanielPierre2023/add-photo/releases/latest",
+            "https://github.com/DanielPierre2023/add-photo",
+            "https://github.com/someone-else/add-photo/releases",
             "http://portal.example/login?continue=github.com",
         ] {
             assert!(!is_release_list(elsewhere, REPO), "{elsewhere}");
@@ -758,7 +758,7 @@ mod tests {
         assert_eq!(source.rate_limited_until(), Some(until), "the footer can say when GitHub is next asked");
         assert!(!source.limited(), "a more urgent request still goes to the budget");
         // A budget of nothing never reaches the network.
-        let refused = source.http.get_api_as("https://api.github.com/repos/storytold/wordcraft/releases/latest", None, Default::default());
+        let refused = source.http.get_api_as("https://api.github.com/repos/DanielPierre2023/add-word/releases/latest", None, Default::default());
         assert!(matches!(refused, Ok(Fetched::OverBudget { .. })), "{refused:?}");
     }
 
@@ -771,7 +771,7 @@ mod tests {
         let path = dir.path().join("releases.json");
         let list: Vec<Release> = ["v0.6.0", "v0.5.0"]
             .iter()
-            .map(|tag| Release { tag: (*tag).into(), version: artcraft_launcher_core::version::parse(tag), ..Default::default() })
+            .map(|tag| Release { tag: (*tag).into(), version: add_launcher_core::version::parse(tag), ..Default::default() })
             .collect();
         let saved = |age: i64| {
             let cache = CacheFile { versions: [(REPO.to_string(), (crate::now() - age, list.clone()))].into(), ..Default::default() };
@@ -779,7 +779,7 @@ mod tests {
             let http = Http::new().unwrap().with_budget(crate::github_budget::GitHubBudget::in_memory(0)).without_token();
             GitHubSource::new(http, path.clone())
         };
-        let pin = artcraft_launcher_core::protocol::VersionTrack::Pinned("v0.5.0".into());
+        let pin = add_launcher_core::protocol::VersionTrack::Pinned("v0.5.0".into());
 
         let day_old = saved(86_400);
         let answer = day_old.chosen(&q(REPO), &pin);
@@ -933,8 +933,8 @@ mod tests {
     fn shared_selection_legacy_nightly_cache_and_etag_replay_never_offer_a_nightly_on_the_ordinary_track() {
         // Main kept a third-party app's saved Nightly as an ordinary answer; no app is offered a
         // Nightly on its ordinary track now, so the same cache is neither served nor replayable.
-        for id in ["solidcraft", "filmcraft"] {
-            let repo = artcraft_launcher_core::CraftApp::by_id(id).unwrap().repo;
+        for id in ["solidcraft", "add-film"] {
+            let repo = add_launcher_core::CraftApp::by_id(id).unwrap().repo;
             let (_temp, source, _release) = shared_selection_saved_source(repo, "v1.0.0-dev.nightly.1");
             assert_eq!(source.cached(&q(repo), true), None, "{id}: a Nightly is not an ordinary answer");
             let mut sent_etag = Some("not called".to_string());
@@ -1013,10 +1013,10 @@ mod tests {
     }
     #[test]
     fn a_nightly_only_first_page_still_reaches_the_ordinary_release_for_any_app() {
-        // PhotoCraft has its own channel and solidcraft does not; since no app offers a Nightly on
+        // ADD Photo has its own channel and solidcraft does not; since no app offers a Nightly on
         // its ordinary track, both must look past a page of them rather than cache "no release".
-        for id in ["solidcraft", "filmcraft"] {
-            let repo = artcraft_launcher_core::CraftApp::by_id(id).unwrap().repo;
+        for id in ["solidcraft", "add-film"] {
+            let repo = add_launcher_core::CraftApp::by_id(id).unwrap().repo;
             let (_temp, source) = fresh_source();
             let mut asked = 0;
             let answer = source
@@ -1046,7 +1046,7 @@ mod tests {
 
     #[test]
     fn third_party_lookups_offer_no_nightly_and_stop_one_page_past_them() {
-        let repo = artcraft_launcher_core::CraftApp::by_id("solidcraft").unwrap().repo;
+        let repo = add_launcher_core::CraftApp::by_id("solidcraft").unwrap().repo;
         let (_temp, source) = fresh_source();
         let mut asked = 0;
         // Main offered a third-party app's Nightly here; no app's ordinary track does now, so the
@@ -1085,15 +1085,15 @@ mod tests {
     }
 
     #[test]
-    fn a_feed_repo_rename_keeps_photocraft_nightlies_out_of_the_ordinary_lookup_and_cache() {
-        // benandez's case: the unsigned feed renames storytold/photocraft; the policy follows the app.
-        let app = artcraft_launcher_core::CraftApp::by_id("photocraft").unwrap();
-        let feed = artcraft_launcher_core::feed::Feed::parse(
-            r#"{"repo_renames":[{"old_name":"storytold/photocraft","new_name":"storytold/photocraft-studio"}]}"#,
+    fn a_feed_repo_rename_keeps_add_photo_nightlies_out_of_the_ordinary_lookup_and_cache() {
+        // benandez's case: the unsigned feed renames DanielPierre2023/add-photo; the policy follows the app.
+        let app = add_launcher_core::CraftApp::by_id("add-photo").unwrap();
+        let feed = add_launcher_core::feed::Feed::parse(
+            r#"{"repo_renames":[{"old_name":"DanielPierre2023/add-photo","new_name":"DanielPierre2023/photocraft-studio"}]}"#,
         )
         .unwrap();
         let renamed = ReleaseQuery::for_app(app, feed.repo_for(app));
-        assert_eq!(renamed.repo, "storytold/photocraft-studio");
+        assert_eq!(renamed.repo, "DanielPierre2023/photocraft-studio");
         let (_temp, source, _) = shared_selection_saved_source(&renamed.repo, "v1.0.0-dev.nightly.1");
         assert!(source.cached(&renamed, true).is_none(), "a saved nightly under the renamed repo is not replayed");
         let mut sent_etag = Some("not asked".to_string());
@@ -1114,7 +1114,7 @@ mod tests {
         // MailCraft moved from `UCS-Care-Group` to `UCSLabs` (#1593). Before the rename the new name
         // is a 404, after it the new name answers: either way the release is found once, and its
         // downloads belong to the repo that answered.
-        let mut app = *artcraft_launcher_core::CraftApp::by_id("mailcraft").unwrap();
+        let mut app = *add_launcher_core::CraftApp::by_id("mailcraft").unwrap();
         app.repo = "UCSLabs/mailcraft";
         app.former_repo = Some("UCS-Care-Group/mailcraft");
         let app = &app;
@@ -1150,7 +1150,7 @@ mod tests {
     #[test]
     fn a_release_saved_under_the_former_name_still_stands_in() {
         // Checked before the rename, opened offline after it: nothing is saved under the new name.
-        let mut app = *artcraft_launcher_core::CraftApp::by_id("mailcraft").unwrap();
+        let mut app = *add_launcher_core::CraftApp::by_id("mailcraft").unwrap();
         app.repo = "UCSLabs/mailcraft";
         app.former_repo = Some("UCS-Care-Group/mailcraft");
         let app = &app;
@@ -1161,7 +1161,7 @@ mod tests {
     #[test]
     fn a_failed_lookup_is_not_retried_under_the_former_name() {
         // A rate limit or network error says nothing about which name holds the release.
-        let app = artcraft_launcher_core::CraftApp::by_id("mailcraft").unwrap();
+        let app = add_launcher_core::CraftApp::by_id("mailcraft").unwrap();
         let asked = Cell::new(0);
         let answer = with_former(
             &ReleaseQuery::for_app(app, app.repo),

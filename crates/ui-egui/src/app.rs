@@ -2,13 +2,13 @@
 
 use std::time::Duration;
 
-use artcraft_launcher_core::protocol::{
+use add_launcher_core::protocol::{
     Backend, BackendOptions, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LatestRelease, McpAgents, PAUSED, Source,
     is_paused,
 };
-use artcraft_launcher_core::release::Release;
-use artcraft_launcher_core::status::AppStatus;
-use artcraft_launcher_core::{Arch, PackageKind, Platform};
+use add_launcher_core::release::Release;
+use add_launcher_core::status::AppStatus;
+use add_launcher_core::{Arch, PackageKind, Platform};
 
 use crate::i18n::set_current;
 use crate::model::AppEntry;
@@ -71,7 +71,7 @@ pub trait Host {
     }
     /// The URL to open when Discord is clicked. Defaults to the web link.
     fn discord_url(&self) -> &'static str {
-        artcraft_launcher_core::catalog::DISCORD_URL
+        add_launcher_core::catalog::DISCORD_URL
     }
     /// Quit the launcher for real (not just hide to the tray).
     fn quit(&mut self) {}
@@ -80,7 +80,7 @@ pub trait Host {
 /// The launcher's pages, switched by the toggle at the start of the toolbar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Page {
-    /// The Craft App Suite.
+    /// The ADD Apps.
     #[default]
     Apps,
     /// Craft Font Manager (desktop only).
@@ -137,7 +137,7 @@ pub(crate) enum Dialog {
         path: String,
     },
     /// Going back to `chosen` can only put `fallback` back if it fails (see
-    /// [`Event::GoBackFallback`](artcraft_launcher_core::protocol::Event::GoBackFallback)).
+    /// [`Event::GoBackFallback`](add_launcher_core::protocol::Event::GoBackFallback)).
     GoBackFallback {
         app: String,
         installed: String,
@@ -145,7 +145,7 @@ pub(crate) enum Dialog {
         fallback: String,
     },
     Settings,
-    LauncherUpdate(artcraft_launcher_core::Release),
+    LauncherUpdate(add_launcher_core::Release),
     Versions(String),
     LaunchFlags {
         app: String,
@@ -183,7 +183,7 @@ pub struct LauncherUi {
     pub(crate) mcp_requested: bool,
     /// The MCP client just added here, which only loads the entry when it starts: Settings offers
     /// to restart it until that is done or the entry is removed.
-    pub(crate) mcp_restart_offer: Option<artcraft_launcher_core::protocol::McpClient>,
+    pub(crate) mcp_restart_offer: Option<add_launcher_core::protocol::McpClient>,
     pub(crate) caps: Capabilities,
     pub(crate) platform: Option<Platform>,
     pub(crate) checking: bool,
@@ -194,22 +194,22 @@ pub struct LauncherUi {
     pub(crate) version_requests: std::collections::HashSet<String>,
     /// While the Choose version dialog is open: its app and the choice it had before, put back
     /// unless the dialog's Install keeps the new one.
-    pub(crate) version_before: Option<(String, artcraft_launcher_core::protocol::VersionTrack)>,
+    pub(crate) version_before: Option<(String, add_launcher_core::protocol::VersionTrack)>,
     /// The `InstallChosen` last sent for an app, while its job runs or its download is paused, so
     /// Resume asks for the same release by name again rather than the track's.
     pub(crate) chosen_installs: std::collections::HashMap<String, Command>,
     /// The launcher's own update, while it downloads and installs.
-    pub(crate) launcher_job: Option<artcraft_launcher_core::protocol::JobPhase>,
+    pub(crate) launcher_job: Option<add_launcher_core::protocol::JobPhase>,
     /// The new launcher is in place: quit so it can start.
     restart_requested: bool,
     /// Announcements from the signed notices file, listed in the header's bell until dismissed.
-    pub(crate) announcements: Vec<artcraft_launcher_core::notices::Notice>,
+    pub(crate) announcements: Vec<add_launcher_core::notices::Notice>,
     /// The bell's panel is open.
     pub(crate) bell_open: bool,
     /// Announcements that were unread when the panel opened: they keep a dot while it is open.
     pub(crate) bell_new: std::collections::BTreeSet<String>,
     /// Alerts from the signed notices file, shown as popups until acknowledged.
-    pub(crate) alerts: Vec<artcraft_launcher_core::notices::Notice>,
+    pub(crate) alerts: Vec<add_launcher_core::notices::Notice>,
     pub(crate) search: String,
     pub(crate) toasts: Vec<Toast>,
     pub(crate) dialog: Option<Dialog>,
@@ -320,7 +320,7 @@ impl LauncherUi {
             backend,
             settings,
             nightly,
-            entries: artcraft_launcher_core::hosted_catalog::apps()
+            entries: add_launcher_core::hosted_catalog::apps()
                 .iter()
                 .filter(|a| platform.is_none_or(|p| a.runs_on(p.os)))
                 .map(AppEntry::new)
@@ -365,7 +365,7 @@ impl LauncherUi {
             last_detect: 0,
             was_focused: true,
             auto_update_attempted: std::collections::BTreeSet::new(),
-            discord_url: artcraft_launcher_core::catalog::DISCORD_URL,
+            discord_url: add_launcher_core::catalog::DISCORD_URL,
             page: Page::Apps,
             #[cfg(not(target_arch = "wasm32"))]
             fonts: crate::fonts::FontsTab::new(),
@@ -512,7 +512,7 @@ impl LauncherUi {
                 UiAction::Launch(id) => {
                     let flags = self.settings.launch_flags.get(id).map_or("", String::as_str);
                     // The dialog only saves flags that split, but the settings file can be edited by hand.
-                    let Ok(args) = artcraft_launcher_core::args::split(flags) else {
+                    let Ok(args) = add_launcher_core::args::split(flags) else {
                         let name = self.entry(id).map_or(id.as_str(), |e| e.app.name).to_string();
                         let text = crate::i18n::fmt(tl!("{name} wasn't opened: a quote in its launch options isn't closed."), &[("name", &name)]);
                         self.queue_toast(text, true);
@@ -592,9 +592,9 @@ impl LauncherUi {
 
     pub(crate) fn custom_install_folders(&self) -> bool {
         self.caps.manage_apps
-            && self.platform.is_some_and(|p| {
-                matches!(p.os, artcraft_launcher_core::Os::Windows | artcraft_launcher_core::Os::MacOs | artcraft_launcher_core::Os::Linux)
-            })
+            && self
+                .platform
+                .is_some_and(|p| matches!(p.os, add_launcher_core::Os::Windows | add_launcher_core::Os::MacOs | add_launcher_core::Os::Linux))
             && !crate::settings::is_flatpak_sandbox()
     }
 
@@ -694,14 +694,14 @@ impl LauncherUi {
     fn handle(&mut self, event: Event) -> bool {
         match event {
             Event::CatalogUpdated => {
-                for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
+                for app in add_launcher_core::hosted_catalog::apps().iter().filter(|a| self.platform.is_none_or(|p| a.runs_on(p.os))) {
                     if let Some(entry) = self.entries.iter_mut().find(|e| e.app.id == app.id) {
                         entry.app = app;
                     } else {
                         self.entries.push(AppEntry::new(app));
                     }
                 }
-                self.entries.sort_by_key(|entry| artcraft_launcher_core::hosted_catalog::apps().iter().position(|app| app.id == entry.app.id));
+                self.entries.sort_by_key(|entry| add_launcher_core::hosted_catalog::apps().iter().position(|app| app.id == entry.app.id));
                 self.backend.send(Command::Detect);
                 true
             }
@@ -802,7 +802,7 @@ impl LauncherUi {
     }
 
     // A failed check keeps the release we already know about (and where it came from).
-    fn on_latest(&mut self, app: String, latest: LatestRelease, from: artcraft_launcher_core::protocol::Origin) {
+    fn on_latest(&mut self, app: String, latest: LatestRelease, from: add_launcher_core::protocol::Origin) {
         if let Some(e) = self.entry_mut(&app)
             && !(matches!(latest, LatestRelease::Failed(_)) && matches!(e.latest, Some(LatestRelease::Found(_))))
         {
@@ -813,7 +813,7 @@ impl LauncherUi {
 
     // Routes a job phase to the launcher's own slot or to the app card it belongs to.
     fn on_progress(&mut self, app: String, phase: JobPhase) {
-        if app == artcraft_launcher_core::catalog::LAUNCHER_ID {
+        if app == add_launcher_core::catalog::LAUNCHER_ID {
             self.launcher_job = Some(phase);
             if matches!(self.dialog, Some(Dialog::LauncherUpdate(_))) {
                 self.dialog = None;
@@ -825,7 +825,7 @@ impl LauncherUi {
 
     /// Summarizes a job's end as a toast; cancellations have their own messages.
     fn on_job_finished(&mut self, app: String, result: Result<String, String>) {
-        let launcher = app == artcraft_launcher_core::catalog::LAUNCHER_ID;
+        let launcher = app == add_launcher_core::catalog::LAUNCHER_ID;
         // What the job was doing when it ended says what a cancellation called off.
         let last = if launcher { self.launcher_job.take() } else { self.entry(&app).and_then(|e| e.job) };
         if let Some(e) = self.entry_mut(&app) {
@@ -897,7 +897,7 @@ impl LauncherUi {
         if self.settings.notify {
             let (title, body) = match fresh.as_slice() {
                 [(_, name, v)] => {
-                    let body: String = tl!("Open ArtCraft Launcher to update.").to_string();
+                    let body: String = tl!("Open ADD Launcher to update.").to_string();
                     (crate::i18n::fmt(tl!("{name} {v} is available"), &[("name", name), ("v", v)]), body)
                 }
                 many => {
@@ -921,7 +921,7 @@ impl LauncherUi {
         }
         self.settings.tray_hint_shown = true;
         host.notify(
-            tl!("ArtCraft Launcher is still running"),
+            tl!("ADD Launcher is still running"),
             tl!("It's in the tray: open it or quit it from the tray icon, or turn this off in the settings."),
         );
     }
@@ -957,7 +957,7 @@ impl LauncherUi {
             && let Some(r) = &self.launcher_update
             && self.launcher_job.is_none()
         {
-            let id = artcraft_launcher_core::catalog::LAUNCHER_ID.to_string();
+            let id = add_launcher_core::catalog::LAUNCHER_ID.to_string();
             let v = r.version_label();
             if !self.auto_update_attempted.contains(&(id.clone(), v.clone())) {
                 log::info!("auto-update: queuing launcher self-update to {v}");
@@ -1095,7 +1095,7 @@ impl LauncherUi {
         }
     }
 
-    /// The Craft App Suite as cards or a table, below the toolbar.
+    /// The ADD Apps as cards or a table, below the toolbar.
     fn apps_page(&mut self, ui: &mut egui::Ui) {
         let tokens = Tokens::get(ui.ctx());
         let ids = self.visible_ids();
@@ -1177,7 +1177,7 @@ impl LauncherUi {
             .enumerate()
             .filter(|(_, e)| {
                 self.in_filter(e, self.settings.filter)
-                    && !(self.settings.hide_community_apps && e.app.kind == artcraft_launcher_core::catalog::AppKind::Community)
+                    && !(self.settings.hide_community_apps && e.app.kind == add_launcher_core::catalog::AppKind::Community)
                     && self.platform.is_none_or(|p| e.app.runs_on(p.os))
                     && (needle.is_empty() || e.app.name.to_lowercase().contains(&needle) || e.app.tagline.to_lowercase().contains(&needle))
             })
@@ -1251,7 +1251,7 @@ impl LauncherUi {
     /// "ArtCraft API", "GitHub" or "ArtCraft API and GitHub": the services behind the releases on
     /// screen right now. `None` until something has loaded.
     pub(crate) fn sources_label(&self) -> Option<String> {
-        use artcraft_launcher_core::protocol::Origin;
+        use add_launcher_core::protocol::Origin;
         let mut api = false;
         let mut github = false;
         for e in &self.entries {
@@ -1420,7 +1420,7 @@ mod tests {
         assert!(ui.handle(Event::CatalogUpdated));
         assert_eq!(
             ui.entries.iter().map(|e| e.app.id).collect::<Vec<_>>(),
-            artcraft_launcher_core::hosted_catalog::apps().iter().map(|a| a.id).collect::<Vec<_>>()
+            add_launcher_core::hosted_catalog::apps().iter().map(|a| a.id).collect::<Vec<_>>()
         );
         assert!(ui.entry(id).unwrap().detected);
         assert_eq!(sent.borrow().as_slice(), &[Command::Detect]);
@@ -1439,21 +1439,21 @@ mod tests {
     /// screen, in suite order.
     fn the_download_order_leaves_out_hidden_apps() {
         let (mut launcher, sent, _ctx) = launcher();
-        launcher.settings.hidden.extend(["wordcraft".to_string(), "filmcraft".to_string()]);
+        launcher.settings.hidden.extend(["add-word".to_string(), "add-film".to_string()]);
         launcher.configure();
         let order = last_order(&sent).expect("an order is sent");
         assert_eq!(order, launcher.visible_ids());
         assert_eq!(order.len(), launcher.entries.len() - 2);
-        assert!(!order.iter().any(|id| id == "wordcraft" || id == "filmcraft"), "{order:?}");
+        assert!(!order.iter().any(|id| id == "add-word" || id == "add-film"), "{order:?}");
     }
 
     #[test]
     /// Apps a search hides are left out of the download order, and come back once it is cleared.
     fn the_download_order_follows_the_search() {
         let (mut launcher, sent, _ctx) = launcher();
-        launcher.search = "photocraft".into();
+        launcher.search = "ADD Photo".into();
         launcher.configure();
-        assert_eq!(last_order(&sent).expect("an order is sent"), ["photocraft"]);
+        assert_eq!(last_order(&sent).expect("an order is sent"), ["add-photo"]);
         launcher.search.clear();
         launcher.configure();
         assert_eq!(last_order(&sent).expect("an order is sent"), launcher.visible_ids());
@@ -1504,8 +1504,8 @@ mod tests {
         launcher.frame = Some(1);
         // Two different controls in one pass can ask for the same command (the card's Update and
         // the banner's Update, say). Their payload is equal, but they are not one gesture.
-        launcher.act_command(Command::Install { app: "photocraft".into() });
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
         launcher.flush_actions();
         assert_eq!(installs(&sent), 2, "both intents must reach the backend: {:?}", sent.borrow());
     }
@@ -1516,19 +1516,15 @@ mod tests {
     fn distinct_actions_in_a_later_pass_are_both_delivered() {
         let (mut launcher, sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
         launcher.flush_actions();
         // A second pass that finds two genuinely different actions must not lose either.
-        launcher.act_command(Command::Install { app: "filmcraft".into() });
-        launcher.act_command(Command::Cancel { app: "lightcraft".into() });
+        launcher.act_command(Command::Install { app: "add-film".into() });
+        launcher.act_command(Command::Cancel { app: "add-light".into() });
         launcher.flush_actions();
         assert_eq!(
             *sent.borrow(),
-            [
-                Command::Install { app: "photocraft".into() },
-                Command::Install { app: "filmcraft".into() },
-                Command::Cancel { app: "lightcraft".into() },
-            ]
+            [Command::Install { app: "add-photo".into() }, Command::Install { app: "add-film".into() }, Command::Cancel { app: "add-light".into() },]
         );
     }
 
@@ -1538,16 +1534,16 @@ mod tests {
     fn a_repeated_pass_sends_nothing_but_a_new_frame_sends_again() {
         let (mut launcher, sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
         launcher.flush_actions();
         // The discarded second pass redraws the same clicked widget.
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
         launcher.flush_actions();
         assert_eq!(installs(&sent), 1, "a second pass over the same gesture must not repeat it: {:?}", sent.borrow());
         // The next visible frame is a new gesture.
         launcher.frame = Some(2);
         launcher.flushed.clear();
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
         launcher.flush_actions();
         assert_eq!(installs(&sent), 2, "the next frame must accept the action again: {:?}", sent.borrow());
     }
@@ -1558,11 +1554,11 @@ mod tests {
     fn a_launch_count_is_incremented_once_per_visible_frame() {
         let (mut launcher, sent, _ctx) = launcher();
         launcher.frame = Some(1);
-        launcher.act(UiAction::Launch("photocraft".into()));
+        launcher.act(UiAction::Launch("add-photo".into()));
         launcher.flush_actions();
-        launcher.act(UiAction::Launch("photocraft".into()));
+        launcher.act(UiAction::Launch("add-photo".into()));
         launcher.flush_actions();
-        assert_eq!(launcher.settings.launches.get("photocraft"), Some(&1));
+        assert_eq!(launcher.settings.launches.get("add-photo"), Some(&1));
         let launches = sent.borrow().iter().filter(|command| matches!(command, Command::Launch { .. })).count();
         assert_eq!(launches, 1, "one gesture, one launch command: {:?}", sent.borrow());
     }
@@ -1574,7 +1570,7 @@ mod tests {
         let (mut launcher, sent, ctx) = launcher();
         // `new` installed the fonts but the first pass cannot draw with them yet.
         assert!(!launcher.fonts_ready);
-        launcher.act_command(Command::Install { app: "photocraft".into() });
+        launcher.act_command(Command::Install { app: "add-photo".into() });
         frame(&mut launcher, &ctx, 0.0);
         assert_eq!(installs(&sent), 1, "the early return must flush what was already pending: {:?}", sent.borrow());
         frame(&mut launcher, &ctx, 0.25);
@@ -1601,7 +1597,7 @@ mod tests {
         // The fonts gate pass draws nothing and shows no toast.
         frame(&mut launcher, &ctx, 0.0);
         // A job finished while the window was hidden, when `logic`'s input time was old (0).
-        launcher.toast("PhotoCraft updated", false);
+        launcher.toast("ADD Photo updated", false);
         frame(&mut launcher, &ctx, 1000.0);
         let toast = launcher.toasts.first().expect("the first drawing pass shows the pending toast");
         assert_eq!(toast.until, 1004.5, "expiry must be relative to the drawing pass, not the old logic time");
@@ -1614,7 +1610,7 @@ mod tests {
     /// Moving to a new window preserves a queued toast that has not yet been shown.
     fn attaching_a_window_keeps_messages_still_waiting_to_be_shown() {
         let (mut launcher, _sent, ctx) = launcher();
-        launcher.toast("PhotoCraft updated", false);
+        launcher.toast("ADD Photo updated", false);
         launcher.attach(&ctx);
         assert_eq!(launcher.pending_toasts.len(), 1, "a message from logic is not tied to the old window");
     }
