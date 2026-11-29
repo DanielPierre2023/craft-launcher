@@ -4,7 +4,7 @@
 use std::collections::{BTreeSet, HashSet};
 
 use super::catalog::{Catalog, unescape};
-use super::lang::{name_sort_key, plural_bosnian, plural_czech, plural_east_slavic, plural_polish};
+use super::lang::{name_sort_key, plural_bosnian, plural_czech, plural_east_slavic, plural_polish, plural_romanian};
 use super::{LANGUAGES, Lang, LangInfo, fmt, lang_from_tag, message, tr, trn};
 
 #[test]
@@ -414,6 +414,30 @@ fn bosnian_locales_and_plurals_work() {
     assert_eq!(super::tr_ctx(Lang::BS, "month", "Mar"), "mar");
     assert_eq!(super::tr_ctx(Lang::BS, "month", "May"), "maj");
     assert_eq!(message(Lang::BS, "ADD Photo updated to 0.5.0"), "ADD Photo je ažuriran na 0.5.0");
+}
+
+/// Romanian locale tags (and the withdrawn Moldavian `mo`) resolve to Romanian, its plural rule
+/// picks `one`, `few` and `other` at the edges (0 and 101–119 are `few`, 20 is `other`), and
+/// counts, dates and messages read in Romanian.
+#[test]
+fn romanian_locales_and_plurals_work() {
+    for tag in ["ro", "ro-RO", "ro_RO.UTF-8", "ro-MD", "RO_ro", "mo"] {
+        assert_eq!(lang_from_tag(tag), Some(Lang::RO), "{tag}");
+    }
+    assert_eq!(super::detect::first_supported(["xx-XX", "ro-RO", "en-US"]), Some(Lang::RO));
+    assert_eq!(plural_romanian(1), 0);
+    for n in [0, 2, 19, 101, 119, 1001] {
+        assert_eq!(plural_romanian(n), 1, "{n}");
+    }
+    for n in [20, 21, 100, 120, 1000] {
+        assert_eq!(plural_romanian(n), 2, "{n}");
+    }
+    assert_eq!(trn(Lang::RO, 1, "{n} app", "{n} apps"), "1 aplicație");
+    assert_eq!(trn(Lang::RO, 3, "{n} app", "{n} apps"), "3 aplicații");
+    assert_eq!(trn(Lang::RO, 20, "{n} app", "{n} apps"), "20 de aplicații");
+    assert_eq!(tr(Lang::RO, "{month} {day}, {year}"), "{day} {month} {year}");
+    assert_eq!(super::tr_ctx(Lang::RO, "month", "May"), "mai");
+    assert_eq!(message(Lang::RO, "ADD Photo updated to 0.5.0"), "ADD Photo a fost actualizată la 0.5.0");
 }
 
 #[test]

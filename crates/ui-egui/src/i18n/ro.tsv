@@ -1,0 +1,509 @@
+# Romanian (ro) catalog for ADD Launcher.
+# Format: context<TAB>source<TAB>translation
+# Empty context = plain UI string (tl!, t). @id = command-id keyed. @plural = one|few|other.
+# AI-assisted Romanian translation (formal address), translated from the meaning of the English source strings.
+# Product and app names, shortcuts, units, file formats, placeholders and trailing ellipses are kept.
+
+	Launcher	Launcher
+	ADD Apps	ADD Apps
+	by {name}	de {name}
+	Open Source Tools for Creatives, Makers, and Builders	Instrumente open source pentru creativi, meșteri și constructori
+	Settings	Setări
+	Check for updates	Căutați actualizări
+	Grid	Grilă
+	Table	Tabel
+	Show apps as cards	Afișați aplicațiile ca fișe
+	Show apps as a table	Afișați aplicațiile ca tabel
+	All	Toate
+	Updates	Actualizări
+	Not installed	Neinstalate
+	Search apps	Căutați aplicații
+	Sort	Sortare
+	Suite order	Ordinea suitei
+	Name	Nume
+	Inspired by	Inspirat de
+	Status	Stare
+	Installed version	Versiunea instalată
+	Latest version	Cea mai nouă versiune
+	Newest release	Cea mai recentă lansare
+	Discord	Discord
+	GitHub	GitHub
+	Website	Site web
+	Classic apps	Aplicații clasice
+	Classic	Clasic
+	New apps	Aplicații noi
+	NEW	NOU
+	Install	Instalați
+	Update to {v}	Actualizați la {v}
+	Open	Deschideți
+	Open {version}	Deschideți {version}
+	Open {installed} without updating. {latest} stays available.	Deschideți {installed} fără actualizare. {latest} rămâne disponibilă.
+	{latest} is out, but ADD Launcher can't install it over this copy.	{latest} a apărut, dar ADD Launcher nu o poate instala peste această copie.
+	ADD Launcher can't install version {version} over this copy.	ADD Launcher nu poate instala versiunea {version} peste această copie.
+	Download for {os}	Descărcați pentru {os}
+	Download	Descărcați
+	Coming soon	În curând
+	Checking…	Se verifică…
+	Not available	Indisponibil
+	Offline	Offline
+	Downloading {done} of {total}	Se descarcă {done} din {total}
+	Downloading…	Se descarcă…
+	Reconnecting…	Se reconectează…
+	Verifying…	Se verifică…
+	Installing, then restarting…	Se instalează, apoi se repornește…
+	Installing…	Se instalează…
+	Removing…	Se elimină…
+	Pause download	Întrerupeți descărcarea
+	Cancel download	Anulați descărcarea
+	Resume download	Reluați descărcarea
+	Discard download	Renunțați la descărcare
+	Release notes	Note de lansare
+	Show in Finder	Afișați în Finder
+	Show in Explorer	Afișați în Explorer
+	Show in Files	Afișați în Fișiere
+	Reinstall	Reinstalați
+	Add desktop shortcut	Adăugați scurtătură pe desktop
+	Uninstall…	Dezinstalați…
+	Launch options…	Opțiuni de pornire…
+	{name} launch options	Opțiuni de pornire pentru {name}
+	Flags added each time the app is opened	Parametri adăugați la fiecare deschidere a aplicației
+	Separate flags with spaces. Quote a value that has spaces in it.	Separați parametrii prin spații. Puneți între ghilimele o valoare care conține spații.
+	A quote isn't closed.	Ghilimelele nu sunt închise.
+	{name} wasn't opened: a quote in its launch options isn't closed.	{name} nu a fost deschisă: ghilimelele din opțiunile de pornire nu sunt închise.
+	Save	Salvați
+	All releases	Toate lansările
+	ADD Launcher {version} is available.	ADD Launcher {version} este disponibil.
+	Dismiss	Închideți
+	Update and restart	Actualizați și reporniți
+	A new version is available. Would you like to relaunch with the updated version?	Este disponibilă o versiune nouă. Doriți să reporniți cu versiunea actualizată?
+	A new version is available. Download it to replace this version?	Este disponibilă o versiune nouă. O descărcați pentru a înlocui această versiune?
+	Later	Mai târziu
+	What's new	Noutăți
+	No notes were published with this release.	Pentru această lansare nu au fost publicate note.
+	Released {date}	Lansată pe {date}
+	Open on GitHub	Deschideți pe GitHub
+	Close	Închideți
+	ADD Launcher {version}	ADD Launcher {version}
+	Only when I ask	Doar când cer eu
+	Automatically download and install updates	Descărcați și instalați automat actualizările
+	Ask for permission once when updating all apps	Cereți permisiunea o singură dată la actualizarea tuturor aplicațiilor
+	Notify me when an installed app has an update	Anunțați-mă când o aplicație instalată are o actualizare
+	Include pre-releases (betas and release candidates)	Includeți versiunile preliminare (beta și versiuni candidate)
+	Installing on Linux	Instalare pe Linux
+	Installing on Windows	Instalare pe Windows
+	Install new apps as	Instalați aplicațiile noi ca
+	System package (recommended)	Pachet de sistem (recomandat)
+	Updates always use the format an app was installed with.	Actualizările folosesc mereu formatul cu care a fost instalată aplicația.
+	Running in the background	Rulare în fundal
+	Keep running in the tray when the window is closed	Rămâneți în zona de notificare când fereastra este închisă
+	Hide ADD Launcher from the Dock while in the background	Ascundeți ADD Launcher din Dock cât rulează în fundal
+	ADD Launcher is still running	ADD Launcher rulează în continuare
+	It's in the tray: open it or quit it from the tray icon, or turn this off in the settings.	Este în zona de notificare: deschideți-l sau închideți-l din pictograma sa, ori dezactivați acest lucru în setări.
+	Show the window on the current desktop	Afișați fereastra pe desktopul curent
+	Start ADD Launcher when I log in	Porniți ADD Launcher la autentificare
+	Community	Comunitate
+	Questions, ideas and news from the ADD team	Întrebări, idei și noutăți de la echipa ADD
+	Appearance	Aspect
+	Quit ADD Launcher	Ieșiți din ADD Launcher
+	Done	Gata
+	Uninstall {name}?	Dezinstalați {name}?
+	The app will be moved to the Trash. Your documents and settings stay.	Aplicația va fi mutată în Coșul de gunoi. Documentele și setările dumneavoastră rămân.
+	Windows will remove it like any installed program. Your documents and settings stay.	Windows o va elimina ca pe orice program instalat. Documentele și setările dumneavoastră rămân.
+	Your system's package manager will remove it, and may ask for your password. Your documents and settings stay.	Managerul de pachete al sistemului o va elimina și vă poate cere parola. Documentele și setările dumneavoastră rămân.
+	The app will be removed. Your documents and settings stay.	Aplicația va fi eliminată. Documentele și setările dumneavoastră rămân.
+	Uninstall	Dezinstalați
+	Cancel	Anulați
+	Checked {ago}	Verificat {ago}
+	just now	chiar acum
+	yesterday	ieri
+	{month} {day}, {year}	{day} {month} {year}
+	Automatically	Automat
+	Every Craft app	Toate aplicațiile Craft
+	Apps on this computer	Aplicații de pe acest computer
+	Installed apps with a newer version	Aplicații instalate cu o versiune mai nouă
+	Apps you can install	Aplicații pe care le puteți instala
+	Pin to top	Fixați sus
+	Unpin	Anulați fixarea
+	Pinned	Fixate
+	Pin {name} to top	Fixați {name} sus
+	Unpin {name}	Anulați fixarea pentru {name}
+	Reorder {name}	Reordonați {name}
+	Move up	Mutați mai sus
+	Move down	Mutați mai jos
+	Hide App	Ascundeți aplicația
+	Unhide App	Reafișați aplicația
+	Hidden Apps	Aplicații ascunse
+	Apps you hid	Aplicații pe care le-ați ascuns
+	Checked {ago} · using {sources}	Verificat {ago} · folosind {sources}
+	{a} and {b}	{a} și {b}
+	Join the Discord	Alăturați-vă pe Discord
+	Learn more	Aflați mai multe
+	Minimize	Minimizați
+	Maximize	Maximizați
+	Restore	Restabiliți
+	New	Nou
+	OK	OK
+	Open link	Deschideți linkul
+	Update	Actualizați
+	{name} icon	Pictograma {name}
+	Loading ADD Launcher…	Se încarcă ADD Launcher…
+	Cancel update	Anulați actualizarea
+	Stop waiting; the update can be started again later	Nu mai așteptați; actualizarea poate fi pornită din nou mai târziu
+	Download again	Descărcați din nou
+	Install cancelled	Instalare anulată
+	Install cancelled. The download is kept for the next try.	Instalare anulată. Descărcarea se păstrează pentru încercarea următoare.
+	Update cancelled	Actualizare anulată
+	Uninstall cancelled	Dezinstalare anulată
+	Retry install	Reîncercați instalarea
+	Retry update	Reîncercați actualizarea
+	Retry update to {version}	Reîncercați actualizarea la {version}
+	The download is still here. It's checked again, then installed.	Descărcarea este încă aici. Se verifică din nou, apoi se instalează.
+	Waiting for another app…	Se așteaptă o altă aplicație…
+	Waiting for another download…	Se așteaptă o altă descărcare…
+	Simultaneous downloads	Descărcări simultane
+	No limit	Fără limită
+	Downloads running together share your connection, so each one is slower.	Descărcările care rulează împreună își împart conexiunea, așa că fiecare este mai lentă.
+	Waiting for other installs…	Se așteaptă alte instalări…
+	Installer (.msi)	Program de instalare (.msi)
+	Portable (.zip)	Portabil (.zip)
+	Disk image (.dmg)	Imagine de disc (.dmg)
+	Debian package (.deb)	Pachet Debian (.deb)
+	RPM package (.rpm)	Pachet RPM (.rpm)
+	Arch package (.pkg.tar.zst)	Pachet Arch (.pkg.tar.zst)
+	Flatpak bundle	Pachet Flatpak
+	Tarball (.tar.gz)	Arhivă tar (.tar.gz)
+artcraft	AI image and video creation	Creare de imagini și video cu IA
+add-photo	Image editing	Editare de imagini
+add-vector	Vector illustration	Ilustrație vectorială
+add-film	Video editing, color and sound	Editare video, culoare și sunet
+add-light	Photo library and raw development	Bibliotecă foto și developare raw
+add-pdf	Reading, organizing and protecting PDFs	Citirea, organizarea și protejarea fișierelor PDF
+add-effect	Motion graphics and visual effects	Grafică animată și efecte vizuale
+add-design	Page layout and publishing	Machetare de pagini și publicare
+add-word	Writing and document design	Scriere și design de documente
+add-deck	Presentations and slide shows	Prezentări și diaporame
+add-grid	Spreadsheets and data	Foi de calcul și date
+add-craft	Find out how any software works, then craft your own	Aflați cum funcționează orice software, apoi creați-vă propriul
+solidcraft	Parametric 3D CAD	CAD 3D parametric
+mailcraft	Mail, calendar and contacts	E-mail, calendar și contacte
+add-cad	Computer-aided design and drafting	Proiectare și desen asistate de calculator
+add-sound	Recording, editing and mixing audio	Înregistrare, editare și mixare audio
+add-fig	Interface design and prototyping	Design de interfețe și prototipare
+month	Jan	ian.
+month	Feb	feb.
+month	Mar	mar.
+month	Apr	apr.
+month	May	mai
+month	Jun	iun.
+month	Jul	iul.
+month	Aug	aug.
+month	Sep	sept.
+month	Oct	oct.
+month	Nov	nov.
+month	Dec	dec.
+	Not checked yet	Neverificat încă
+	Next GitHub check at {time}	Următoarea verificare pe GitHub la {time}
+	Next check at {time}	Următoarea verificare la {time}
+	Installing for {platform}	Instalare pentru {platform}
+	Downloads for {platform}	Descărcări pentru {platform}
+	No downloads for this system	Nicio descărcare pentru acest sistem
+	Join the ADD community on Discord	Alăturați-vă comunității ADD pe Discord
+	ADD on {name}	ADD pe {name}
+	Couldn't open {name}: {e}	{name} nu a putut fi deschisă: {e}
+	Download cancelled	Descărcare anulată
+	Available to install	Disponibile pentru instalare
+	Available	Disponibilă
+	Installed · up to date	Instalată · la zi
+	Update available	Actualizare disponibilă
+	Installed	Instalată
+	installed	instalată
+	Not available here	Indisponibilă aici
+	Updating…	Se actualizează…
+	Update paused	Actualizare întreruptă
+	Download paused	Descărcare întreruptă
+	{version} installed → {latest} released	{version} instalată → {latest} lansată
+	Version {version}	Versiunea {version}
+	{installed} installed · latest {latest}	{installed} instalată · cea mai nouă {latest}
+	Installed · latest {latest}	Instalată · cea mai nouă {latest}
+	Version {version} installed	Versiunea {version} instalată
+	Version {latest}	Versiunea {latest}
+	No release published yet	Nicio lansare publicată încă
+	ADD Launcher	ADD Launcher
+	App	Aplicație
+	Latest	Cea mai nouă
+	Released	Lansată
+	Auto	Automat
+	Language	Limbă
+	Ascending	Crescător
+	Descending	Descrescător
+	Click to reverse the order	Faceți clic pentru a inversa ordinea
+	Click to sort by this column	Faceți clic pentru a sorta după această coloană
+	Like {name}	Precum {name}
+	{done} of {total}	{done} din {total}
+	Downloading	Se descarcă
+	Verifying checksum…	Se verifică suma de control…
+	Resume	Reluați
+	{done} of {total} downloaded	{done} din {total} descărcați
+	{done} downloaded	{done} descărcați
+	Checking for updates…	Se caută actualizări…
+	Downloads the new version, replaces this one and opens it again	Descarcă versiunea nouă, o înlocuiește pe aceasta și o redeschide
+	Couldn't check for updates: {f}	Nu s-au putut căuta actualizări: {f}
+	Website (coming soon)	Site web (în curând)
+	GitHub repository	Depozit GitHub
+	ADD	ADD
+	Update 1 app	Actualizați 1 aplicație
+	Update all ({count})	Actualizați tot ({count})
+	⊞  Grid	⊞  Grilă
+	☰  Table	☰  Tabel
+	🔍  Search apps	🔍  Căutați aplicații
+	{name} {version}	{name} {version}
+	Match system	Ca sistemul
+	Dark	Întunecat
+	Light	Luminos
+	Full changelog	Jurnal complet al modificărilor
+	link	link
+	No apps match	Nicio aplicație nu corespunde
+	Open ADD Launcher to update.	Deschideți ADD Launcher pentru a actualiza.
+	{name} {v} is available	{name} {v} este disponibilă
+	{count} updates are available	Sunt disponibile {count} actualizări
+	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	Aceste note nu au fost preluate (s-a atins limita de cereri GitHub). Se află pe pagina lansării.
+	When on, opening the launcher from the menu bar brings its window to the desktop you're on. When off, macOS switches you to the desktop the window was on.	Când este activat, deschiderea lansatorului din bara de meniu îi aduce fereastra pe desktopul pe care vă aflați. Când este dezactivat, macOS vă mută pe desktopul pe care se afla fereastra.
+	Couldn't change the login item: {e}	Elementul de autentificare nu a putut fi modificat: {e}
+column	App	Aplicație
+column	Installed	Instalată
+column	Latest	Cea mai nouă
+column	Released	Lansată
+filter	Installed	Instalate
+	App details	Detalii despre aplicație
+	More actions for {name}	Mai multe acțiuni pentru {name}
+	Close (Esc)	Închideți (Esc)
+	Features	Funcții
+	Latest release	Cea mai recentă lansare
+	Version	Versiune
+	Platforms	Platforme
+	Releases	Lansări
+	Enlarge picture	Măriți imaginea
+	Click to enlarge	Faceți clic pentru a mări
+	Previous picture (←)	Imaginea anterioară (←)
+	Next picture (→)	Imaginea următoare (→)
+	Loading pictures…	Se încarcă imaginile…
+	Pictures couldn't be loaded. Reopen this page to try again.	Imaginile nu au putut fi încărcate. Redeschideți această pagină pentru a încerca din nou.
+	{name} details	Detalii {name}
+@plural	{n} app|{n} apps	{n} aplicație|{n} aplicații|{n} de aplicații
+@plural	{n} min ago|{n} min ago	acum {n} min|acum {n} min|acum {n} min
+@plural	{n} h ago|{n} h ago	acum {n} h|acum {n} h|acum {n} h
+@plural	{n} day ago|{n} days ago	acum {n} zi|acum {n} zile|acum {n} de zile
+@msg	Couldn't open {name}: {e}	{name} nu a putut fi deschisă: {e}
+@msg	ADD Launcher couldn't start its window on {backend}: {e}	ADD Launcher nu și-a putut porni fereastra pe {backend}: {e}
+@msg	Download cancelled	Descărcare anulată
+@msg	{name} updated to {version}	{name} a fost actualizată la {version}
+@msg	{name} installed: {version}	{name} a fost instalată: {version}
+@msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} a fost actualizată la {version} (această lansare nu publică o sumă de control, așa că s-a verificat doar dimensiunea)
+@msg	{name} installed: {version} (this release publishes no checksum, so only its size was checked)	{name} a fost instalată: {version} (această lansare nu publică o sumă de control, așa că s-a verificat doar dimensiunea)
+@msg	{name} was removed	{name} a fost eliminată
+@msg	{name} is running. Quit it, then try again.	{name} rulează. Închideți-o, apoi încercați din nou.
+@msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with {cmd} or sudo pacman -Syu	{name} a fost instalată din depozitul {repo} sau din AUR ({pkg}). Actualizați-o cu {cmd} sau sudo pacman -Syu
+@msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg}) or sudo pacman -Syu	{name} a fost instalată din depozitul {repo} sau din AUR ({pkg}). Actualizați-o cu asistentul AUR (de exemplu: yay -S {pkg}) sau sudo pacman -Syu
+@msg	{name} was installed from the AUR ({pkg}). Update it with {cmd}	{name} a fost instalată din AUR ({pkg}). Actualizați-o cu {cmd}
+@msg	{name} was installed from the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg})	{name} a fost instalată din AUR ({pkg}). Actualizați-o cu asistentul AUR (de exemplu: yay -S {pkg})
+@id	app.install	Instalați
+@id	app.update	Actualizați la {v}
+@id	app.open	Deschideți
+@id	app.download	Descărcați pentru {os}
+@id	app.reveal	Afișați în Finder
+@id	app.reinstall	Reinstalați
+@id	app.uninstall	Dezinstalați…
+@id	app.notes	Note de lansare
+@id	app.website	Site web
+@id	app.github	Depozit GitHub
+@id	app.releases	Toate lansările
+@id	launcher.update	Actualizați și reporniți
+@id	launcher.download	Descărcați
+@id	launcher.notes	Noutăți
+@id	launcher.dismiss	Închideți
+@id	settings.open	Setări
+@id	settings.quit	Ieșiți din ADD Launcher
+@id	view.grid	Grilă
+@id	view.table	Tabel
+@id	filter.all	Toate
+@id	filter.installed	Instalate
+@id	filter.updates	Actualizări
+@id	filter.notinstalled	Neinstalate
+@id	sort.suite	Ordinea suitei
+@id	sort.name	Nume
+@id	sort.inspired	Inspirat de
+@id	sort.status	Stare
+@id	sort.installed	Versiunea instalată
+@id	sort.latest	Cea mai nouă versiune
+@id	sort.released	Cea mai recentă lansare
+@id	help.discord	Discord
+@id	help.github	GitHub
+@id	help.website	Site web
+@id	update.check	Căutați actualizări
+@id	update.check_auto	Căutați automat actualizări
+@id	update.notify	Anunțați-mă când o aplicație instalată are o actualizare
+@id	update.prereleases	Includeți versiunile preliminare (beta și versiuni candidate)
+@id	linux.preferred_kind	Instalați aplicațiile noi ca
+@id	tray.close_to_tray	Rămâneți în zona de notificare când fereastra este închisă
+@id	tray.show_on_current_desktop	Afișați fereastra pe desktopul curent
+@id	tray.login_item	Porniți ADD Launcher la autentificare
+@id	appearance.theme	Aspect
+	Show ADD Launcher	Afișați ADD Launcher
+	Check for Updates	Căutați actualizări
+	Visit getartcraft.com	Vizitați getartcraft.com
+	ADD on GitHub	ADD pe GitHub
+	Join the ADD Discord	Alăturați-vă ADD pe Discord
+@plural	ADD Launcher · {n} update available|ADD Launcher · {n} updates available	ADD Launcher · {n} actualizare disponibilă|ADD Launcher · {n} actualizări disponibile|ADD Launcher · {n} de actualizări disponibile
+	Download size: {size}	Dimensiunea descărcării: {size}
+	Install folder	Dosar de instalare
+	Default install folder	Dosarul de instalare implicit
+	System default	Implicit al sistemului
+	Browse…	Răsfoiți…
+	Use default	Folosiți implicitul
+	New installs use this folder. Updates stay in their current location.	Instalările noi folosesc acest dosar. Actualizările rămân în locul lor actual.
+	Custom folders use AppImage on Linux.	Dosarele personalizate folosesc AppImage pe Linux.
+	On Linux, custom folders use AppImage format.	Pe Linux, dosarele personalizate folosesc formatul AppImage.
+	The system manages install locations here.	Aici sistemul gestionează locurile de instalare.
+@msg	couldn't use install folder {path}: {reason}	dosarul de instalare {path} nu a putut fi folosit: {reason}
+@msg	this release has no AppImage for a custom install folder	această lansare nu are AppImage pentru un dosar de instalare personalizat
+@msg	custom install folders aren't supported on this system	dosarele de instalare personalizate nu sunt acceptate pe acest sistem
+@msg	{path} already exists and wasn't installed by ADD Launcher	{path} există deja și nu a fost instalat de ADD Launcher
+@msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	{path} nu a putut fi mutat în Coșul de gunoi ({reason}). Eliminați-l din Finder.
+@msg	Desktop shortcut created for {name}	Scurtătura de pe desktop a fost creată pentru {name}
+@msg	Couldn't create the desktop shortcut: {e}	Scurtătura de pe desktop nu a putut fi creată: {e}
+@msg	A desktop shortcut named {name} already exists	Există deja o scurtătură pe desktop numită {name}
+	Apps are placed inside this folder.	Aplicațiile sunt puse în acest dosar.
+	Replace what's there?	Înlocuiți ce există acolo?
+	{path} already exists. Installing {name} will overwrite it.	{path} există deja. Instalarea {name} îl va suprascrie.
+	Replace	Înlocuiți
+	Recently updated	Actualizate recent
+	Name (A–Z)	Nume (A–Z)
+	Name (Z–A)	Nume (Z–A)
+	Frequently used	Folosite des
+	Next app	Aplicația următoare
+	Previous app	Aplicația anterioară
+	Show {n} more changes	Afișați încă {n} modificări
+	Last updated: {date}	Ultima actualizare: {date}
+column	Version	Versiune
+column	Author	Autor
+	Choose version	Alegeți versiunea
+	latest {version}	cea mai nouă {version}
+	{version} (latest release)	{version} (cea mai recentă lansare)
+	Launcher version	Versiunea lansatorului
+	Nightly	Nightly
+	Nightly (none published yet)	Nightly (nicio versiune publicată încă)
+	Install version {version}	Instalați versiunea {version}
+	Download selected version	Descărcați versiunea aleasă
+	Older launcher versions require a manual reinstall.	Versiunile mai vechi ale lansatorului necesită o reinstalare manuală.
+	Your files may not open in older versions.	Este posibil ca fișierele dumneavoastră să nu se deschidă în versiunile mai vechi.
+	Enable automatic installs in Settings to follow new nightly builds.	Activați instalările automate în Setări pentru a urma noile versiuni nightly.
+add-texture	3D texture painting	Pictare de texturi 3D
+add-texture	Paint materials on 3D models and export textures.	Pictați materiale pe modele 3D și exportați texturi.
+add-texture	Materials	Materiale
+add-texture	Mesh maps	Hărți de mesh
+add-texture	Bake mesh maps and use smart materials.	Coaceți hărți de mesh și folosiți materiale inteligente.
+add-texture	Paint textures on 3D models.	Pictați texturi pe modele 3D.
+	Hide community apps	Ascundeți aplicațiile comunității
+add-material	Procedural material design	Design procedural de materiale
+add-material	Build materials with node graphs.	Construiți materiale cu grafuri de noduri.
+add-material	Create tileable PBR materials and export texture maps.	Creați materiale PBR care se repetă și exportați hărți de texturi.
+add-material	Node graphs	Grafuri de noduri
+add-material	Combine noises, patterns and filters.	Combinați zgomote, modele și filtre.
+add-material	Live previews	Previzualizări în timp real
+add-material	Preview materials in 2D and on 3D models.	Previzualizați materialele în 2D și pe modele 3D.
+	Advanced	Avansat
+	Migrate Flatpak bundles to ArtCraft OCI (experimental)	Migrați pachetele Flatpak la ArtCraft OCI (experimental)
+	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	La actualizare, schimbați aplicațiile proprii când pachetul corespunzător este disponibil. Altfel, folosiți în continuare pachetele.
+	The OCI repository is a preview with GPG verification disabled.	Depozitul OCI este o previzualizare cu verificarea GPG dezactivată.
+add-ani	2D vector animation	Animație vectorială 2D
+add-ani	Vector animation on a timeline you know.	Animație vectorială pe o cronologie pe care o cunoașteți.
+add-ani	Open-source 2D vector animation, built in pure Rust.	Animație vectorială 2D open source, construită în Rust pur.
+add-ani	Familiar by design	Familiar prin design
+add-ani	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Scena, uneltele, cronologia, straturile, cadrele cheie, Proprietățile și Biblioteca sunt unde se așteaptă animatorii, cu onion skinning pentru cadrele intermediare.
+add-ani	Tweens that ease	Interpolări cu accelerare
+add-ani	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Interpolări clasice cu opt presetări de accelerare și curbe personalizate, plus interpolări de formă care transformă un contur vectorial în altul.
+	Version pinned to {version}. Click to unlock.	Versiune fixată la {version}. Faceți clic pentru a o debloca.
+	Unlock version?	Deblocați versiunea?
+	{app} is pinned to {version}. Follow the latest release instead?	{app} este fixată la {version}. Urmați în schimb cea mai recentă lansare?
+	Unlock	Deblocați
+	AI agents	Agenți IA
+	While this is on, AI apps that use MCP, such as Claude, Cursor or LM Studio, can work with every installed Craft app through one entry. While it is off, no agent can reach them, and the entries added here are removed.	Cât timp acest lucru este activat, aplicațiile IA care folosesc MCP, precum Claude, Cursor sau LM Studio, pot lucra cu fiecare aplicație Craft instalată printr-o singură intrare. Cât timp este dezactivat, niciun agent nu le poate accesa, iar intrările adăugate aici sunt eliminate.
+	Quick install	Instalare rapidă
+	Adds the Craft apps to that client. Restart the client afterwards.	Adaugă aplicațiile Craft în acel client. Reporniți apoi clientul.
+	Other clients	Alți clienți
+	Copy the configuration and paste it into the client's MCP settings.	Copiați configurația și lipiți-o în setările MCP ale clientului.
+	Copy JSON	Copiați JSON
+	Copy for VS Code	Copiați pentru VS Code
+	Copy for Codex (TOML)	Copiați pentru Codex (TOML)
+	Configuration copied.	Configurație copiată.
+	{client} loads its MCP servers only when it starts, so the Craft apps appear after a restart. Restarting closes {client}, including a reply it is still writing.	{client} își încarcă serverele MCP doar la pornire, așa că aplicațiile Craft apar după o repornire. Repornirea închide {client}, inclusiv un răspuns pe care încă îl scrie.
+	Restart {client}	Reporniți {client}
+	Restarting {client}…	Se repornește {client}…
+	The Craft gateway (craft-ai-mcp) is not installed beside the launcher.	Poarta Craft (craft-ai-mcp) nu este instalată lângă lansator.
+	Let AI agents use Craft apps	Permiteți agenților IA să folosească aplicațiile Craft
+	Apps agents can reach: {count}	Aplicații accesibile agenților: {count}
+	Added	Adăugat
+	Remove	Eliminați
+	Add	Adăugați
+	Fonts	Fonturi
+	Allow font downloads	Permiteți descărcarea fonturilor
+	Couldn't change the font download setting: {e}	Setarea de descărcare a fonturilor nu a putut fi modificată: {e}
+	Fonts download from their sources only when you install one. Font previews have their own setting below. Every Craft app shares this setting.	Fonturile se descarcă de la sursele lor doar când instalați unul. Previzualizările fonturilor au propria setare mai jos. Toate aplicațiile Craft folosesc această setare.
+	Sources	Surse
+	Apps	Aplicații
+	Fonts for every Craft app	Fonturi pentru toate aplicațiile Craft
+	Show font previews	Afișați previzualizări ale fonturilor
+	Font preview server	Server de previzualizare a fonturilor
+	Couldn't use this server: {e}	Acest server nu a putut fi folosit: {e}
+	Couldn't change the font previews setting: {e}	Setarea previzualizărilor fonturilor nu a putut fi modificată: {e}
+	Set by {name} in the environment.	Setat de {name} în mediul de rulare.
+	Fonts you haven't installed show their previews from this server, and installs try it first. Empty uses the default server.	Fonturile pe care nu le-ați instalat își afișează previzualizările de pe acest server, iar instalările îl încearcă mai întâi. Gol înseamnă serverul implicit.
+	Enable developer builds	Activați versiunile de dezvoltare
+	Enable developer builds?	Activați versiunile de dezvoltare?
+	Install developer build	Instalați versiunea de dezvoltare
+	New builds as the apps evolve. Stable copies stay separate.	Versiuni noi pe măsură ce aplicațiile evoluează. Copiile stabile rămân separate.
+	No developer build is available yet.	Nicio versiune de dezvoltare nu este disponibilă încă.
+	Only this developer build will be removed. Stable copies and user data are kept.	Va fi eliminată doar această versiune de dezvoltare. Copiile stabile și datele utilizatorului se păstrează.
+	Only verified, isolated builds are installable. Turning this off never deletes installed copies or their data.	Se pot instala doar versiuni verificate și izolate. Dezactivarea nu șterge niciodată copiile instalate sau datele lor.
+	Open stable	Deschideți varianta stabilă
+	Developer Builds	Versiuni de dezvoltare
+	Developer Build	Versiune de dezvoltare
+	Developer builds are off. Installed copies and their data are kept.	Versiunile de dezvoltare sunt dezactivate. Copiile instalate și datele lor se păstrează.
+	Developer build installation is unavailable on this platform.	Instalarea versiunilor de dezvoltare nu este disponibilă pe această platformă.
+	Show installed copy	Afișați copia instalată
+	Stable	Stabilă
+	These are developer builds. They will have issues and may lose work.	Acestea sunt versiuni de dezvoltare. Vor avea probleme și pot pierde din munca dumneavoastră.
+	They install separately with separate settings. Keep backups: files saved by a newer build may not open in stable versions.	Se instalează separat, cu setări separate. Păstrați copii de siguranță: fișierele salvate de o versiune mai nouă s-ar putea să nu se deschidă în versiunile stabile.
+	Try nightly builds	Încercați versiunile nightly
+	Turn off developer builds	Dezactivați versiunile de dezvoltare
+	Uninstall developer build	Dezinstalați versiunea de dezvoltare
+	Uninstall developer build?	Dezinstalați versiunea de dezvoltare?
+	Uninstall developer build…	Dezinstalați versiunea de dezvoltare…
+	Developer builds are off.	Versiunile de dezvoltare sunt dezactivate.
+	Installed copies and their data are kept. To discover new builds, enable developer builds in Settings.	Copiile instalate și datele lor se păstrează. Pentru a descoperi versiuni noi, activați versiunile de dezvoltare în Setări.
+	Installed developer build	Versiune de dezvoltare instalată
+	Nightly builds use a separate install and settings. Stable updates stay unchanged.	Versiunile nightly folosesc o instalare și setări separate. Actualizările stabile rămân neschimbate.
+	Could not check for developer builds.	Nu s-a putut căuta versiuni de dezvoltare.
+	No developer builds are available yet.	Nicio versiune de dezvoltare nu este disponibilă încă.
+	The developer channel is updated automatically every night with the latest code. It may have bugs, performance and stability issues, and unfinished work. Please use the stable channel for important work.	Canalul de dezvoltare se actualizează automat în fiecare noapte cu cel mai recent cod. Poate avea erori, probleme de performanță și stabilitate și lucrări neterminate. Folosiți canalul stabil pentru munca importantă.
+	Developer builds let you try new work early, but they will have bugs and may lose unsaved work.	Versiunile de dezvoltare vă permit să încercați devreme lucrurile noi, dar vor avea erori și pot pierde munca nesalvată.
+	They install alongside your stable apps with their own settings and data, leaving your stable setup untouched. Always back up important files before opening them in a developer build, as newer saves may not open in stable versions.	Se instalează alături de aplicațiile stabile, cu propriile setări și date, fără să vă atingă configurația stabilă. Faceți mereu o copie de siguranță a fișierelor importante înainte de a le deschide într-o versiune de dezvoltare, deoarece salvările mai noi s-ar putea să nu se deschidă în versiunile stabile.
+	You can turn this off at any time without deleting your installed developer builds or their data.	Puteți dezactiva acest lucru oricând, fără să ștergeți versiunile de dezvoltare instalate sau datele lor.
+	{month}/{day}/{year}	{day}.{month}.{year}
+	Nightly builds	Versiuni nightly
+	Discover nightly builds (Developer Builds page)	Descoperiți versiunile nightly (pagina Versiuni de dezvoltare)
+	Separate installs, settings and data. Turning this off keeps installed copies and their data.	Instalări, setări și date separate. Dezactivarea păstrează copiile instalate și datele lor.
+	Developer builds aren't available on this platform yet.	Versiunile de dezvoltare nu sunt încă disponibile pe această platformă.
+	Betas and release candidates can replace your stable installation.	Versiunile beta și candidate pot înlocui instalarea stabilă.
+	Previous verified result is stale. Check again before installing.	Rezultatul verificat anterior este învechit. Verificați din nou înainte de instalare.
+	Last verified: {ago}	Ultima verificare: {ago}
+	Last attempt: {ago}	Ultima încercare: {ago}
+	Retry available in {minutes} min	Reîncercare posibilă în {minutes} min
+	Announcements	Anunțuri
+	No announcements	Niciun anunț
+@plural	Announcements, {n} unread|Announcements, {n} unread	Anunțuri, {n} necitit|Anunțuri, {n} necitite|Anunțuri, {n} de necitite
+	Go back to {version}?	Reveniți la {version}?
+	{app} {installed} isn't published, so if going back to {chosen} fails, the launcher reinstalls {fallback} instead. That's most likely the version you have.	{app} {installed} nu este publicată, așa că, dacă revenirea la {chosen} eșuează, lansatorul reinstalează în schimb {fallback}. Cel mai probabil, aceasta este versiunea pe care o aveți.
+	Go back	Reveniți
+	{app} {version} isn't published any more, so it couldn't be put back if going back fails.	{app} {version} nu mai este publicată, așa că nu ar putea fi pusă înapoi dacă revenirea eșuează.
+	Going back to an older version of {app} isn't available for this kind of install yet.	Revenirea la o versiune mai veche a {app} nu este încă disponibilă pentru acest tip de instalare.

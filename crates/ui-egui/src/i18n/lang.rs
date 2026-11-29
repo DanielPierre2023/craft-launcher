@@ -25,7 +25,7 @@ impl Script {
 /// One supported UI language.
 pub struct LangInfo {
     /// Canonical BCP 47 code (`en`, `ru`, `zh-CN`, `zh-TW`, `de`, `fr`, `pt-BR`, `es`, `cs`, `pl`,
-    /// `hu`, `ja`, `ka`, `uk`, `bs`). Also the `interfaceLanguage` value.
+    /// `hu`, `ja`, `ka`, `uk`, `bs`, `ro`). Also the `interfaceLanguage` value.
     pub code: &'static str,
     /// The language's name in itself, shown in the Preferences dropdown.
     pub name: &'static str,
@@ -39,7 +39,7 @@ pub struct LangInfo {
     /// Plural form index for a count (English, German, Spanish, Hungarian and Georgian: 0 = one,
     /// 1 = other; Russian and Ukrainian: 0 = one, 1 = few, 2 = many; Czech: 0 = one, 1 = few,
     /// 2 = other; Polish: 0 = one only for 1, 1 = few, 2 = many; Bosnian: 0 = one, 1 = few,
-    /// 2 = other; French: 0 = one for 0 and 1; a language whose nouns don't inflect for number:
+    /// 2 = other; Romanian: 0 = one, 1 = few, 2 = other; French: 0 = one for 0 and 1; a language whose nouns don't inflect for number:
     /// always 0).
     pub plural: fn(u64) -> usize,
     /// Number of plural forms the catalog's `@plural` rows carry (checked by tests).
@@ -110,8 +110,20 @@ pub(super) fn plural_bosnian(n: u64) -> usize {
     }
 }
 
+/// Romanian integer counts: 1 is `one`; 0 and anything else ending in 01–19 is `few`
+/// ("2 aplicații", "101 aplicații"); everything else is `other` ("20 de aplicații").
+pub(super) fn plural_romanian(n: u64) -> usize {
+    if n == 1 {
+        0
+    } else if n == 0 || matches!(n % 100, 1..=19) {
+        1
+    } else {
+        2
+    }
+}
+
 /// The registry. English first: it is the fallback and the source language.
-pub static LANGUAGES: [LangInfo; 15] = [
+pub static LANGUAGES: [LangInfo; 16] = [
     LangInfo {
         code: "en",
         name: "English",
@@ -277,6 +289,17 @@ pub static LANGUAGES: [LangInfo; 15] = [
         complete_menus: true,
         catalog: OnceLock::new(),
     },
+    LangInfo {
+        code: "ro",
+        name: "Română",
+        english_name: "Romanian",
+        script: None,
+        source: include_str!("ro.tsv"),
+        plural: plural_romanian,
+        plural_forms: 3,
+        complete_menus: true,
+        catalog: OnceLock::new(),
+    },
 ];
 
 impl LangInfo {
@@ -320,6 +343,7 @@ impl Lang {
     /// The canonical `uk` code, so call sites can name Ukrainian without a lookup.
     pub const UK: Lang = Lang(&LANGUAGES[13]);
     pub const BS: Lang = Lang(&LANGUAGES[14]);
+    pub const RO: Lang = Lang(&LANGUAGES[15]);
 
     pub fn code(self) -> &'static str {
         self.0.code
@@ -415,6 +439,8 @@ pub fn lang_from_tag(tag: &str) -> Option<Lang> {
         Some("c" | "posix") => Some(Lang::EN),
         Some("zh") => chinese(cands.first().map_or("zh", String::as_str)),
         Some("pt") => Some(Lang::PT_BR),
+        // `mo` (Moldavian) is the withdrawn ISO 639 code for Romanian as written in Moldova.
+        Some("mo") => Some(Lang::RO),
         _ => cands.iter().find_map(|c| Lang::from_code(c)),
     }
 }
