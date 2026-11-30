@@ -3564,7 +3564,8 @@ mod tests {
         reg.set_size(2);
         reg.set_mode(0o644);
         reg.set_cksum();
-        b.append_data(&mut reg, "add-writer-0.3.0-linux-x86_64/share/applications/com.addindividualsolutions.add-writer.desktop", &b"hi"[..]).unwrap();
+        b.append_data(&mut reg, "add-writer-0.3.0-linux-x86_64/share/applications/com.addindividualsolutions.add-writer.desktop", &b"hi"[..])
+            .unwrap();
         b.into_inner().unwrap().finish().unwrap();
         drop(std::io::stdout().flush());
 

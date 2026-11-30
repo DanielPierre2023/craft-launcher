@@ -1801,7 +1801,8 @@ pub(crate) mod tests {
     #[ignore = "needs network access"]
     fn downloads_a_real_release_asset() {
         let http = Http::new().unwrap();
-        let Fetched::Body { text, .. } = http.get_api("https://api.github.com/repos/DanielPierre2023/add-writer/releases/latest", None).unwrap() else {
+        let Fetched::Body { text, .. } = http.get_api("https://api.github.com/repos/DanielPierre2023/add-writer/releases/latest", None).unwrap()
+        else {
             panic!("no release")
         };
         let release = add_launcher_core::release::parse_github_release(&text, "DanielPierre2023/add-writer").unwrap();

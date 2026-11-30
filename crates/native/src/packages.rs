@@ -176,7 +176,8 @@ mod tests {
             parse_flatpak_list("com.addindividualsolutions.add-writer\t\ncom.addindividualsolutions.add-cad\t0.3.0\n"),
             [("com.addindividualsolutions.add-writer".into(), String::new()), ("com.addindividualsolutions.add-cad".into(), "0.3.0".into())]
         );
-        let info = "\nADD Writer - Word processor\n\n          ID: com.addindividualsolutions.add-writer\n     Version: 0.3.0\n      Branch: master\n";
+        let info =
+            "\nADD Writer - Word processor\n\n          ID: com.addindividualsolutions.add-writer\n     Version: 0.3.0\n      Branch: master\n";
         assert_eq!(parse_flatpak_info(info).as_deref(), Some("0.3.0"));
         assert_eq!(parse_flatpak_info("Version: \n"), None);
     }
