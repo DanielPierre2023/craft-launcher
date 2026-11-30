@@ -71,10 +71,10 @@ const SEPARATE_NIGHTLY_CHANNELS: &[(&str, &str)] = &[
     ("add-grid", "DanielPierre2023/add-grid"),
     ("add-light", "DanielPierre2023/add-light"),
     ("add-material", "DanielPierre2023/add-material"),
-    ("add-sound", "DanielPierre2023/add-sound"),
+    ("add-audio", "DanielPierre2023/add-audio"),
     ("add-texture", "DanielPierre2023/add-texture"),
     ("add-vector", "DanielPierre2023/add-vector"),
-    ("add-word", "DanielPierre2023/add-word"),
+    ("add-writer", "DanielPierre2023/add-writer"),
 ];
 
 impl CraftApp {

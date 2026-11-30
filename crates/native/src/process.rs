@@ -870,15 +870,15 @@ mod tests {
     fn which_makes_a_relative_path_entry_absolute() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir(dir.path().join("bin")).unwrap();
-        std::fs::write(dir.path().join("bin").join("add-word"), b"").unwrap();
+        std::fs::write(dir.path().join("bin").join("add-writer"), b"").unwrap();
         let path = std::env::join_paths([Path::new("bin"), Path::new("other")]).unwrap();
-        let found = which_in(&path, Some(dir.path()), "add-word").unwrap();
+        let found = which_in(&path, Some(dir.path()), "add-writer").unwrap();
         assert!(found.is_absolute() && found.is_file(), "{found:?}");
-        assert_eq!(found, dir.path().join("bin").join("add-word"));
+        assert_eq!(found, dir.path().join("bin").join("add-writer"));
         // An absolute entry is used as it is; without a working folder a relative one is skipped.
         let abs = std::env::join_paths([dir.path().join("bin")]).unwrap();
-        assert_eq!(which_in(&abs, None, "add-word"), Some(dir.path().join("bin").join("add-word")));
-        assert_eq!(which_in(&path, None, "add-word"), None);
+        assert_eq!(which_in(&abs, None, "add-writer"), Some(dir.path().join("bin").join("add-writer")));
+        assert_eq!(which_in(&path, None, "add-writer"), None);
         assert_eq!(which_in(&path, Some(dir.path()), "missing"), None);
     }
 

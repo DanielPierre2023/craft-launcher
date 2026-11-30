@@ -592,7 +592,7 @@ mod tests {
         let results = dir.path().join("batch.results");
         let token = "0123456789abcdef";
         let codes =
-            vec![(String::from("add-photo"), 0), (String::from("add-light"), 1603), (String::from("add-film"), 3010), (String::from("add-word"), -1)];
+            vec![(String::from("add-photo"), 0), (String::from("add-light"), 1603), (String::from("add-film"), 3010), (String::from("add-writer"), -1)];
         write_results(&results, token, &codes).unwrap();
         assert_eq!(parse_results(&std::fs::read_to_string(&results).unwrap(), token), codes);
         // A results file is never written over anything: a second session with the same name

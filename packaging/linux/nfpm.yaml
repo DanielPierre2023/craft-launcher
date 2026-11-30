@@ -19,8 +19,8 @@ license: MIT OR Apache-2.0
 description: |-
   Install, update and launch the ADD apps.
   ADD Launcher lists ADD Photo, ADD Light, ADD Film, ADD Design,
-  ADD Vector, ADD PDF, ADD Effect, ADD Word, ADD Deck, ADD Grid, ADD CAD,
-  ADD Sound and ADD Fig, installs the right build for this computer and keeps
+  ADD Vector, ADD PDF, ADD Effect, ADD Writer, ADD Deck, ADD Grid, ADD CAD,
+  ADD Audio and ADD Fig, installs the right build for this computer and keeps
   them up to date from GitHub releases. It can live in the system tray.
 
 # The binary links only glibc and libgcc_s directly. Windowing (X11/Wayland, xkbcommon) and the

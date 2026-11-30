@@ -356,22 +356,22 @@ mod tests {
 
     #[test]
     fn freebsd_picks_the_tarball_for_the_processor() {
-        // ADD Sound v0.10.0's GitHub metadata, trimmed to its FreeBSD tarballs.
-        let r = crate::release::parse_github_release(include_str!("../tests/fixtures/add-sound-release.json"), "DanielPierre2023/add-sound").unwrap();
+        // ADD Audio v0.10.0's GitHub metadata, trimmed to its FreeBSD tarballs.
+        let r = crate::release::parse_github_release(include_str!("../tests/fixtures/add-audio-release.json"), "DanielPierre2023/add-audio").unwrap();
         let pick = |arch| {
             let platform = Platform { os: Os::FreeBsd, arch };
-            pick_asset(&r, &["add-sound"], platform, platform.default_kinds()).map(|(a, k)| (a.name.as_str(), k))
+            pick_asset(&r, &["add-audio"], platform, platform.default_kinds()).map(|(a, k)| (a.name.as_str(), k))
         };
-        assert_eq!(pick(Arch::X64), Some(("add-sound-0.10.0-freebsd-x86_64.tar.gz", PackageKind::TarGz)));
-        assert_eq!(pick(Arch::Arm64), Some(("add-sound-0.10.0-freebsd-aarch64.tar.gz", PackageKind::TarGz)));
+        assert_eq!(pick(Arch::X64), Some(("add-audio-0.10.0-freebsd-x86_64.tar.gz", PackageKind::TarGz)));
+        assert_eq!(pick(Arch::Arm64), Some(("add-audio-0.10.0-freebsd-aarch64.tar.gz", PackageKind::TarGz)));
         for arch in [Arch::X86, Arch::Riscv64] {
             assert_eq!(pick(arch), None);
         }
         // An x86_64 machine never takes the ARM tarball, nor an ARM machine the x86_64 one.
-        let only_arm = release(&["add-sound-0.10.0-freebsd-aarch64.tar.gz"]);
-        assert_eq!(pick_asset(&only_arm, &["add-sound"], Platform { os: Os::FreeBsd, arch: Arch::X64 }, &[PackageKind::TarGz]), None);
-        let only_x64 = release(&["add-sound-0.10.0-freebsd-x86_64.tar.gz"]);
-        assert_eq!(pick_asset(&only_x64, &["add-sound"], Platform { os: Os::FreeBsd, arch: Arch::Arm64 }, &[PackageKind::TarGz]), None);
+        let only_arm = release(&["add-audio-0.10.0-freebsd-aarch64.tar.gz"]);
+        assert_eq!(pick_asset(&only_arm, &["add-audio"], Platform { os: Os::FreeBsd, arch: Arch::X64 }, &[PackageKind::TarGz]), None);
+        let only_x64 = release(&["add-audio-0.10.0-freebsd-x86_64.tar.gz"]);
+        assert_eq!(pick_asset(&only_x64, &["add-audio"], Platform { os: Os::FreeBsd, arch: Arch::Arm64 }, &[PackageKind::TarGz]), None);
     }
 
     #[test]

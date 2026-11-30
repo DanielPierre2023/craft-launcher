@@ -46,7 +46,7 @@ not made or endorsed by the ArtCraft Team; remove the ArtCraft name, logo and "A
 2. **Own app list, no network at build**: replace the build-time download with a checked-in
    `crates/core/catalog.toml` in the same schema, listing ADD Craft (`add-craft` repo, id
    `add-craft`) and, as they get rebranded, `add-photo`, `add-vector`, `add-film`, `add-light`,
-   `add-pdf`, `add-design`, `add-effect`, `add-fig`, `add-word`, `add-sound`, `add-deck`, `add-cad`,
+   `add-pdf`, `add-design`, `add-effect`, `add-fig`, `add-writer`, `add-audio`, `add-deck`, `add-cad`,
    `add-grid`, `add-texture`, `add-material`, `add-ani`, `add-auto`, each with repo
    `DanielPierre2023/<repo>`, publisher "ADD Individual Solutions Ltd", ADD icons bundled locally
    (hash-checked), no screenshots. Apps not yet released show as "not available yet".

@@ -182,7 +182,7 @@ fn events() -> Vec<Event> {
         ("add-pdf", "0.4.0"),
         ("add-effect", "0.6.0"),
         ("add-design", "0.4.0"),
-        ("add-word", "0.3.0"),
+        ("add-writer", "0.3.0"),
         ("add-deck", "0.3.0"),
         ("add-grid", "0.3.0"),
         ("add-cad", "0.3.0"),
@@ -194,8 +194,8 @@ fn events() -> Vec<Event> {
             from: Origin::ArtCraftApi,
         });
     }
-    ev.push(Event::Latest { app: "add-sound".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("add-photo", "0.4.1"), ("add-light", "0.4.0"), ("add-word", "0.3.0"), ("add-effect", "0.5.0")];
+    ev.push(Event::Latest { app: "add-audio".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    let installed = [("add-photo", "0.4.1"), ("add-light", "0.4.0"), ("add-writer", "0.3.0"), ("add-effect", "0.5.0")];
     // Every listed app, the test builds' made-up community apps included.
     for app in add_launcher_core::hosted_catalog::apps() {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
@@ -1644,7 +1644,7 @@ fn only_a_waiting_update_splits_the_main_button() {
     let splits: Vec<String> = h.query_all_by_label_contains("without updating").filter_map(|n| n.accesskit_node().label()).collect();
     assert_eq!(splits.len(), 2, "ADD Photo and ADD Effect wait for updates: {splits:?}");
     assert!(splits.iter().any(|l| l == "Open 0.5.0 without updating. 0.6.0 stays available."), "{splits:?}");
-    // ADD Light and ADD Word are up to date: each still has one plain Open.
+    // ADD Light and ADD Writer are up to date: each still has one plain Open.
     assert!(h.query_all_by_label("Open").count() >= 2);
     h.get_by_label("Retry install");
 
@@ -2101,7 +2101,7 @@ fn a_dismissed_install_prompt_is_not_called_a_cancelled_download() {
 /// Download again.
 fn a_kept_update_installs_on_retry_and_an_up_to_date_app_is_not_downloaded_again() {
     let mut ev = events();
-    for app in ["add-effect", "add-word"] {
+    for app in ["add-effect", "add-writer"] {
         ev.push(Event::ReadyToInstall { app: app.into(), ready: true });
     }
     let (mut h, sent) = harness_with(ev, ViewMode::Table, egui::Theme::Dark, true, 1.0);
@@ -2112,8 +2112,8 @@ fn a_kept_update_installs_on_retry_and_an_up_to_date_app_is_not_downloaded_again
     h.get_by_label("Retry update to 0.6.0").click();
     h.run_steps(2);
     assert_eq!(*sent.borrow(), [Command::Install { app: "add-effect".into() }]);
-    // ADD Word is up to date: its menu offers Reinstall, which uses the kept file.
-    let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Word").rect().center().y;
+    // ADD Writer is up to date: its menu offers Reinstall, which uses the kept file.
+    let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Writer").rect().center().y;
     h.get_all_by_label_contains("More actions").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
     h.get_by_label("Reinstall");
@@ -2294,17 +2294,17 @@ fn escape_cancels_pin_drag_and_restores_order() {
         let ui = h.state_mut().as_mut().unwrap();
         ui.settings.pin_app("add-photo");
         ui.settings.pin_app("add-film");
-        ui.settings.pin_app("add-word");
-        assert_eq!(ui.settings.pinned, ["add-photo", "add-film", "add-word"]);
+        ui.settings.pin_app("add-writer");
+        assert_eq!(ui.settings.pinned, ["add-photo", "add-film", "add-writer"]);
         ui.begin_pin_drag_for_test("add-photo");
         // Mid-drag: pointer has already reordered via drop targets.
-        ui.settings.pinned = vec!["add-film".into(), "add-photo".into(), "add-word".into()];
+        ui.settings.pinned = vec!["add-film".into(), "add-photo".into(), "add-writer".into()];
     }
     h.key_press(egui::Key::Escape);
     h.run_steps(2);
     let ui = h.state().as_ref().unwrap();
     assert!(!ui.pin_dragging_for_test());
-    assert_eq!(ui.settings.pinned, ["add-photo", "add-film", "add-word"]);
+    assert_eq!(ui.settings.pinned, ["add-photo", "add-film", "add-writer"]);
 }
 
 #[test]
@@ -2349,7 +2349,7 @@ fn grid_shows_pinned_section_header() {
 fn a_pinned_table_row_keeps_its_buttons_in_line() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    // ADD Light and ADD Word are both installed and up to date: each row offers Open.
+    // ADD Light and ADD Writer are both installed and up to date: each row offers Open.
     h.state_mut().as_mut().unwrap().settings.pin_app("add-light");
     h.run_steps(4);
     let grip = h.get_all_by_label_contains("Reorder ADD Light").next().expect("pinned row has a grip").rect();
@@ -2357,7 +2357,7 @@ fn a_pinned_table_row_keeps_its_buttons_in_line() {
         let row = menu.y_range();
         h.query_all_by_label("Open").map(|n| n.rect()).find(|r| row.contains(r.center().y)).expect("an Open button in the row")
     };
-    let (pinned_menu, other_menu) = (h.get_by_label("More actions for ADD Light").rect(), h.get_by_label("More actions for ADD Word").rect());
+    let (pinned_menu, other_menu) = (h.get_by_label("More actions for ADD Light").rect(), h.get_by_label("More actions for ADD Writer").rect());
     let (pinned_open, other_open) = (open_in_row(pinned_menu), open_in_row(other_menu));
     assert!(grip.right() <= pinned_open.left(), "grip {grip:?} leads the row's Open {pinned_open:?}");
     assert!((pinned_open.width() - other_open.width()).abs() < 0.5, "pinned {pinned_open:?} vs unpinned {other_open:?}");
@@ -2370,14 +2370,14 @@ fn pin_drag_ignores_targets_clipped_by_the_scroll_viewport() {
     for view in [ViewMode::Grid, ViewMode::Table] {
         let (mut h, _) = harness(view, egui::Theme::Dark, true);
         h.run_steps(6);
-        let pins = vec!["add-photo".to_string(), "add-light".to_string(), "add-word".to_string()];
+        let pins = vec!["add-photo".to_string(), "add-light".to_string(), "add-writer".to_string()];
         h.state_mut().as_mut().unwrap().settings.pinned = pins.clone();
         h.run_steps(4);
         let grip = h.get_by_label("Reorder ADD Photo").rect().center();
-        let target = h.get_by_label("ADD Word details").rect();
+        let target = h.get_by_label("ADD Writer details").rect();
         let at = match view {
             ViewMode::Grid => egui::pos2(target.right() - 10.0, target.bottom() - 20.0),
-            ViewMode::Table => egui::pos2(h.get_by_label("Reorder ADD Word").rect().center().x, target.bottom() - 10.0),
+            ViewMode::Table => egui::pos2(h.get_by_label("Reorder ADD Writer").rect().center().x, target.bottom() - 10.0),
         };
         h.hover_at(grip);
         h.run_steps(2);
@@ -2402,10 +2402,10 @@ fn pin_drag_ignores_targets_clipped_by_the_scroll_viewport() {
 fn pin_drag_accepts_the_table_grip_column() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.state_mut().as_mut().unwrap().settings.pinned = vec!["add-photo".into(), "add-light".into(), "add-word".into()];
+    h.state_mut().as_mut().unwrap().settings.pinned = vec!["add-photo".into(), "add-light".into(), "add-writer".into()];
     h.run_steps(4);
     let from = h.get_by_label("Reorder ADD Photo").rect().center();
-    let target = h.get_by_label("Reorder ADD Word").rect();
+    let target = h.get_by_label("Reorder ADD Writer").rect();
     h.hover_at(from);
     h.run_steps(2);
     h.drag_at(from);
@@ -2416,7 +2416,7 @@ fn pin_drag_accepts_the_table_grip_column() {
     // Release directly in the last column, outside the first app cell's clip rectangle.
     h.drop_at(egui::pos2(target.center().x, target.bottom() - 2.0));
     h.run_steps(2);
-    assert_eq!(h.state().as_ref().unwrap().settings.pinned, ["add-light", "add-word", "add-photo"]);
+    assert_eq!(h.state().as_ref().unwrap().settings.pinned, ["add-light", "add-writer", "add-photo"]);
     assert!(!h.state().as_ref().unwrap().pin_dragging_for_test());
 }
 
@@ -2468,7 +2468,7 @@ fn hiding_an_app_removes_it_until_it_is_unhidden() {
     h.get_by_label("Hidden Apps 1").click();
     h.run_steps(4);
     h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Photo");
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Label, "ADD Word").is_none());
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Label, "ADD Writer").is_none());
     let row = h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Photo").rect().center().y;
     h.get_all_by_label_contains("More actions").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
@@ -2486,7 +2486,7 @@ fn launch_options_are_saved_per_app_and_passed_when_it_opens() {
     let (mut h, sent) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
     let menu = |h: &mut Harness<'static, Option<LauncherUi>>| {
-        h.get_by_label("More actions for ADD Word").click();
+        h.get_by_label("More actions for ADD Writer").click();
         h.run_steps(3);
     };
     menu(&mut h);
@@ -2498,13 +2498,13 @@ fn launch_options_are_saved_per_app_and_passed_when_it_opens() {
     h.run_steps(3);
     h.get_by_label("Save").click();
     h.run_steps(3);
-    assert_eq!(h.state().as_ref().unwrap().settings.launch_flags.get("add-word").map(String::as_str), Some(r#"--dir "My Docs" --open"#));
+    assert_eq!(h.state().as_ref().unwrap().settings.launch_flags.get("add-writer").map(String::as_str), Some(r#"--dir "My Docs" --open"#));
 
     menu(&mut h);
     h.get_all_by_label("Open").last().unwrap().click(); // the menu's
     h.run_steps(3);
     let args: Vec<String> = ["--dir", "My Docs", "--open"].map(String::from).into();
-    assert!(sent.borrow().contains(&Command::Launch { app: "add-word".into(), args }));
+    assert!(sent.borrow().contains(&Command::Launch { app: "add-writer".into(), args }));
     // The other apps open with nothing added.
     assert!(!h.state().as_ref().unwrap().settings.launch_flags.contains_key("add-light"));
 }
@@ -2514,7 +2514,7 @@ fn launch_options_with_an_unclosed_quote_are_not_saved_or_launched() {
     use egui::accesskit::Role;
     let (mut h, sent) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for ADD Word").click();
+    h.get_by_label("More actions for ADD Writer").click();
     h.run_steps(3);
     h.get_by_label("Launch options…").click();
     h.run_steps(3);
@@ -2530,9 +2530,9 @@ fn launch_options_with_an_unclosed_quote_are_not_saved_or_launched() {
     h.run_steps(3);
 
     // Flags edited by hand in the settings file: the app isn't opened with half of them.
-    h.state_mut().as_mut().unwrap().settings.launch_flags.insert("add-word".into(), "'oops".into());
+    h.state_mut().as_mut().unwrap().settings.launch_flags.insert("add-writer".into(), "'oops".into());
     sent.borrow_mut().clear();
-    h.get_by_label("More actions for ADD Word").click();
+    h.get_by_label("More actions for ADD Writer").click();
     h.run_steps(3);
     h.get_all_by_label("Open").last().unwrap().click(); // the menu's
     h.run_steps(3);
@@ -2549,7 +2549,7 @@ fn switching_views() {
     h.run_steps(4);
     assert_eq!(h.state().as_ref().unwrap().settings.view, ViewMode::Table);
     h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Photo");
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Word");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "ADD Writer");
     // The row icon is decorative; the wordmark carries the name exactly once.
     assert_eq!(h.query_all_by_role_and_label(egui::accesskit::Role::Image, "ADD Photo").count(), 0, "the table icon must not repeat the wordmark");
     assert_eq!(
@@ -2614,13 +2614,13 @@ fn every_table_column_sorts_both_ways() {
     h.get_by_label("Status").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(&o[..4], ["ADD Photo", "ADD Effect", "ADD Light", "ADD Word"], "{o:?}");
+    assert_eq!(&o[..4], ["ADD Photo", "ADD Effect", "ADD Light", "ADD Writer"], "{o:?}");
     // Reversed: the apps not installed first, then up to date, then the updates last. The table
     // keeps its column's order; only the grid puts installed apps above the rest.
     h.get_by_label("Status").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(&o[o.len().saturating_sub(4)..], ["ADD Light", "ADD Word", "ADD Photo", "ADD Effect"], "{o:?}");
+    assert_eq!(&o[o.len().saturating_sub(4)..], ["ADD Light", "ADD Writer", "ADD Photo", "ADD Effect"], "{o:?}");
     // The old Installed and Latest columns are gone; Version shows the number, and from and to for an update.
     assert!(h.query_by_label("Latest").is_none());
     h.get_by_label("Version");
@@ -2634,7 +2634,7 @@ fn every_table_column_sorts_both_ways() {
     h.get_by_label("App").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(o.first().map(String::as_str), Some("ADD Word"), "{o:?}");
+    assert_eq!(o.first().map(String::as_str), Some("ADD Writer"), "{o:?}");
 }
 
 /// The first close to the tray is explained once, by a system notification (#45, #215).
@@ -2767,10 +2767,10 @@ fn links_to_the_website_github_and_each_apps_pages() {
     // The table's … menu has the app's website and GitHub repo.
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_all_by_label_contains("More actions").nth(8).unwrap().click(); // ADD Word
+    h.get_all_by_label_contains("More actions").nth(8).unwrap().click(); // ADD Writer
     h.run_steps(3);
     h.get_by_label("GitHub repository");
-    // The footer's Website link and ADD Word's now-live one in the menu.
+    // The footer's Website link and ADD Writer's now-live one in the menu.
     assert!(h.query_all_by_label_contains("Website").count() >= 2);
 }
 
@@ -3343,7 +3343,7 @@ fn the_footer_names_the_services_behind_what_is_on_screen() {
     };
     assert_eq!(footer(Vec::new()), "Checked 3 min ago · using ArtCraft API");
     let from_github =
-        vec![Event::Latest { app: "add-word".into(), latest: LatestRelease::Found(release("add-word", "0.3.1", NOW)), from: Origin::GitHub }];
+        vec![Event::Latest { app: "add-writer".into(), latest: LatestRelease::Found(release("add-writer", "0.3.1", NOW)), from: Origin::GitHub }];
     assert_eq!(footer(from_github), "Checked 3 min ago · using ArtCraft API and GitHub");
 }
 
@@ -3692,7 +3692,7 @@ fn clicking_a_card_opens_its_details_drawer() {
     h.run_steps(8);
     // Every app has a page: a card of each generation opens one.
     h.get_by_label("ADD Vector details");
-    h.get_by_label("ADD Word details");
+    h.get_by_label("ADD Writer details");
     h.get_by_label("ADD Photo details").click();
     h.run_steps(10);
     h.check_accessibility();
@@ -4725,12 +4725,12 @@ fn opening_an_app_counts_and_frequently_used_puts_the_most_opened_first() {
     // Installed apps in name order: Effect (updates), Light (Open), Photo (updates), Word (Open).
     let opens: Vec<_> = h.get_all_by_label("Open").collect();
     assert_eq!(opens.len(), 2);
-    opens[1].click(); // ADD Word
+    opens[1].click(); // ADD Writer
     h.run_steps(3);
-    assert!(sent.borrow().contains(&Command::Launch { app: "add-word".into(), args: vec![] }));
-    assert_eq!(h.state().as_ref().unwrap().settings.launches.get("add-word"), Some(&1));
+    assert!(sent.borrow().contains(&Command::Launch { app: "add-writer".into(), args: vec![] }));
+    assert_eq!(h.state().as_ref().unwrap().settings.launches.get("add-writer"), Some(&1));
     h.run_steps(4);
-    let word = h.get_by_label("ADD Word details").rect();
+    let word = h.get_by_label("ADD Writer details").rect();
     let light = h.get_by_label("ADD Light details").rect();
     assert!(word.min.y < light.min.y || (word.min.y == light.min.y && word.min.x < light.min.x), "{word:?} {light:?}");
 }
@@ -4751,7 +4751,7 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
     // Next goes to the following app in the grid's order (Word after Photo), and back again.
     h.get_by_label("Next app").click();
     h.run_steps(12);
-    assert!(showing(&h, "add-word"));
+    assert!(showing(&h, "add-writer"));
     h.get_by_label("Previous app").click();
     h.run_steps(12);
     assert!(showing(&h, "add-photo"));

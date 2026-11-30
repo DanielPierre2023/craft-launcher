@@ -210,9 +210,9 @@ pub fn unregister(config: &Path, gateway: &Path) -> Result<(), String> {
 /// An installed Craft app, with the CLI beside it that serves MCP (`<app>-cli mcp`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InstalledApp {
-    /// The app id (`add-word`), stable across versions.
+    /// The app id (`add-writer`), stable across versions.
     pub id: String,
-    /// Display name (`ADD Word`).
+    /// Display name (`ADD Writer`).
     pub name: String,
     /// The detected main executable; the CLI lives beside it.
     pub location: String,

@@ -14,7 +14,7 @@
 # Left in English on purpose: product name "ADD Launcher" (and its "Launcher" tag), suite
 # name "ADD Apps",
 # app names (ADD Photo, ADD Light, ADD Film, ADD Design, ADD Vector, ADD PDF, ADD Effect,
-# ADD Word, ADD Deck, ADD Grid, ADD CAD, ADD Sound, ADD Fig), "GitHub", "Discord".
+# ADD Writer, ADD Deck, ADD Grid, ADD CAD, ADD Audio, ADD Fig), "GitHub", "Discord".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
@@ -199,14 +199,14 @@ add-light	Photo library and raw development	Fotók rendszerezése és RAW-előh�
 add-pdf	Reading, organizing and protecting PDFs	PDF-ek olvasása, rendezése és védelme
 add-effect	Motion graphics and visual effects	Mozgógrafika és vizuális effektek
 add-design	Page layout and publishing	Oldaltervezés és kiadványszerkesztés
-add-word	Writing and document design	Írás és dokumentumtervezés
+add-writer	Writing and document design	Írás és dokumentumtervezés
 add-deck	Presentations and slide shows	Prezentációk és diavetítések
 add-grid	Spreadsheets and data	Táblázatok és adatok
 add-craft	Find out how any software works, then craft your own	Ismerd meg, hogyan működik bármely szoftver, majd készítsd el a sajátodat
 solidcraft	Parametric 3D CAD	Paraméteres 3D CAD
 mailcraft	Mail, calendar and contacts	Levelezés, naptár és névjegyek
 add-cad	Computer-aided design and drafting	Számítógépes tervezés és műszaki rajz
-add-sound	Recording, editing and mixing audio	Hangrögzítés, hangszerkesztés és keverés
+add-audio	Recording, editing and mixing audio	Hangrögzítés, hangszerkesztés és keverés
 add-fig	Interface design and prototyping	Felülettervezés és prototípus-készítés
 
 # Contextual: month abbreviations for date rendering

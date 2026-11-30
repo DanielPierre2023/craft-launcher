@@ -31,11 +31,11 @@ pub fn meta(app: &CraftApp) -> (&'static str, Option<&'static str>) {
         "add-vector" => ("Graphics;2DGraphics;VectorGraphics;", None),
         "add-effect" => ("AudioVideo;Video;Graphics;2DGraphics;", None),
         "add-ani" => ("Graphics;2DGraphics;VectorGraphics;AudioVideo;", Some("add-ani")),
-        "add-word" => ("Office;WordProcessor;", None),
+        "add-writer" => ("Office;WordProcessor;", None),
         "add-deck" => ("Office;Presentation;", None),
         "add-grid" => ("Office;Spreadsheet;", None),
         "add-cad" => ("Graphics;Engineering;VectorGraphics;", None),
-        "add-sound" => ("AudioVideo;Audio;Midi;Mixer;Sequencer;Recorder;", None),
+        "add-audio" => ("AudioVideo;Audio;Midi;Mixer;Sequencer;Recorder;", None),
         "add-fig" => ("Graphics;2DGraphics;VectorGraphics;X-Design;", Some("add-fig")),
         "add-texture" => ("Graphics;3DGraphics;", Some("add-texture")),
         "add-material" => ("Graphics;3DGraphics;", Some("add-material")),
@@ -161,9 +161,9 @@ mod tests {
         );
         assert_eq!(text, expected);
         assert!(is_ours(&text));
-        let no_icon = render(app("add-word"), Path::new("/x/w.AppImage"), false).unwrap();
+        let no_icon = render(app("add-writer"), Path::new("/x/w.AppImage"), false).unwrap();
         assert!(!no_icon.contains("Icon="));
-        assert!(no_icon.contains("StartupWMClass=com.addindividualsolutions.add-word\n"));
+        assert!(no_icon.contains("StartupWMClass=com.addindividualsolutions.add-writer\n"));
         assert!(no_icon.contains("Categories=Office;WordProcessor;\n"));
     }
 

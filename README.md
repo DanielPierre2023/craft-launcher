@@ -36,11 +36,11 @@ ArtCraft Team**. What changed is listed in [NOTICE](NOTICE); in short:
 | ADD PDF | [add-pdf](https://github.com/DanielPierre2023/add-pdf) | Reading, organizing and protecting PDFs |
 | ADD Effect | [add-effect](https://github.com/DanielPierre2023/add-effect) | Motion graphics and visual effects |
 | ADD Design | [add-design](https://github.com/DanielPierre2023/add-design) | Page layout and publishing |
-| ADD Word | [add-word](https://github.com/DanielPierre2023/add-word) | Writing and document design |
+| ADD Writer | [add-writer](https://github.com/DanielPierre2023/add-writer) | Writing and document design |
 | ADD Deck | [add-deck](https://github.com/DanielPierre2023/add-deck) | Presentations and slide shows |
 | ADD Grid | [add-grid](https://github.com/DanielPierre2023/add-grid) | Spreadsheets and data |
 | ADD CAD | [add-cad](https://github.com/DanielPierre2023/add-cad) | Computer-aided design and drafting |
-| ADD Sound | [add-sound](https://github.com/DanielPierre2023/add-sound) | Recording, editing and mixing audio |
+| ADD Audio | [add-audio](https://github.com/DanielPierre2023/add-audio) | Recording, editing and mixing audio |
 | ADD Fig | [add-fig](https://github.com/DanielPierre2023/add-fig) | Interface design and prototyping |
 | ADD Texture | [add-texture](https://github.com/DanielPierre2023/add-texture) | 3D texture painting |
 | ADD Material | [add-material](https://github.com/DanielPierre2023/add-material) | Procedural material design |

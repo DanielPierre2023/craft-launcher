@@ -3901,7 +3901,7 @@ mod tests {
     #[test]
     fn a_local_mirror_answers_for_every_app_on_its_own() {
         let photo = CraftApp::by_id("add-photo").unwrap();
-        let word = CraftApp::by_id("add-word").unwrap();
+        let word = CraftApp::by_id("add-writer").unwrap();
         let feed = feed().with_mirror("http://127.0.0.1:8787/");
         // Listed: found, even long after the sync.
         let (latest, _, _) = mirror_latest(photo, Some(&feed), NOW + 30 * 86_400);
@@ -3922,7 +3922,7 @@ mod tests {
         let github = CountingGitHub::default();
         let shared = shared();
         let photo = CraftApp::by_id("add-photo").unwrap();
-        let word = CraftApp::by_id("add-word").unwrap();
+        let word = CraftApp::by_id("add-writer").unwrap();
         let feed = feed();
 
         // The feed vouches for ADD Photo: GitHub isn't asked.
@@ -3931,7 +3931,7 @@ mod tests {
         assert_eq!(used, Some(Source::Feed));
         assert_eq!(github.0.load(Ordering::SeqCst), 0);
 
-        // The feed doesn't list ADD Word: GitHub is asked once…
+        // The feed doesn't list ADD Writer: GitHub is asked once…
         let (_, _, used) = latest_for(word, Some(&feed), LOADED, &github, &shared, false, false, NOW);
         assert_eq!(used, Some(Source::GitHubApi));
         assert_eq!(github.0.load(Ordering::SeqCst), 1);
@@ -4117,7 +4117,7 @@ prerelease = true
             fn save(&self) {}
         }
         let (github, shared) = (Lists::default(), shared());
-        let word = CraftApp::by_id("add-word").unwrap();
+        let word = CraftApp::by_id("add-writer").unwrap();
         let asked = |at: i64, force: bool| {
             track_answer(word, &VersionTrack::Nightly, None, &github, &shared, force, at);
             github.0.load(Ordering::SeqCst)
@@ -4135,7 +4135,7 @@ prerelease = true
     fn a_pressed_nightly_check_asks_github_past_a_recent_saved_list() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("releases.json");
-        let word = CraftApp::by_id("add-word").unwrap();
+        let word = CraftApp::by_id("add-writer").unwrap();
         let list = vec![Release { tag: "nightly-2026-11-23".into(), prerelease: true, ..Default::default() }];
         let cache = serde_json::json!({ "entries": {}, "versions": { word.repo: [crate::now() - 60, list] } });
         std::fs::write(&path, serde_json::to_vec(&cache).unwrap()).unwrap();
@@ -4181,7 +4181,7 @@ prerelease = true
             fn save(&self) {}
         }
         let (github, shared) = (Lists::default(), shared());
-        let word = CraftApp::by_id("add-word").unwrap();
+        let word = CraftApp::by_id("add-writer").unwrap();
         track_answer(word, &VersionTrack::Nightly, None, &github, &shared, false, NOW);
         assert_eq!(*github.0.lock().unwrap(), vec![Some(0)], "a due check asks GitHub even if a list was just saved");
         track_answer(word, &VersionTrack::Nightly, None, &github, &shared, false, NOW + 60);
@@ -4216,7 +4216,7 @@ prerelease = true
             fn save(&self) {}
         }
         let (github, shared) = (Lists::default(), shared());
-        let word = CraftApp::by_id("add-word").unwrap();
+        let word = CraftApp::by_id("add-writer").unwrap();
         latest_for(word, None, Fallback { trust_feed: false, ..LOADED }, &github, &shared, false, false, NOW);
         track_answer(word, &VersionTrack::Nightly, None, &github, &shared, false, NOW + 60);
         assert_eq!(github.0.load(Ordering::SeqCst), 1, "the nightly is asked about though the stable track just was");
@@ -4253,7 +4253,7 @@ prerelease = true
         let dir = tempfile::tempdir().unwrap();
         let ages = Arc::new(Ages(Mutex::new(Vec::new())));
         let mut backend = backend(dir.path(), platform, Some(ages.clone()));
-        backend.send(Command::ListVersions { app: "add-word".into() });
+        backend.send(Command::ListVersions { app: "add-writer".into() });
         let started = Instant::now();
         while !backend.poll().iter().any(|e| matches!(e, Event::Versions { .. })) {
             assert!(started.elapsed() < Duration::from_secs(20), "no version list");
@@ -5485,7 +5485,7 @@ prerelease = true
         let error = claim_restart(&jobs, &restarting, &Stop::default(), Duration::from_millis(300), &mut || {}).unwrap_err();
         assert!(error.contains("ADD Photo was still installing") && error.contains("cancel it"), "{error}");
         assert!(!restarting.load(Ordering::SeqCst));
-        assert!(restart_blocked(vec!["ADD Word", "ADD Film"]).contains("ADD Film, ADD Word were still installing"));
+        assert!(restart_blocked(vec!["ADD Writer", "ADD Film"]).contains("ADD Film, ADD Writer were still installing"));
     }
 
     #[test]

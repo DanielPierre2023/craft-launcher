@@ -1439,12 +1439,12 @@ mod tests {
     /// screen, in suite order.
     fn the_download_order_leaves_out_hidden_apps() {
         let (mut launcher, sent, _ctx) = launcher();
-        launcher.settings.hidden.extend(["add-word".to_string(), "add-film".to_string()]);
+        launcher.settings.hidden.extend(["add-writer".to_string(), "add-film".to_string()]);
         launcher.configure();
         let order = last_order(&sent).expect("an order is sent");
         assert_eq!(order, launcher.visible_ids());
         assert_eq!(order.len(), launcher.entries.len() - 2);
-        assert!(!order.iter().any(|id| id == "add-word" || id == "add-film"), "{order:?}");
+        assert!(!order.iter().any(|id| id == "add-writer" || id == "add-film"), "{order:?}");
     }
 
     #[test]
