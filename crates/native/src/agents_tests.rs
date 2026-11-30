@@ -19,7 +19,7 @@ fn the_app_list_has_every_app_with_a_cli_started_as_plain_mcp() {
     let services = [
         service("add-photo", "ADD Photo", Some(cli("add-photo-cli.exe"))),
         service("add-vector", "ADD Vector", Some(cli("add-vector-cli.exe"))),
-        service("add-word", "ADD Word", None),
+        service("add-writer", "ADD Writer", None),
         service("relcraft", "RelCraft", Some(PathBuf::from("relative/cli"))),
     ];
     let apps = app_entries(&services);

@@ -183,23 +183,23 @@ platforms = "Windows"
 title = "Open source"
 text = "Built from the open-source code of storytold's DesignCraft, with ADD's changes."
 [[apps]]
-id = "add-word"
-name = "ADD Word"
+id = "add-writer"
+name = "ADD Writer"
 tagline = "Writing and document design"
 color = [5, 4, 170]
 ink_light = [5, 4, 170]
 ink_dark = [158, 157, 255]
-repo = "DanielPierre2023/add-word"
+repo = "DanielPierre2023/add-writer"
 kind = "official"
 publisher = "ADD Individual Solutions Ltd"
-icon = "assets/app-icons/add-word.png"
-icon_sha256 = "d880883030acf4bc5201c61a66b3d26b160e85b31a532f332d296a159c220824"
+icon = "assets/app-icons/add-writer.png"
+icon_sha256 = "2e7319b4625c3b266f32a52161bce9c39f3d31d77f9371706d639ed4a68250c8"
 desktop_categories = ["Office", "WordProcessor"]
-startup_wm_class = "add-word"
+startup_wm_class = "add-writer"
 
 [apps.details]
 headline = "Open-source writing and document design"
-about = "ADD Word is ADD's own build of WordCraft, the open-source app by storytold, for writing and document design."
+about = "ADD Writer is ADD's own build of WordCraft, the open-source app by storytold, for writing and document design."
 platforms = "Windows"
 
 [[apps.details.features]]
@@ -310,23 +310,23 @@ platforms = "Windows"
 title = "Open source"
 text = "Built from the open-source code of storytold's CADCraft, with ADD's changes."
 [[apps]]
-id = "add-sound"
-name = "ADD Sound"
+id = "add-audio"
+name = "ADD Audio"
 tagline = "Recording, editing and mixing audio"
 color = [5, 4, 170]
 ink_light = [5, 4, 170]
 ink_dark = [158, 157, 255]
-repo = "DanielPierre2023/add-sound"
+repo = "DanielPierre2023/add-audio"
 kind = "official"
 publisher = "ADD Individual Solutions Ltd"
-icon = "assets/app-icons/add-sound.png"
-icon_sha256 = "e02b3ed930aca4f335d64d3e359a7e296776c69c30d6de20341d350cba4ffee3"
+icon = "assets/app-icons/add-audio.png"
+icon_sha256 = "21749b81a1e2c816eb8b6f803373957810f13d1225f543b9f767e040ac120652"
 desktop_categories = ["AudioVideo", "Audio", "Midi", "Mixer", "Sequencer", "Recorder"]
-startup_wm_class = "add-sound"
+startup_wm_class = "add-audio"
 
 [apps.details]
 headline = "Open-source recording, editing and mixing audio"
-about = "ADD Sound is ADD's own build of SoundCraft, the open-source app by storytold, for recording, editing and mixing audio."
+about = "ADD Audio is ADD's own build of SoundCraft, the open-source app by storytold, for recording, editing and mixing audio."
 platforms = "Windows"
 
 [[apps.details.features]]

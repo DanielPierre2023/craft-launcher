@@ -302,7 +302,7 @@ mod tests {
     #[test]
     fn identity_changes_cannot_borrow_another_release_or_its_trust() {
         for (field, replacement) in [
-            ("app", "add-word"),
+            ("app", "add-writer"),
             ("repository", "attacker/add-photo"),
             ("tag", "nightly"),
             ("channel", "stable"),

@@ -13,7 +13,7 @@
 # Left in English on purpose: product name "ADD Launcher" (and its "Launcher" tag), suite
 # name "ADD Apps",
 # app names (ADD Photo, ADD Light, ADD Film, ADD Design, ADD Vector, ADD PDF, ADD Effect,
-# ADD Word, ADD Deck, ADD Grid, ADD CAD, ADD Sound, ADD Fig, ADD Craft, ADD Texture,
+# ADD Writer, ADD Deck, ADD Grid, ADD CAD, ADD Audio, ADD Fig, ADD Craft, ADD Texture,
 # ADD Material, SolidCraft), "GitHub" and "Discord".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
@@ -193,14 +193,14 @@ add-light	Photo library and raw development	Фототека та проявка
 add-pdf	Reading, organizing and protecting PDFs	Читання, впорядкування та захист PDF
 add-effect	Motion graphics and visual effects	Моушн-графіка та візуальні ефекти
 add-design	Page layout and publishing	Верстка та публікації
-add-word	Writing and document design	Написання текстів та оформлення документів
+add-writer	Writing and document design	Написання текстів та оформлення документів
 add-deck	Presentations and slide shows	Презентації та слайд-шоу
 add-grid	Spreadsheets and data	Електронні таблиці та дані
 add-craft	Find out how any software works, then craft your own	Дізнайтеся, як працює будь-яка програма, і створіть свою
 solidcraft	Parametric 3D CAD	Параметричний 3D CAD
 mailcraft	Mail, calendar and contacts	Пошта, календар і контакти
 add-cad	Computer-aided design and drafting	Комп’ютерне проєктування та креслення
-add-sound	Recording, editing and mixing audio	Запис, редагування та зведення звуку
+add-audio	Recording, editing and mixing audio	Запис, редагування та зведення звуку
 add-fig	Interface design and prototyping	Дизайн інтерфейсів та прототипування
 
 # Contextual: month abbreviations for date rendering

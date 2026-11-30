@@ -41,8 +41,8 @@ Packaging facts the code relies on:
   `bin/` and `share/` and keeps `home/`; removing the app takes those two folders only. Outside
   a sandbox the tarball is not on offer at all.
 - `--socket=pulseaudio` in the launcher manifests is for an app running *inside* the sandbox
-  (ADD Sound's ALSA reaches the runtime's PulseAudio plugin through it); it also covers the
-  microphone, which ADD Sound records through.
+  (ADD Audio's ALSA reaches the runtime's PulseAudio plugin through it); it also covers the
+  microphone, which ADD Audio records through.
 - `build.rs` reads `ADD_LAUNCHER_BUILD_SHA` / `ADD_LAUNCHER_BUILD_DATE` and, on Windows,
   embeds `assets/app-icon/add-launcher.ico`, failing the build when
   `ADD_LAUNCHER_REQUIRE_WINRES=1` and it can't.

@@ -758,7 +758,7 @@ mod tests {
         assert_eq!(source.rate_limited_until(), Some(until), "the footer can say when GitHub is next asked");
         assert!(!source.limited(), "a more urgent request still goes to the budget");
         // A budget of nothing never reaches the network.
-        let refused = source.http.get_api_as("https://api.github.com/repos/DanielPierre2023/add-word/releases/latest", None, Default::default());
+        let refused = source.http.get_api_as("https://api.github.com/repos/DanielPierre2023/add-writer/releases/latest", None, Default::default());
         assert!(matches!(refused, Ok(Fetched::OverBudget { .. })), "{refused:?}");
     }
 

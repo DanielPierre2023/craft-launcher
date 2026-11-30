@@ -739,32 +739,32 @@
         }
       ]
     },
-    "add-sound": {
+    "add-audio": {
       "default_branch": "main",
-      "display_name": "ADD Sound",
+      "display_name": "ADD Audio",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "add-sound-bin",
-          "entrypoint": "add-sound"
+          "binary": "add-audio-bin",
+          "entrypoint": "add-audio"
         },
         "macos-aarch64": {
-          "binary": "ADD Sound Nightly.app/Contents/MacOS/ADD Sound",
-          "entrypoint": "ADD Sound Nightly.app/Contents/MacOS/ADD Sound"
+          "binary": "ADD Audio Nightly.app/Contents/MacOS/ADD Audio",
+          "entrypoint": "ADD Audio Nightly.app/Contents/MacOS/ADD Audio"
         },
         "windows-x86_64": {
-          "binary": "add-sound.exe",
-          "entrypoint": "add-sound.exe"
+          "binary": "add-audio.exe",
+          "entrypoint": "add-audio.exe"
         }
       },
       "env_prefix": "SOUNDCRAFT",
-      "note": "ADD Sound nightly-v1 Windows x86_64 GUI ZIP (add-sound.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-sound) with add-sound-bin beside it, and macOS aarch64 notarized app ZIP (ADD Sound Nightly.app), published together in one release.",
-      "repository": "DanielPierre2023/add-sound",
+      "note": "ADD Audio nightly-v1 Windows x86_64 GUI ZIP (add-audio.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-audio) with add-audio-bin beside it, and macOS aarch64 notarized app ZIP (ADD Audio Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-audio",
       "targets": [
         {
-          "asset_pattern": "add-sound-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-audio-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "com.addindividualsolutions.add-sound.nightly",
+            "package_identity": "com.addindividualsolutions.add-audio.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -775,10 +775,10 @@
           }
         },
         {
-          "asset_pattern": "add-sound-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-audio-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "com.addindividualsolutions.add-sound.nightly",
+            "package_identity": "com.addindividualsolutions.add-audio.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -789,10 +789,10 @@
           }
         },
         {
-          "asset_pattern": "add-sound-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-audio-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "com.addindividualsolutions.add-sound.nightly",
+            "package_identity": "com.addindividualsolutions.add-audio.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -934,32 +934,32 @@
         }
       ]
     },
-    "add-word": {
+    "add-writer": {
       "default_branch": "main",
-      "display_name": "ADD Word",
+      "display_name": "ADD Writer",
       "entrypoints": {
         "linux-x86_64": {
-          "binary": "add-word-bin",
-          "entrypoint": "add-word"
+          "binary": "add-writer-bin",
+          "entrypoint": "add-writer"
         },
         "macos-aarch64": {
-          "binary": "ADD Word Nightly.app/Contents/MacOS/ADD Word",
-          "entrypoint": "ADD Word Nightly.app/Contents/MacOS/ADD Word"
+          "binary": "ADD Writer Nightly.app/Contents/MacOS/ADD Writer",
+          "entrypoint": "ADD Writer Nightly.app/Contents/MacOS/ADD Writer"
         },
         "windows-x86_64": {
-          "binary": "add-word.exe",
-          "entrypoint": "add-word.exe"
+          "binary": "add-writer.exe",
+          "entrypoint": "add-writer.exe"
         }
       },
       "env_prefix": "WORDCRAFT",
-      "note": "ADD Word nightly-v1 Windows x86_64 GUI ZIP (add-word.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-word) with add-word-bin beside it, and macOS aarch64 notarized app ZIP (ADD Word Nightly.app), published together in one release.",
-      "repository": "DanielPierre2023/add-word",
+      "note": "ADD Writer nightly-v1 Windows x86_64 GUI ZIP (add-writer.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (add-writer) with add-writer-bin beside it, and macOS aarch64 notarized app ZIP (ADD Writer Nightly.app), published together in one release.",
+      "repository": "DanielPierre2023/add-writer",
       "targets": [
         {
-          "asset_pattern": "add-word-{version}-windows-x86_64-nightly.zip",
+          "asset_pattern": "add-writer-{version}-windows-x86_64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "com.addindividualsolutions.add-word.nightly",
+            "package_identity": "com.addindividualsolutions.add-writer.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -970,10 +970,10 @@
           }
         },
         {
-          "asset_pattern": "add-word-{version}-linux-x86_64-nightly.tar.gz",
+          "asset_pattern": "add-writer-{version}-linux-x86_64-nightly.tar.gz",
           "isolation": {
             "associations": "none",
-            "package_identity": "com.addindividualsolutions.add-word.nightly",
+            "package_identity": "com.addindividualsolutions.add-writer.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },
@@ -984,10 +984,10 @@
           }
         },
         {
-          "asset_pattern": "add-word-{version}-macos-aarch64-nightly.zip",
+          "asset_pattern": "add-writer-{version}-macos-aarch64-nightly.zip",
           "isolation": {
             "associations": "none",
-            "package_identity": "com.addindividualsolutions.add-word.nightly",
+            "package_identity": "com.addindividualsolutions.add-writer.nightly",
             "profile_contract": "nightly",
             "profile_version": 1
           },

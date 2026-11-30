@@ -83,7 +83,7 @@ mod tests {
         let pins = Pins::load(&path);
         assert_eq!(pins.choice("add-pdf"), Choice::Managed(SharedTrack::Pinned("v0.13.0".into())));
         assert_eq!(pins.choice("add-film"), Choice::Managed(SharedTrack::Nightly));
-        assert_eq!(pins.choice("add-word"), Choice::Stable);
+        assert_eq!(pins.choice("add-writer"), Choice::Stable);
         assert_eq!(sync(&path, &chosen), Ok(false), "nothing changed, nothing written");
     }
 
@@ -104,10 +104,10 @@ mod tests {
     fn an_entry_from_a_newer_launcher_is_kept() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("versions.json");
-        std::fs::write(&path, r#"{"apps":{"add-sound":{"Beta":1}}}"#).unwrap();
+        std::fs::write(&path, r#"{"apps":{"add-audio":{"Beta":1}}}"#).unwrap();
         sync(&path, &versions(&[("add-pdf", VersionTrack::Nightly)])).unwrap();
         let pins = Pins::load(&path);
-        assert_eq!(pins.choice("add-sound"), Choice::Unknown);
+        assert_eq!(pins.choice("add-audio"), Choice::Unknown);
         assert_eq!(pins.choice("add-pdf"), Choice::Managed(SharedTrack::Nightly));
     }
 

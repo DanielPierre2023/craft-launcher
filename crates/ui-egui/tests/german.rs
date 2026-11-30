@@ -74,7 +74,7 @@ fn events() -> Vec<Event> {
         ("add-pdf", "0.4.0"),
         ("add-effect", "0.6.0"),
         ("add-design", "0.4.0"),
-        ("add-word", "0.3.0"),
+        ("add-writer", "0.3.0"),
         ("add-deck", "0.3.0"),
         ("add-grid", "0.3.0"),
         ("add-cad", "0.3.0"),
@@ -86,8 +86,8 @@ fn events() -> Vec<Event> {
             from: Origin::ArtCraftApi,
         });
     }
-    ev.push(Event::Latest { app: "add-sound".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("add-photo", "0.4.1"), ("add-light", "0.4.0"), ("add-word", "0.3.0"), ("add-effect", "0.5.0")];
+    ev.push(Event::Latest { app: "add-audio".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    let installed = [("add-photo", "0.4.1"), ("add-light", "0.4.0"), ("add-writer", "0.3.0"), ("add-effect", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
             version: version::parse(v),

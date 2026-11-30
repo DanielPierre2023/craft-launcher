@@ -160,13 +160,13 @@ add-light	Photo library and raw development	Biblioteka fotografija i razvijanje 
 add-pdf	Reading, organizing and protecting PDFs	Čitanje, organizovanje i zaštita PDF-ova
 add-effect	Motion graphics and visual effects	Animirana grafika i vizuelni efekti
 add-design	Page layout and publishing	Prijelom stranica i izdavaštvo
-add-word	Writing and document design	Pisanje i dizajn dokumenata
+add-writer	Writing and document design	Pisanje i dizajn dokumenata
 add-deck	Presentations and slide shows	Prezentacije i projekcije slajdova
 add-grid	Spreadsheets and data	Tabele i podaci
 add-craft	Find out how any software works, then craft your own	Saznajte kako radi bilo koji softver, a zatim napravite svoj
 solidcraft	Parametric 3D CAD	Parametarsko 3D projektovanje
 add-cad	Computer-aided design and drafting	Računarski potpomognuto projektovanje i crtanje
-add-sound	Recording, editing and mixing audio	Snimanje, uređivanje i miješanje zvuka
+add-audio	Recording, editing and mixing audio	Snimanje, uređivanje i miješanje zvuka
 add-fig	Interface design and prototyping	Dizajn interfejsa i prototipiranje
 month	Jan	jan
 month	Feb	feb

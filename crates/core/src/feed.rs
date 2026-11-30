@@ -603,7 +603,7 @@ mod tests {
               }},
               "app_last_fetched": "2026-10-09T13:00:00Z"
             }},
-            "add-sound": {{ "name": "ADD Sound", "repo": "DanielPierre2023/add-sound", "latest_release": null,
+            "add-audio": {{ "name": "ADD Audio", "repo": "DanielPierre2023/add-audio", "latest_release": null,
                              "app_last_fetched": "2026-10-09T13:00:00Z" }},
             "add-film": {{ "name": "ADD Film", "repo": "DanielPierre2023/add-film", "latest_release": null, "app_last_fetched": null }},
             "add-vector": {{ "repo": "DanielPierre2023/add-vector", "app_last_fetched": "2026-10-01T00:00:00Z",
@@ -634,11 +634,11 @@ mod tests {
         assert_eq!(r.assets[0].sha256.as_deref(), Some(HASH));
         assert_eq!(r.published_at, parse_rfc3339("2026-10-09T10:00:00Z"));
         // Fresh, and no release yet.
-        assert_eq!(feed.answer(app("add-sound"), NOW), FeedAnswer::Fresh(None));
+        assert_eq!(feed.answer(app("add-audio"), NOW), FeedAnswer::Fresh(None));
         // Never fetched, more than a day old, or not listed: ask GitHub.
         assert_eq!(feed.answer(app("add-film"), NOW), FeedAnswer::AskGitHub);
         assert_eq!(feed.answer(app("add-vector"), NOW), FeedAnswer::AskGitHub);
-        assert_eq!(feed.answer(app("add-word"), NOW), FeedAnswer::AskGitHub);
+        assert_eq!(feed.answer(app("add-writer"), NOW), FeedAnswer::AskGitHub);
         assert_eq!(feed.answer(&LAUNCHER, NOW), FeedAnswer::AskGitHub);
         // An app the launcher doesn't know is simply carried along.
         assert!(feed.apps.contains_key("brandnewcraft"));

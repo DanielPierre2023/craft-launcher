@@ -243,7 +243,7 @@ mod tests {
         queue.set_limit(2);
         std::thread::scope(|scope| {
             let release = hold(scope, &queue);
-            drop(queue.turn("add-word", &GO, &mut || panic!("one slot is free")).unwrap());
+            drop(queue.turn("add-writer", &GO, &mut || panic!("one slot is free")).unwrap());
             release.send(()).unwrap();
         });
     }
@@ -257,7 +257,7 @@ mod tests {
             let release = hold(scope, &queue);
             let (turned, turns) = mpsc::channel();
             let queue = &queue;
-            let waiting = scope.spawn(move || queue.turn("add-word", &GO, &mut || turned.send(()).unwrap()).map(drop));
+            let waiting = scope.spawn(move || queue.turn("add-writer", &GO, &mut || turned.send(()).unwrap()).map(drop));
             turns.recv().unwrap();
             queue.set_limit(2);
             // It starts while the other download is still running.
@@ -314,17 +314,17 @@ mod tests {
     #[test]
     fn waiting_downloads_go_in_suite_order_without_a_screen_order() {
         let queue = Downloads::new();
-        let mut in_suite = ["add-sound", "add-word", "add-light"];
+        let mut in_suite = ["add-audio", "add-writer", "add-light"];
         in_suite.sort_by_key(|app| SUITE.iter().position(|a| a.id == *app));
-        assert_eq!(finishing_order(&queue, &["add-sound", "add-word", "add-light"], || {}), in_suite);
+        assert_eq!(finishing_order(&queue, &["add-audio", "add-writer", "add-light"], || {}), in_suite);
     }
 
     /// Waiting downloads go in the order their apps are on screen.
     #[test]
     fn waiting_downloads_go_in_screen_order() {
         let queue = Downloads::new();
-        queue.set_order(vec!["add-word".into(), "add-sound".into(), "add-light".into()]);
-        assert_eq!(finishing_order(&queue, &["add-light", "add-sound", "add-word"], || {}), ["add-word", "add-sound", "add-light"]);
+        queue.set_order(vec!["add-writer".into(), "add-audio".into(), "add-light".into()]);
+        assert_eq!(finishing_order(&queue, &["add-light", "add-audio", "add-writer"], || {}), ["add-writer", "add-audio", "add-light"]);
     }
 
     /// Apps missing from the screen order (hidden by a filter or search) go after the listed ones,
@@ -332,18 +332,18 @@ mod tests {
     #[test]
     fn waiting_downloads_not_on_screen_go_last_in_suite_order() {
         let queue = Downloads::new();
-        queue.set_order(vec!["add-word".into(), "add-photo".into()]);
-        let apps = ["add-sound", "add-word", "add-light", "add-photo"];
-        assert_eq!(finishing_order(&queue, &apps, || {}), ["add-word", "add-photo", "add-light", "add-sound"]);
+        queue.set_order(vec!["add-writer".into(), "add-photo".into()]);
+        let apps = ["add-audio", "add-writer", "add-light", "add-photo"];
+        assert_eq!(finishing_order(&queue, &apps, || {}), ["add-writer", "add-photo", "add-light", "add-audio"]);
     }
 
     /// Sending a new screen order changes who goes next among the waiting downloads.
     #[test]
     fn resorting_the_screen_reorders_the_waiting_downloads() {
         let queue = Downloads::new();
-        queue.set_order(vec!["add-word".into(), "add-sound".into(), "add-light".into()]);
-        let resort = || queue.set_order(vec!["add-light".into(), "add-sound".into(), "add-word".into()]);
-        assert_eq!(finishing_order(&queue, &["add-word", "add-sound", "add-light"], resort), ["add-light", "add-sound", "add-word"]);
+        queue.set_order(vec!["add-writer".into(), "add-audio".into(), "add-light".into()]);
+        let resort = || queue.set_order(vec!["add-light".into(), "add-audio".into(), "add-writer".into()]);
+        assert_eq!(finishing_order(&queue, &["add-writer", "add-audio", "add-light"], resort), ["add-light", "add-audio", "add-writer"]);
     }
 
     /// A stopped job leaves the line while the running download carries on, and the line works
@@ -365,7 +365,7 @@ mod tests {
             release.send(()).unwrap();
         });
         assert!(queue.lock().waiting.is_empty());
-        drop(queue.turn("add-word", &GO, &mut || panic!("the line is empty")).unwrap());
+        drop(queue.turn("add-writer", &GO, &mut || panic!("the line is empty")).unwrap());
     }
 
     /// A job that joined the line waits its turn even when a job below it on screen gets to its
@@ -373,15 +373,15 @@ mod tests {
     #[test]
     fn a_job_higher_on_screen_goes_first_even_when_it_reaches_its_download_later() {
         let queue = Downloads::new();
-        queue.set_order(vec!["add-word".into(), "add-light".into()]);
-        let word = queue.join("add-word");
+        queue.set_order(vec!["add-writer".into(), "add-light".into()]);
+        let word = queue.join("add-writer");
         std::thread::scope(|scope| {
             let (turned, turns) = mpsc::channel();
             let queue = &queue;
             let light = scope.spawn(move || queue.turn("add-light", &GO, &mut || turned.send(()).unwrap()).map(drop));
-            // Nothing is downloading, yet ADD Light waits for ADD Word, which is above it.
+            // Nothing is downloading, yet ADD Light waits for ADD Writer, which is above it.
             turns.recv().unwrap();
-            drop(word.turn(&GO, &mut || panic!("ADD Word is first in line")).unwrap());
+            drop(word.turn(&GO, &mut || panic!("ADD Writer is first in line")).unwrap());
             assert_eq!(light.join().unwrap(), Ok(()));
         });
     }
@@ -391,14 +391,14 @@ mod tests {
     #[test]
     fn a_place_given_up_before_its_turn_frees_the_line() {
         let queue = Downloads::new();
-        queue.set_order(vec!["add-word".into(), "add-light".into()]);
-        let word = queue.join("add-word");
+        queue.set_order(vec!["add-writer".into(), "add-light".into()]);
+        let word = queue.join("add-writer");
         std::thread::scope(|scope| {
             let (turned, turns) = mpsc::channel();
             let queue = &queue;
             let light = scope.spawn(move || queue.turn("add-light", &GO, &mut || turned.send(()).unwrap()).map(drop));
             turns.recv().unwrap();
-            // ADD Word's job failed, or found its download already done.
+            // ADD Writer's job failed, or found its download already done.
             drop(word);
             assert_eq!(light.join().unwrap(), Ok(()));
         });
@@ -416,6 +416,6 @@ mod tests {
             });
             assert!(died.join().is_err());
         });
-        drop(queue.turn("add-word", &GO, &mut || panic!("the line is free")).unwrap());
+        drop(queue.turn("add-writer", &GO, &mut || panic!("the line is free")).unwrap());
     }
 }

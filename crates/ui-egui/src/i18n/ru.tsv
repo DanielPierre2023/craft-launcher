@@ -13,7 +13,7 @@
 # Left in English on purpose: product name "ADD Launcher" (and its "Launcher" tag), suite
 # name "ADD Apps",
 # app names (ADD Photo, ADD Light, ADD Film, ADD Design, ADD Vector, ADD PDF, ADD Effect,
-# ADD Word, ADD Deck, ADD Grid, ADD CAD, ADD Sound, ADD Fig), "GitHub", "Discord", "Website".
+# ADD Writer, ADD Deck, ADD Grid, ADD CAD, ADD Audio, ADD Fig), "GitHub", "Discord", "Website".
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
 # {what}, {unit}, {real}, {e} must appear in translation.
@@ -197,14 +197,14 @@ add-light	Photo library and raw development	Фотобиблиотека и пр
 add-pdf	Reading, organizing and protecting PDFs	Чтение, упорядочивание и защита PDF
 add-effect	Motion graphics and visual effects	Моушн-графика и визуальные эффекты
 add-design	Page layout and publishing	Вёрстка и издательское дело
-add-word	Writing and document design	Тексты и оформление документов
+add-writer	Writing and document design	Тексты и оформление документов
 add-deck	Presentations and slide shows	Презентации и слайд-шоу
 add-grid	Spreadsheets and data	Электронные таблицы и данные
 add-craft	Find out how any software works, then craft your own	Узнайте, как устроена любая программа, и создайте свою
 solidcraft	Parametric 3D CAD	Параметрический 3D CAD
 mailcraft	Mail, calendar and contacts	Почта, календарь и контакты
 add-cad	Computer-aided design and drafting	Автоматизированное проектирование и черчение
-add-sound	Recording, editing and mixing audio	Запись, редактирование и сведение звука
+add-audio	Recording, editing and mixing audio	Запись, редактирование и сведение звука
 add-fig	Interface design and prototyping	Дизайн интерфейсов и прототипирование
 
 # Contextual: month abbreviations for date rendering

@@ -13,8 +13,8 @@
 # Coverage: the whole interface: every menu string and tl! literal (complete_menus = true).
 # Left in English on purpose: product name "ADD Launcher" (and its "Launcher" tag), suite
 # name "ADD Apps", app names (ADD Photo, ADD Light, ADD Film,
-# ADD Design, ADD Vector, ADD PDF, ADD Effect, ADD Word, ADD Deck, ADD Grid, ADD CAD,
-# ADD Sound, ADD Fig), "GitHub", "Discord", "Finder", "makers".
+# ADD Design, ADD Vector, ADD PDF, ADD Effect, ADD Writer, ADD Deck, ADD Grid, ADD CAD,
+# ADD Audio, ADD Fig), "GitHub", "Discord", "Finder", "makers".
 # Trailing "…" (U+2026) must be preserved. Placeholders must appear in the translation:
 # {ago}, {a}, {b}, {count}, {date}, {day}, {done}, {e}, {f}, {installed}, {latest}, {min},
 # {month}, {name}, {n}, {os}, {platform}, {sources}, {total}, {version}, {v}, {year}.
@@ -194,14 +194,14 @@ add-light	Photo library and raw development	Fototeca y revelado RAW
 add-pdf	Reading, organizing and protecting PDFs	Leer, organizar y proteger PDF
 add-effect	Motion graphics and visual effects	Gráficos en movimiento y efectos visuales
 add-design	Page layout and publishing	Maquetación y publicación
-add-word	Writing and document design	Escritura y diseño de documentos
+add-writer	Writing and document design	Escritura y diseño de documentos
 add-deck	Presentations and slide shows	Presentaciones y diapositivas
 add-grid	Spreadsheets and data	Hojas de cálculo y datos
 add-craft	Find out how any software works, then craft your own	Descubre cómo funciona cualquier software y crea el tuyo
 solidcraft	Parametric 3D CAD	CAD 3D paramétrico
 mailcraft	Mail, calendar and contacts	Correo, calendario y contactos
 add-cad	Computer-aided design and drafting	CAD: diseño y dibujo técnico
-add-sound	Recording, editing and mixing audio	Grabación, edición y mezcla de audio
+add-audio	Recording, editing and mixing audio	Grabación, edición y mezcla de audio
 add-fig	Interface design and prototyping	Diseño de interfaces y prototipos
 month	Jan	ene.
 month	Feb	feb.

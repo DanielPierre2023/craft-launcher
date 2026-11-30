@@ -15,7 +15,7 @@
 # Coverage: the whole interface — every menu string and tl! literal (complete_menus = true).
 # Left in English on purpose: product name "ADD Launcher" (and its "Launcher" tag), suite
 # name "ADD Apps", app names (ADD Photo, ADD Light, ADD Film, ADD Design, ADD Vector,
-# ADD PDF, ADD Effect, ADD Word, ADD Deck, ADD Grid, ADD CAD, ADD Sound, ADD Fig), "GitHub",
+# ADD PDF, ADD Effect, ADD Writer, ADD Deck, ADD Grid, ADD CAD, ADD Audio, ADD Fig), "GitHub",
 # "Discord". Georgian case endings attach to them with a hyphen (GitHub-ზე, ArtCraft-ის).
 # Shortcut keys keep their key-cap names (Shift, Alt, Ctrl, Cmd, Esc).
 # Trailing "…" (U+2026) must be preserved. Placeholders {name}, {n}, {version}, {count}, {v},
@@ -203,12 +203,12 @@ add-light	Photo library and raw development	ფოტოთეკა და RAW-
 add-pdf	Reading, organizing and protecting PDFs	PDF-ების კითხვა, ორგანიზება და დაცვა
 add-effect	Motion graphics and visual effects	მოძრავი გრაფიკა და ეფექტები
 add-design	Page layout and publishing	გვერდების მაკეტირება და გამოცემა
-add-word	Writing and document design	წერა და დოკუმენტების დიზაინი
+add-writer	Writing and document design	წერა და დოკუმენტების დიზაინი
 add-deck	Presentations and slide shows	პრეზენტაციები და სლაიდშოუები
 add-grid	Spreadsheets and data	ელცხრილები და მონაცემები
 add-craft	Find out how any software works, then craft your own	გაიგეთ, როგორ მუშაობს ნებისმიერი პროგრამა, და შექმენით საკუთარი
 add-cad	Computer-aided design and drafting	დაპროექტება და ნახაზები
-add-sound	Recording, editing and mixing audio	აუდიოს ჩაწერა, რედაქტირება და მიქსირება
+add-audio	Recording, editing and mixing audio	აუდიოს ჩაწერა, რედაქტირება და მიქსირება
 add-fig	Interface design and prototyping	ინტერფეისის დიზაინი და პროტოტიპირება
 solidcraft	Parametric 3D CAD	პარამეტრული 3D დაპროექტება
 mailcraft	Mail, calendar and contacts	ფოსტა, კალენდარი და კონტაქტები

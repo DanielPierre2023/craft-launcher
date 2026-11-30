@@ -170,7 +170,7 @@ fn install_dir_keys(app: &CraftApp) -> Vec<String> {
 }
 
 /// Version from `<app> --version` output. Binaries print the machine id (`add-photo 0.7.0`),
-/// the display name (`ADD Sound 0.5.0`), or a former id (`printcraft 0.2.1` for ADD PDF).
+/// the display name (`ADD Audio 0.5.0`), or a former id (`printcraft 0.2.1` for ADD PDF).
 #[cfg_attr(not(any(target_os = "linux", target_os = "freebsd")), allow(dead_code))]
 fn parse_cli_version(line: &str, app: &CraftApp) -> Option<version::Version> {
     let line = line.trim();
@@ -904,8 +904,8 @@ mod linux_tests {
             std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
             bin
         };
-        let sound = write("add-sound", "#!/bin/sh\necho 'ADD Sound 0.5.0'\n");
-        assert_eq!(binary_version_of_new_script(&sound, CraftApp::by_id("add-sound").unwrap()).unwrap().to_string(), "0.5.0");
+        let sound = write("add-audio", "#!/bin/sh\necho 'ADD Audio 0.5.0'\n");
+        assert_eq!(binary_version_of_new_script(&sound, CraftApp::by_id("add-audio").unwrap()).unwrap().to_string(), "0.5.0");
         let pdf = write("pdfcraft", "#!/bin/sh\necho 'printcraft 0.2.1'\n");
         assert_eq!(binary_version_of_new_script(&pdf, CraftApp::by_id("pdfcraft").unwrap()).unwrap().to_string(), "0.2.1");
     }
@@ -1141,10 +1141,10 @@ mod tests {
     #[test]
     fn parse_cli_version_accepts_id_display_name_and_former_id() {
         let photo = CraftApp::by_id("add-photo").unwrap();
-        let sound = CraftApp::by_id("add-sound").unwrap();
+        let sound = CraftApp::by_id("add-audio").unwrap();
         let pdf = CraftApp::by_id("pdfcraft").unwrap();
         assert_eq!(parse_cli_version("add-photo 0.7.0 (dev build)", photo).unwrap().to_string(), "0.7.0");
-        assert_eq!(parse_cli_version("ADD Sound 0.5.0", sound).unwrap().to_string(), "0.5.0");
+        assert_eq!(parse_cli_version("ADD Audio 0.5.0", sound).unwrap().to_string(), "0.5.0");
         assert_eq!(parse_cli_version("printcraft 0.2.1", pdf).unwrap().to_string(), "0.2.1");
         assert_eq!(parse_cli_version("PdfCraft 0.6.0", pdf).unwrap().to_string(), "0.6.0");
         assert!(strip_cli_prefix("add-photo-cli 1.0.0", "add-photo").is_none());
@@ -1160,7 +1160,7 @@ mod tests {
             std::fs::create_dir_all(d).unwrap();
         }
         std::fs::write(apps.join("add-photo-0.5.0-linux-x86_64.AppImage"), b"").unwrap();
-        std::fs::write(apps.join("add-word-0.3.0-linux-x86_64.AppImage"), b"").unwrap();
+        std::fs::write(apps.join("add-writer-0.3.0-linux-x86_64.AppImage"), b"").unwrap();
         std::fs::write(gear.join("add-photo.appimage"), b"").unwrap();
         std::fs::write(bin.join("add-photo-0.6.0-linux-x86_64.AppImage"), b"").unwrap();
         std::fs::create_dir(bin.join("add-photo.AppImage")).unwrap();

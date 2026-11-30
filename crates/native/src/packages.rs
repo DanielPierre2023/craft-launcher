@@ -167,16 +167,17 @@ mod tests {
     #[test]
     fn reads_each_package_managers_listing() {
         assert_eq!(
-            parse_dpkg("add-photo|installed|0.5.0-1\nadd-photo:amd64|installed|0.6.0-1\nadd-word|config-files|0.3.0-1\n"),
+            parse_dpkg("add-photo|installed|0.5.0-1\nadd-photo:amd64|installed|0.6.0-1\nadd-writer|config-files|0.3.0-1\n"),
             [("add-photo".into(), "0.5.0-1".into()), ("add-photo".into(), "0.6.0-1".into())]
         );
         assert_eq!(parse_rpm("add-grid|0.3.0\n"), [("add-grid".into(), "0.3.0".into())]);
         assert_eq!(parse_pacman("add-photo-bin 0.5.0-1\nlinux 6.11.1.arch1-1\n").len(), 2);
         assert_eq!(
-            parse_flatpak_list("com.addindividualsolutions.add-word\t\ncom.addindividualsolutions.add-cad\t0.3.0\n"),
-            [("com.addindividualsolutions.add-word".into(), String::new()), ("com.addindividualsolutions.add-cad".into(), "0.3.0".into())]
+            parse_flatpak_list("com.addindividualsolutions.add-writer\t\ncom.addindividualsolutions.add-cad\t0.3.0\n"),
+            [("com.addindividualsolutions.add-writer".into(), String::new()), ("com.addindividualsolutions.add-cad".into(), "0.3.0".into())]
         );
-        let info = "\nADD Word - Word processor\n\n          ID: com.addindividualsolutions.add-word\n     Version: 0.3.0\n      Branch: master\n";
+        let info =
+            "\nADD Writer - Word processor\n\n          ID: com.addindividualsolutions.add-writer\n     Version: 0.3.0\n      Branch: master\n";
         assert_eq!(parse_flatpak_info(info).as_deref(), Some("0.3.0"));
         assert_eq!(parse_flatpak_info("Version: \n"), None);
     }
@@ -267,7 +268,7 @@ mod tests {
         assert_eq!(version_of(hit).unwrap().to_string(), "0.3.0");
         // PdfCraft under its old name.
         assert_eq!(find(pdf, &installed, &[InstallSource::Pacman]).unwrap().name, "printcraft-bin");
-        assert!(find(CraftApp::by_id("add-word").unwrap(), &installed, &[InstallSource::Pacman]).is_none());
+        assert!(find(CraftApp::by_id("add-writer").unwrap(), &installed, &[InstallSource::Pacman]).is_none());
     }
 
     #[test]
@@ -284,14 +285,14 @@ mod tests {
 
     #[test]
     fn parses_flatpak_list_with_origin_and_spots_flatpark() {
-        let text = "com.addindividualsolutions.add-photo\t0.19.0\tflatpark\tuser\ncom.addindividualsolutions.add-cad\t0.16.0\tadd-cad-origin\tsystem\ncom.addindividualsolutions.add-word\t0.14.0\t\t\ncom.addindividualsolutions.add-film\t0.3.0\tflatpark\tsystem (extra)\n";
+        let text = "com.addindividualsolutions.add-photo\t0.19.0\tflatpark\tuser\ncom.addindividualsolutions.add-cad\t0.16.0\tadd-cad-origin\tsystem\ncom.addindividualsolutions.add-writer\t0.14.0\t\t\ncom.addindividualsolutions.add-film\t0.3.0\tflatpark\tsystem (extra)\n";
         let list = parse_flatpak_list_with_origin(text);
         assert_eq!(
             list,
             [
                 ("com.addindividualsolutions.add-photo".into(), "0.19.0".into(), Some("flatpark".into()), Some("user".into())),
                 ("com.addindividualsolutions.add-cad".into(), "0.16.0".into(), Some("add-cad-origin".into()), Some("system".into())),
-                ("com.addindividualsolutions.add-word".into(), "0.14.0".into(), None, None),
+                ("com.addindividualsolutions.add-writer".into(), "0.14.0".into(), None, None),
                 ("com.addindividualsolutions.add-film".into(), "0.3.0".into(), Some("flatpark".into()), Some("extra".into())),
             ]
         );
