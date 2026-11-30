@@ -11,7 +11,8 @@ next to them.
 | Path | Title | Author | Source | License |
 |---|---|---|---|---|
 | `assets/app-icon/` (all files), `assets/brand/` (all files) | ADD Launcher app, tray and header icon: the ADD mark ("ADD" in white over a gold bar on a navy tile) | ADD Individual Solutions Ltd | Original work, the same mark as ADD Craft's icon (`DanielPierre2023/craft-anything` `assets/app-icon/`); renders by `packaging/icons.sh`, see [`assets/app-icon/README.md`](assets/app-icon/README.md). The letters are Fraunces ExtraBold glyphs converted to paths (The Fraunces Project Authors, SIL OFL 1.1) | MIT OR Apache-2.0, like the code; the ADD name and mark are ADD Individual Solutions Ltd's |
-| `crates/core/assets/app-icons/add.png`, `assets/nightly-icons/*.png` | The ADD mark at 128 px, shown for every ADD app (and on the switched-off Pre-Release page) | ADD Individual Solutions Ltd | Copied from ADD Craft's `assets/app-icon/hicolor/128x128/apps/com.addindividualsolutions.add-craft.png` | MIT OR Apache-2.0; the ADD mark is ADD Individual Solutions Ltd's |
+| `crates/core/assets/app-icons/<id>.png` (one per ADD app) | Each ADD app's icon at 128 px: the ADD mark with the app's own label (PHOTO, FILM, CRAFT, …) in gold under the bar, so the apps can be told apart | ADD Individual Solutions Ltd | Original work: the same labelled mark as each app's repository (`DanielPierre2023/add-film`, `craft-anything` `assets/app-icon/`; label geometry in their `assets/app-icon/README.md`), rendered at 128 px; the letters are Fraunces ExtraBold glyphs converted to paths (The Fraunces Project Authors, SIL OFL 1.1) | MIT OR Apache-2.0; the ADD mark is ADD Individual Solutions Ltd's |
+| `assets/nightly-icons/*.png` | The plain ADD mark at 128 px, on the switched-off Pre-Release page | ADD Individual Solutions Ltd | Copied from ADD Craft's `assets/app-icon/hicolor/128x128/apps/com.addindividualsolutions.add-craft.png` before it got its label | MIT OR Apache-2.0; the ADD mark is ADD Individual Solutions Ltd's |
 | `assets/social/linkedin.svg` | LinkedIn logo, for linking to a company page | Fonticons, Inc. ([Font Awesome Free](https://fontawesome.com) 6.7.2) | Font Awesome Free `svgs/brands/linkedin.svg`; white fill and a square view box, see [`assets/social/README.md`](assets/social/README.md) | CC BY 4.0. The logo is a trademark of LinkedIn Corporation. |
 | `assets/social/x.svg`, `youtube.svg`, `tiktok.svg`, `instagram.svg`, `discord.svg` | X, YouTube, TikTok, Instagram and Discord logos, for linking to accounts | [Simple Icons](https://simpleicons.org/) contributors | Simple Icons, `fill` set to white for tinting; see [`assets/social/README.md`](assets/social/README.md) | CC0 1.0. The logos are trademarks of X Corp., Google LLC, TikTok / ByteDance, Meta Platforms, Inc. and Discord Inc. |
 | `assets/social/github.svg`, `assets/social/globe.svg` | GitHub logo (linking to ADD's GitHub) and a globe (linking to the website) | [Simple Icons](https://simpleicons.org/) contributors; [Lucide](https://lucide.dev) contributors | Simple Icons `github.svg` and Lucide `globe.svg` (lucide-static 0.468.0), white for tinting; see [`assets/social/README.md`](assets/social/README.md) | CC0 1.0 (GitHub logo; a trademark of GitHub, Inc.); ISC (globe) |
@@ -27,7 +28,7 @@ next to them.
 
 ### App icons
 
-ADD Launcher shows each ADD app with the ADD mark (`crates/core/assets/app-icons/add.png`, above).
+ADD Launcher shows each ADD app with the ADD mark and the app's own label (`crates/core/assets/app-icons/<id>.png`, above).
 Upstream's icons of the ArtCraft apps, its README icons and its details-page screenshots (from the
 unlicensed `storytold/craft-launcher-assets`) are not part of this fork.
 
