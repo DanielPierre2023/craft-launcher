@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "add-launcher"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "add-launcher-core",
  "add-launcher-native",
@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "add-launcher-core"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -153,14 +153,14 @@ dependencies = [
 
 [[package]]
 name = "add-launcher-mcp"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-ai-mcp",
 ]
 
 [[package]]
 name = "add-launcher-native"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "add-launcher-core",
  "craft-ai-agents",
@@ -188,7 +188,7 @@ dependencies = [
 
 [[package]]
 name = "add-launcher-ui-egui"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "add-launcher-core",
  "craft-font-manager",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "add-launcher-web"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "add-launcher-core",
  "add-launcher-ui-egui",
@@ -7895,7 +7895,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "jiff",
  "semver",
